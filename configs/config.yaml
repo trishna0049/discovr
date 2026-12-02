@@ -288,6 +288,44 @@ query:
            シルバー: silver, ゴールド: gold, ブラウン: brown, 茶色: brown, ベージュ: beige,
            ネイビー: navy, ローズゴールド: rose gold, クリア: clear, 透明: transparent}
 
+# Phase 3 lexical retrieval (BM25). See README "BM25 keyword retrieval".
+retrieval:
+  locales: [us, es, jp]          # one independent index per product locale
+  default_top_k: 10
+  bm25:
+    k1: 1.2
+    b: 0.75
+    # IDF variant: "lucene" = log(1 + (N - df + 0.5) / (df + 0.5)) (always positive);
+    # "okapi" = rank-bm25 BM25Okapi (negative IDFs floored at 0.25 x mean IDF).
+    idf: lucene
+  corpus:
+    # Fields concatenated into each product document. product_brand is skipped when
+    # brand_is_placeholder is true ("Generic", "Unknown", ...). product_description is
+    # excluded by default (cost/benefit measured in reports/retrieval).
+    fields: [product_title, product_brand, product_color, product_bullet_point]
+    # "all": every catalogue product (item text only; no labels or queries are used).
+    # "train_referenced": only products judged for official-train queries.
+    product_scope: all
+  tokenization:
+    min_token_length: 2          # shorter tokens are dropped unless they are digits
+    split_compounds: true        # "wh-1000xm4" -> + "wh1000xm4", "wh", "1000xm4"
+    split_alphanumeric: true     # "rtx4070" -> + "rtx", "4070"
+    japanese_mode: runs+bigrams  # "runs" | "runs+bigrams" (kana/kanji character bigrams)
+  index:
+    dir: bm25                    # relative to paths.models_dir; one sub-directory per locale
+    build_batch_size: 50000      # products per indexing chunk
+    max_cached_indexes: 2        # loaded locale indexes kept in memory (LRU)
+    verify_checksums_on_load: false   # full SHA-256 check (slow); sizes/shapes always checked
+  search:
+    candidate_depth: 100         # candidates retrieved per query variant before merging
+    use_corrected_variant: true  # also search Phase 2 corrected_query_variant if present
+    # "max_normalized": per-variant scores divided by that variant's top score, merged
+    # score = max(original, corrected_weight * corrected). "original_only" ignores variants.
+    merge_policy: max_normalized
+    corrected_weight: 1.0
+    apply_brand_filter: false    # restrict to Phase 2 product-role brands (off by default)
+    snippet_chars: 200
+
 # Vector index — relative to paths.models_dir.
 faiss:
   index_path: faiss/products.index

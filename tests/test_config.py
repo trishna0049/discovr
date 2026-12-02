@@ -231,3 +231,43 @@ def test_metadata_enrichment_empty_locales_raise(config: AppConfig, tmp_path: Pa
     broken.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
     with pytest.raises(ConfigError, match="allowed_locales"):
         load_config(broken)
+
+
+# --------------------------------------------------------------------------- #
+# Phase 3 retrieval configuration
+# --------------------------------------------------------------------------- #
+def test_retrieval_settings_load(config: AppConfig) -> None:
+    r = config.retrieval
+    assert r.locales == ("us", "es", "jp")
+    assert (r.bm25.k1, r.bm25.b, r.bm25.idf) == (1.2, 0.75, "lucene")
+    assert "product_description" not in r.corpus.fields and r.corpus.product_scope == "all"
+    assert r.index.dir == config.paths.models_dir / "bm25"
+    assert r.search.merge_policy == "max_normalized" and r.search.use_corrected_variant
+
+
+@pytest.mark.parametrize(
+    ("mutate", "message"),
+    [
+        (lambda r: r.update(locales=["us", "fr"]), "locales"),
+        (lambda r: r.update(default_top_k=500), "default_top_k"),
+        (lambda r: r["bm25"].update(k1=-1), "k1"),
+        (lambda r: r["bm25"].update(b=1.5), "b"),
+        (lambda r: r["bm25"].update(idf="tfidf"), "idf"),
+        (lambda r: r["corpus"].update(fields=["product_brand"]), "product_title"),
+        (lambda r: r["corpus"].update(fields=["product_title", "price"]), "fields"),
+        (lambda r: r["corpus"].update(product_scope="everything"), "product_scope"),
+        (lambda r: r["tokenization"].update(japanese_mode="mecab"), "japanese_mode"),
+        (lambda r: r["index"].update(build_batch_size=0), "build_batch_size"),
+        (lambda r: r["search"].update(merge_policy="rrf"), "merge_policy"),
+        (lambda r: r["search"].update(corrected_weight=2), "corrected_weight"),
+    ],
+)
+def test_invalid_retrieval_settings_raise(
+    config: AppConfig, tmp_path: Path, mutate, message: str
+) -> None:
+    document = yaml.safe_load(config.config_path.read_text(encoding="utf-8"))
+    mutate(document["retrieval"])
+    broken = tmp_path / "broken.yaml"
+    broken.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ConfigError, match=message):
+        load_config(broken)

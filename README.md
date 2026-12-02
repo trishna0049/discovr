@@ -236,6 +236,7 @@ pip install -e ".[dev]"
 # Later phases — install groups as they are needed
 pip install -e ".[data]"        # Phase 1: pandas, numpy, pyarrow
 pip install -e ".[query]"       # Phase 2: rapidfuzz, pydantic
+pip install -e ".[retrieval]"   # Phase 3: rank-bm25 (reference implementation in tests)
 pip install -e ".[ml]"          # retrieval & ranking: torch, faiss-cpu, xgboost, ...
 pip install -e ".[tracking]"    # mlflow
 pip install -e ".[serving]"     # fastapi, uvicorn, pydantic, sqlalchemy
@@ -463,6 +464,112 @@ Japanese word segmentation (`ソニーテレビ` is not matched — a dictionary
 and rejected as unreliable); RAM vs storage without a cue is decided only for ≥ 64 GB.
 Details in the report.
 
+## 11c. Phase 3 BM25 keyword retrieval
+
+Lexical product retrieval over the processed ESCI catalogue, driven by the Phase 2
+structured query. **Only BM25 exists in this phase** — no semantic search, FAISS,
+hybrid fusion or learning-to-rank.
+
+```python
+from src.query import process_query
+from src.retrieval import search_products
+
+structured = process_query("sony wh1000xm4 headphones", locale="us")
+response = search_products(structured, top_k=10)  # or search_products("...", "us")
+for hit in response.results:
+    print(hit.rank, hit.product_id, round(hit.score, 3), hit.matched_query_variant, hit.title)
+```
+
+### Architecture (`src/retrieval/`)
+
+| Module | Responsibility |
+|---|---|
+| `tokenization.py` | `analyze()` — one term analyser for documents and queries, built on Phase 2 normalisation and script-aware tokens |
+| `corpus.py` | Streams locale documents from `products.parquet` (column selection, row-group skipping) |
+| `bm25.py` | BM25 over CSR postings (NumPy); Lucene or rank-bm25-compatible Okapi IDF; deterministic top-K |
+| `index.py` | Chunked index build, atomic publish, manifest/versioning, validation, memory-mapped loading |
+| `search.py` | `BM25SearchEngine` / `search_products()`: original + corrected variants, filters, merging |
+| `results.py` | Pydantic `RetrievedProduct`, `SearchResponse` |
+| `evaluation.py`, `report.py` | Metrics, validation-split evaluation, Markdown report |
+
+`rank-bm25` is not used for serving: measured on 100k US products it took ~99 ms per
+query (linear in corpus size, ≈ 1.2 s for 1.2M products) and keeps one Python dict per
+document. It is used in the tests as a reference: in `idf: okapi` mode our scores equal
+`rank_bm25.BM25Okapi` exactly.
+
+### Corpus
+
+One document per `(product_id, product_locale)`, in catalogue order. Default fields:
+`product_title`, `product_brand` (skipped when `brand_is_placeholder`), `product_color`,
+`product_bullet_point`; `product_description` is optional (see the ablation in the report).
+Missing fields are skipped; nothing is invented. The ESCI catalogue has **no price and no
+category field**. Index text uses product content only — no relevance labels, no query
+text, no Amazon-metadata enrichment.
+
+### Tokenisation
+
+| Locale | Strategy |
+|---|---|
+| us (en) | Phase 2 normalisation (NFKC, case folding); word tokens; product codes kept whole and expanded (`wh-1000xm4` → `wh1000xm4`, `wh`, `1000xm4`; `rtx4070` → `rtx`, `4070`); decimals kept whole; no stemming |
+| es | Same; accents preserved (`inalámbricos`), nothing translated, no stemming |
+| jp | Kana/kanji script runs **plus character bigrams** (CJK-bigram baseline). This is **not** morphological segmentation; bigrams also create meaningless pairs |
+
+### Indexes and commands
+
+One index per locale under `models/bm25/<locale>/` (git-ignored): CSR postings,
+document lengths, sorted 64-bit term hashes, a `docs.parquet` id map and a
+`manifest.json` (format/tokenizer version, corpus settings, source-file identity,
+statistics, file checksums). Loading memory-maps the arrays and refuses corrupted,
+stale or incompatible indexes with a clear error. `k1`, `b` and the IDF variant are
+applied at query time (no rebuild needed).
+
+```powershell
+python scripts/build_bm25_index.py build                 # all locales (skips valid ones)
+python scripts/build_bm25_index.py build --locale es     # one locale
+python scripts/build_bm25_index.py build --rebuild       # force rebuild (atomic)
+python scripts/build_bm25_index.py inspect --verify      # metadata + checksum validation
+python scripts/build_bm25_index.py load --locale us --query "usb c cable"
+python scripts/evaluate_bm25.py --ablations              # validation evaluation -> reports/retrieval/
+```
+
+### Query variants, filters and merging
+
+* The Phase 2 `retrieval_query` is always searched; the `corrected_query_variant` is
+  searched **in addition** when Phase 2 produced one (never instead).
+* Merging (`max_normalized`): each variant's BM25 scores are divided by that variant's top
+  score; a product's score is `max(original, corrected_weight * corrected)`; ties are broken
+  by the raw original score, then document id. Results are deduplicated per product and
+  keep both raw scores and the source variant (`original` / `corrected` / `both`). This is
+  not RRF — fusion of lexical and semantic results is Phase 4.
+* Filters: locale (separate indexes) and, optionally, the Phase 2 product-role brand
+  (`retrieval.search.apply_brand_filter`, off by default). Price is reported as
+  unsupported (no catalogue price); the category is a soft hint and is not used.
+
+### Result schema
+
+`SearchResponse`: original / normalised / retrieval query, corrected variant, locale,
+`top_k`, `total_candidates`, candidates per variant, unknown terms, applied and
+unsupported filters, ignored hints, merge policy, timings, index version and fingerprint,
+the full `StructuredQuery`, and `results`. Each `RetrievedProduct`: `rank`, `product_id`,
+`product_locale`, `title`, `brand`, `snippet`, `score` (merge score in [0, 1]),
+`bm25_score`, `original_query_score`, `corrected_query_score`, `matched_query_variant`,
+`metadata`.
+
+### Evaluation
+
+`scripts/evaluate_bm25.py` evaluates on the **validation** split only (the code refuses
+`test`), per locale and separately for the small-version subset: Recall@5/10/20,
+Precision@5/10, MRR@10, HitRate@10, NDCG@10 (graded gains E 1.0, S 0.1, C 0.01, I 0.0) and
+Recall@100 (candidate pool). Relevant = E; unjudged products count as non-relevant, so
+absolute values are lower bounds. Results, latency, index sizes and ablations:
+[`reports/retrieval/bm25_report.md`](reports/retrieval/bm25_report.md).
+
+### Known limitations
+
+Lexical only (no synonyms, stemming or semantics); Japanese bigrams are a baseline, not
+segmentation; no price filter (no catalogue price); category not used; brand filter off by
+default; metrics are lower bounds because ESCI judges ~20 products per query.
+
 ## 12. Development roadmap
 
 | Phase | Scope | Status |
@@ -470,13 +577,14 @@ Details in the report.
 | 0 | Project foundation: structure, configuration, logging, seeding, tests | ✅ Complete |
 | 1 | Data engineering: profiling, streamed cleaning, leakage-safe query splits, ID-overlap analysis | ✅ Complete |
 | 2 | Query understanding: normalisation, typo correction, brand / category / price / attribute extraction | ✅ Complete |
-| 3 | Retrieval: BM25 lexical, multilingual E5 + FAISS semantic (evaluated per locale), hybrid RRF fusion | ⏳ Planned |
-| 4 | Learning-to-rank with XGBoost; ranking metrics | ⏳ Planned |
-| 5 | Personalisation: simulated user behaviour, behavioural features, cold start | ⏳ Planned |
-| 6 | Offline evaluation, A/B simulation, MLflow experiment tracking | ⏳ Planned |
-| 7 | FastAPI serving with SQLite / SQLAlchemy persistence | ⏳ Planned |
-| 8 | Streamlit monitoring dashboard | ⏳ Planned |
-| 9 | Docker and Docker Compose deployment | ⏳ Planned |
+| 3 | BM25 keyword retrieval: locale indexes, query variants, validation evaluation | ✅ Complete |
+| 4 | Semantic retrieval (multilingual E5 + FAISS, evaluated per locale) and hybrid RRF fusion with BM25 | ⏳ Planned |
+| 5 | Learning-to-rank with XGBoost; ranking metrics | ⏳ Planned |
+| 6 | Personalisation: simulated user behaviour, behavioural features, cold start | ⏳ Planned |
+| 7 | Offline evaluation, A/B simulation, MLflow experiment tracking | ⏳ Planned |
+| 8 | FastAPI serving with SQLite / SQLAlchemy persistence | ⏳ Planned |
+| 9 | Streamlit monitoring dashboard | ⏳ Planned |
+| 10 | Docker and Docker Compose deployment | ⏳ Planned |
 
 ## 13. Current implementation status
 
@@ -506,9 +614,15 @@ Details in the report.
 - Vocabularies built from processed data and training queries only, cached under `models/query/`.
 - Evaluation with controlled cases, silver-standard agreement and coverage (`reports/query/`).
 
+**Implemented (Phase 3 — BM25 keyword retrieval)**
+
+- Locale-specific BM25 indexes over the processed catalogue with chunked builds, atomic publishing, versioned manifests and validated memory-mapped loading (`src/retrieval/`).
+- `search_products()` / `BM25SearchEngine` on top of the Phase 2 structured query, with original + corrected query variants and deterministic merging.
+- Validation-split evaluation per locale and for the small version (`reports/retrieval/`).
+
 **Not yet implemented**
 
-BM25, embeddings, FAISS, hybrid fusion, learning-to-rank,
+Embeddings, FAISS, hybrid fusion, learning-to-rank,
 personalisation, cold-start handling, evaluation metrics, A/B simulation, MLflow
 tracking, the API, the dashboard and Docker packaging. No model has been trained.
 

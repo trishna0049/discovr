@@ -43,6 +43,9 @@ query = [
     "rapidfuzz>=3.13,<4",
     "pydantic>=2.11,<3",
 ]
+retrieval = [
+    "rank-bm25>=0.2.2,<0.3",  # reference implementation for tests; serving uses src/retrieval/bm25.py
+]
 ml = [
     "scikit-learn>=1.7,<2",
     "rapidfuzz>=3.13,<4",
@@ -66,7 +69,7 @@ dashboard = [
     "streamlit>=1.48,<2",
     "plotly>=6.0,<8",
 ]
-all = ["discovr[data,query,ml,tracking,serving,dashboard]"]
+all = ["discovr[data,query,retrieval,ml,tracking,serving,dashboard]"]
 
 [tool.setuptools.dynamic]
 version = { attr = "src.__version__" }

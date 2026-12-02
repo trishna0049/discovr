@@ -33,9 +33,13 @@ pyarrow>=21
 rapidfuzz>=3.13,<4
 pydantic>=2.11,<3
 
-# --- Machine learning & NLP (Phases 3-5) --------------------------------------
-scikit-learn>=1.7,<2
+# --- BM25 retrieval (installed in Phase 3) -------------------------------------
+# rank-bm25 is the reference implementation used in tests; serving uses the NumPy
+# inverted index in src/retrieval/bm25.py (rank-bm25 does not scale to 1.2M products).
 rank-bm25>=0.2.2,<0.3
+
+# --- Machine learning & NLP (Phases 4-6) --------------------------------------
+scikit-learn>=1.7,<2
 # PyTorch: on Windows the default PyPI wheel is CPU-only. On Linux/Docker the
 # default wheel bundles CUDA (several GB); install from the CPU index instead:
 #   pip install torch --index-url https://download.pytorch.org/whl/cpu

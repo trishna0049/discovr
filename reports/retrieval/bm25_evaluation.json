@@ -1,0 +1,2162 @@
+{
+  "generated_at": "2026-12-02T15:26:29+00:00",
+  "split": "validation",
+  "relevance_gains": {
+    "E": 1.0,
+    "S": 0.1,
+    "C": 0.01,
+    "I": 0.0
+  },
+  "config": {
+    "bm25": {
+      "k1": 1.2,
+      "b": 0.75,
+      "idf": "lucene"
+    },
+    "corpus": {
+      "fields": [
+        "product_title",
+        "product_brand",
+        "product_color",
+        "product_bullet_point"
+      ],
+      "product_scope": "all"
+    },
+    "tokenization": {
+      "min_token_length": 2,
+      "split_compounds": true,
+      "split_alphanumeric": true,
+      "japanese_mode": "runs+bigrams"
+    },
+    "search": {
+      "candidate_depth": 100,
+      "use_corrected_variant": true,
+      "merge_policy": "max_normalized",
+      "corrected_weight": 1.0,
+      "apply_brand_filter": false,
+      "snippet_chars": 200
+    }
+  },
+  "indexes": {
+    "us": {
+      "locale": "us",
+      "path": "D:\\Trishna Projects\\Discovr\\models\\bm25\\us",
+      "manifest": {
+        "format_version": 1,
+        "tokenizer": {
+          "tokenizer_version": "1",
+          "min_token_length": 2,
+          "split_compounds": true,
+          "split_alphanumeric": true,
+          "japanese_mode": "runs+bigrams"
+        },
+        "corpus": {
+          "fields": [
+            "product_title",
+            "product_brand",
+            "product_color",
+            "product_bullet_point"
+          ],
+          "product_scope": "all"
+        },
+        "source": {
+          "products": {
+            "name": "products.parquet",
+            "size": 1480779967,
+            "mtime_ns": 1796196766906908600
+          }
+        },
+        "locale": "us",
+        "stats": {
+          "documents": 1215854,
+          "vocabulary_size": 1506133,
+          "postings": 98341148,
+          "total_terms": 148396358,
+          "avg_doc_len": 122.051,
+          "empty_documents": 0,
+          "rows_in_locale": 1215854,
+          "duplicate_keys_skipped": 0,
+          "out_of_scope_skipped": 0,
+          "placeholder_brands_skipped": 3858,
+          "field_present": {
+            "product_title": 1215854,
+            "product_brand": 1143519,
+            "product_color": 809750,
+            "product_bullet_point": 1037078
+          }
+        },
+        "build": {
+          "seconds": 594.4,
+          "process_peak_memory_mb": 1371,
+          "created_at": "2026-12-02T20:37:14+0530"
+        }
+      },
+      "files": {
+        "doc_len.npy": 4863544,
+        "docs.parquet": 74125627,
+        "indptr.npy": 12049200,
+        "postings_doc.npy": 393364720,
+        "postings_tf.npy": 196682424,
+        "term_hash.npy": 12049192,
+        "term_id.npy": 6024660,
+        "terms.txt": 16287876
+      },
+      "index_bytes": 715447243,
+      "status": "ok"
+    },
+    "es": {
+      "locale": "es",
+      "path": "D:\\Trishna Projects\\Discovr\\models\\bm25\\es",
+      "manifest": {
+        "format_version": 1,
+        "tokenizer": {
+          "tokenizer_version": "1",
+          "min_token_length": 2,
+          "split_compounds": true,
+          "split_alphanumeric": true,
+          "japanese_mode": "runs+bigrams"
+        },
+        "corpus": {
+          "fields": [
+            "product_title",
+            "product_brand",
+            "product_color",
+            "product_bullet_point"
+          ],
+          "product_scope": "all"
+        },
+        "source": {
+          "products": {
+            "name": "products.parquet",
+            "size": 1480779967,
+            "mtime_ns": 1796196766906908600
+          }
+        },
+        "locale": "es",
+        "stats": {
+          "documents": 260011,
+          "vocabulary_size": 504892,
+          "postings": 19003064,
+          "total_terms": 30169408,
+          "avg_doc_len": 116.031,
+          "empty_documents": 0,
+          "rows_in_locale": 260011,
+          "duplicate_keys_skipped": 0,
+          "out_of_scope_skipped": 0,
+          "placeholder_brands_skipped": 805,
+          "field_present": {
+            "product_title": 260010,
+            "product_brand": 247991,
+            "product_color": 159923,
+            "product_bullet_point": 223034
+          }
+        },
+        "build": {
+          "seconds": 112.5,
+          "process_peak_memory_mb": 884,
+          "created_at": "2026-12-02T20:25:46+0530"
+        }
+      },
+      "files": {
+        "doc_len.npy": 1040172,
+        "docs.parquet": 16762152,
+        "indptr.npy": 4039272,
+        "postings_doc.npy": 76012384,
+        "postings_tf.npy": 38006256,
+        "term_hash.npy": 4039264,
+        "term_id.npy": 2019696,
+        "terms.txt": 5142544
+      },
+      "index_bytes": 147061740,
+      "status": "ok"
+    },
+    "jp": {
+      "locale": "jp",
+      "path": "D:\\Trishna Projects\\Discovr\\models\\bm25\\jp",
+      "manifest": {
+        "format_version": 1,
+        "tokenizer": {
+          "tokenizer_version": "1",
+          "min_token_length": 2,
+          "split_compounds": true,
+          "split_alphanumeric": true,
+          "japanese_mode": "runs+bigrams"
+        },
+        "corpus": {
+          "fields": [
+            "product_title",
+            "product_brand",
+            "product_color",
+            "product_bullet_point"
+          ],
+          "product_scope": "all"
+        },
+        "source": {
+          "products": {
+            "name": "products.parquet",
+            "size": 1480779967,
+            "mtime_ns": 1796196766906908600
+          }
+        },
+        "locale": "jp",
+        "stats": {
+          "documents": 339059,
+          "vocabulary_size": 1222646,
+          "postings": 43755567,
+          "total_terms": 63320436,
+          "avg_doc_len": 186.753,
+          "empty_documents": 0,
+          "rows_in_locale": 339059,
+          "duplicate_keys_skipped": 0,
+          "out_of_scope_skipped": 0,
+          "placeholder_brands_skipped": 5834,
+          "field_present": {
+            "product_title": 339059,
+            "product_brand": 280658,
+            "product_color": 154224,
+            "product_bullet_point": 250685
+          }
+        },
+        "build": {
+          "seconds": 251.8,
+          "process_peak_memory_mb": 1371,
+          "created_at": "2026-12-02T20:41:26+0530"
+        }
+      },
+      "files": {
+        "doc_len.npy": 1356364,
+        "docs.parquet": 22880375,
+        "indptr.npy": 9781304,
+        "postings_doc.npy": 175022396,
+        "postings_tf.npy": 87511262,
+        "term_hash.npy": 9781296,
+        "term_id.npy": 4890712,
+        "terms.txt": 18228381
+      },
+      "index_bytes": 329452090,
+      "status": "ok"
+    }
+  },
+  "locales": {
+    "us": {
+      "locale": "us",
+      "queries": 7489,
+      "queries_with_corrected_variant": 171,
+      "zero_result_queries": {
+        "original": 37,
+        "merged": 23
+      },
+      "judged_pairs": 139213,
+      "judged_products_in_index": 139213,
+      "metrics": {
+        "original": {
+          "full": {
+            "queries": 7489,
+            "recall@5": 0.1767,
+            "n_recall@5": 7489,
+            "precision@5": 0.3064,
+            "n_precision@5": 7489,
+            "recall@10": 0.2598,
+            "n_recall@10": 7489,
+            "precision@10": 0.2546,
+            "n_precision@10": 7489,
+            "recall@20": 0.3536,
+            "n_recall@20": 7489,
+            "precision@20": 0.1897,
+            "n_precision@20": 7489,
+            "mrr@10": 0.4763,
+            "n_mrr@10": 7489,
+            "hit_rate@10": 0.6941,
+            "n_hit_rate@10": 7489,
+            "ndcg@10": 0.3266,
+            "n_ndcg@10": 7489,
+            "recall@100": 0.5495,
+            "n_recall@100": 7489
+          },
+          "small": {
+            "queries": 2089,
+            "recall@5": 0.1712,
+            "n_recall@5": 2089,
+            "precision@5": 0.2142,
+            "n_precision@5": 2089,
+            "recall@10": 0.2375,
+            "n_recall@10": 2089,
+            "precision@10": 0.1627,
+            "n_precision@10": 2089,
+            "recall@20": 0.3146,
+            "n_recall@20": 2089,
+            "precision@20": 0.1158,
+            "n_precision@20": 2089,
+            "mrr@10": 0.3989,
+            "n_mrr@10": 2089,
+            "hit_rate@10": 0.596,
+            "n_hit_rate@10": 2089,
+            "ndcg@10": 0.2569,
+            "n_ndcg@10": 2089,
+            "recall@100": 0.4783,
+            "n_recall@100": 2089
+          }
+        },
+        "corrected_only": {
+          "full": {
+            "queries": 171,
+            "recall@5": 0.1147,
+            "n_recall@5": 171,
+            "precision@5": 0.2175,
+            "n_precision@5": 171,
+            "recall@10": 0.1948,
+            "n_recall@10": 171,
+            "precision@10": 0.1942,
+            "n_precision@10": 171,
+            "recall@20": 0.2842,
+            "n_recall@20": 171,
+            "precision@20": 0.1518,
+            "n_precision@20": 171,
+            "mrr@10": 0.3623,
+            "n_mrr@10": 171,
+            "hit_rate@10": 0.6257,
+            "n_hit_rate@10": 171,
+            "ndcg@10": 0.237,
+            "n_ndcg@10": 171,
+            "recall@100": 0.4821,
+            "n_recall@100": 171
+          },
+          "small": {
+            "queries": 59,
+            "recall@5": 0.1255,
+            "n_recall@5": 59,
+            "precision@5": 0.1763,
+            "n_precision@5": 59,
+            "recall@10": 0.2129,
+            "n_recall@10": 59,
+            "precision@10": 0.1475,
+            "n_precision@10": 59,
+            "recall@20": 0.3089,
+            "n_recall@20": 59,
+            "precision@20": 0.1093,
+            "n_precision@20": 59,
+            "mrr@10": 0.2936,
+            "n_mrr@10": 59,
+            "hit_rate@10": 0.5254,
+            "n_hit_rate@10": 59,
+            "ndcg@10": 0.209,
+            "n_ndcg@10": 59,
+            "recall@100": 0.4997,
+            "n_recall@100": 59
+          }
+        },
+        "merged": {
+          "full": {
+            "queries": 7489,
+            "recall@5": 0.1774,
+            "n_recall@5": 7489,
+            "precision@5": 0.3078,
+            "n_precision@5": 7489,
+            "recall@10": 0.2611,
+            "n_recall@10": 7489,
+            "precision@10": 0.2559,
+            "n_precision@10": 7489,
+            "recall@20": 0.3553,
+            "n_recall@20": 7489,
+            "precision@20": 0.1908,
+            "n_precision@20": 7489,
+            "mrr@10": 0.4784,
+            "n_mrr@10": 7489,
+            "hit_rate@10": 0.6986,
+            "n_hit_rate@10": 7489,
+            "ndcg@10": 0.3281,
+            "n_ndcg@10": 7489,
+            "recall@100": 0.5524,
+            "n_recall@100": 7489
+          },
+          "small": {
+            "queries": 2089,
+            "recall@5": 0.1715,
+            "n_recall@5": 2089,
+            "precision@5": 0.2147,
+            "n_precision@5": 2089,
+            "recall@10": 0.2388,
+            "n_recall@10": 2089,
+            "precision@10": 0.1638,
+            "n_precision@10": 2089,
+            "recall@20": 0.3163,
+            "n_recall@20": 2089,
+            "precision@20": 0.1167,
+            "n_precision@20": 2089,
+            "mrr@10": 0.4005,
+            "n_mrr@10": 2089,
+            "hit_rate@10": 0.5993,
+            "n_hit_rate@10": 2089,
+            "ndcg@10": 0.2581,
+            "n_ndcg@10": 2089,
+            "recall@100": 0.4816,
+            "n_recall@100": 2089
+          }
+        }
+      },
+      "with_variant_subset": {
+        "original": {
+          "queries": 171,
+          "recall@5": 0.0678,
+          "n_recall@5": 171,
+          "precision@5": 0.1053,
+          "n_precision@5": 171,
+          "recall@10": 0.0987,
+          "n_recall@10": 171,
+          "precision@10": 0.0877,
+          "n_precision@10": 171,
+          "recall@20": 0.1486,
+          "n_recall@20": 171,
+          "precision@20": 0.0708,
+          "n_precision@20": 171,
+          "mrr@10": 0.1812,
+          "n_mrr@10": 171,
+          "hit_rate@10": 0.3275,
+          "n_hit_rate@10": 171,
+          "ndcg@10": 0.1151,
+          "n_ndcg@10": 171,
+          "recall@100": 0.2655,
+          "n_recall@100": 171
+        },
+        "corrected_only": {
+          "queries": 171,
+          "recall@5": 0.1147,
+          "n_recall@5": 171,
+          "precision@5": 0.2175,
+          "n_precision@5": 171,
+          "recall@10": 0.1948,
+          "n_recall@10": 171,
+          "precision@10": 0.1942,
+          "n_precision@10": 171,
+          "recall@20": 0.2842,
+          "n_recall@20": 171,
+          "precision@20": 0.1518,
+          "n_precision@20": 171,
+          "mrr@10": 0.3623,
+          "n_mrr@10": 171,
+          "hit_rate@10": 0.6257,
+          "n_hit_rate@10": 171,
+          "ndcg@10": 0.237,
+          "n_ndcg@10": 171,
+          "recall@100": 0.4821,
+          "n_recall@100": 171
+        },
+        "merged": {
+          "queries": 171,
+          "recall@5": 0.0972,
+          "n_recall@5": 171,
+          "precision@5": 0.1637,
+          "n_precision@5": 171,
+          "recall@10": 0.1551,
+          "n_recall@10": 171,
+          "precision@10": 0.1462,
+          "n_precision@10": 171,
+          "recall@20": 0.2237,
+          "n_recall@20": 171,
+          "precision@20": 0.1164,
+          "n_precision@20": 171,
+          "mrr@10": 0.274,
+          "n_mrr@10": 171,
+          "hit_rate@10": 0.5263,
+          "n_hit_rate@10": 171,
+          "ndcg@10": 0.1786,
+          "n_ndcg@10": 171,
+          "recall@100": 0.3935,
+          "n_recall@100": 171
+        }
+      },
+      "latency_ms": {
+        "query_processing_ms": {
+          "mean": 0.989,
+          "p50": 0.422,
+          "p95": 1.925,
+          "max": 2266.107
+        },
+        "retrieval_ms": {
+          "mean": 31.621,
+          "p50": 19.842,
+          "p95": 99.936,
+          "max": 587.892
+        }
+      },
+      "examples": [
+        {
+          "query": "#10 window envelopes without plastic",
+          "retrieval_query": "#10 window envelopes without plastic",
+          "corrected_query_variant": null,
+          "top5": [
+            {
+              "product_id": "B08Y8TWR38",
+              "label": "unjudged",
+              "title": "500#10 Double Window Security Business Mailing Envelopes - Perfect Size for Multiple Business Statements, Quickbooks Invoices, and Return Envelopes - Number 10 Size 4-1/8 x 9-1/2 - White - 24 LB"
+            },
+            {
+              "product_id": "B08Y8VX63W",
+              "label": "unjudged",
+              "title": "500#10 Single Left Window SELF Seal Security Envelopes, Designed for QuickBooks Invoices & Business Statements, Computer Printed Checks Peel and Seal Flap Number 10 Size 4-1/8 x 9-1/2 Inches, 24 LB"
+            },
+            {
+              "product_id": "B08CK95JS3",
+              "label": "E",
+              "title": "ValBox 500 Count #10 Double Window Envelopes 4-1/8x9-1/2\" Self Seal Security Envelopes for QuickBooks Invoices, Business Statements and Legal Documents"
+            },
+            {
+              "product_id": "B071VC47NS",
+              "label": "E",
+              "title": "Acko #10 500Pack Double Window Envelopes Quickly Self-Seal Envelopes 4 1/8 x 9 1/2,Security Tint Pattern Designed for Home Office Secure Mailing,Letters and Invoices - White Envelopes 500 Count"
+            },
+            {
+              "product_id": "B08V352RY5",
+              "label": "E",
+              "title": "500 #10 Double Window SELF Seal Security Envelopes - for Invoices, Statements & Documents, Security Tinted - EnveGuard, Size 4-1/8 x 9-1/2 -White - 24 LB - 500 Count (30001)"
+            }
+          ]
+        },
+        {
+          "query": "#15 charm",
+          "retrieval_query": "#15 charm",
+          "corrected_query_variant": null,
+          "top5": [
+            {
+              "product_id": "B00UIFIBEE",
+              "label": "unjudged",
+              "title": "Graphics and More Self-EEZ(TM) Custom Personalized Charm"
+            },
+            {
+              "product_id": "B010W5KQHY",
+              "label": "E",
+              "title": "Sexy Sparkles Number, Birthday Birthstone, Anniversary Clip on Pendant Charm for Bracelet or Necklace (15 Clip On)"
+            },
+            {
+              "product_id": "B00FKW8C9Y",
+              "label": "unjudged",
+              "title": "Wella Color Charm Demi Activating Lotion for Hair 15.4 oz"
+            },
+            {
+              "product_id": "B07SKLQ1G1",
+              "label": "unjudged",
+              "title": "3-D Tenor Saxophone Charm In Polished 925 Sterling Silver 26 mm x 15 mm"
+            },
+            {
+              "product_id": "B07J5WNQYB",
+              "label": "unjudged",
+              "title": "Tioneer Black Stainless Steel Reiki Dai Ko Myo Master Symbol Small Oval Charm Keychain Keyring"
+            }
+          ]
+        },
+        {
+          "query": "#9x5\" wood screws",
+          "retrieval_query": "#9x5\" wood screws",
+          "corrected_query_variant": null,
+          "top5": [
+            {
+              "product_id": "B0076RW5DU",
+              "label": "unjudged",
+              "title": "Rheem / PROTECH SP20075 Pilot Assembly Gray, 8.9X5.9X2.8 inches"
+            },
+            {
+              "product_id": "B07C3SN6ZX",
+              "label": "unjudged",
+              "title": "Alise 2 Pcs Stainless Steel Brackets Heavy Duty Shelf Bracket Floating Shelves Corner Brace Support Wall Hanging 9x5 Inch,Matte Black"
+            },
+            {
+              "product_id": "B07DKY1JKJ",
+              "label": "unjudged",
+              "title": "50 Pcs Clear Fornt Brown Kraft Paper for Zip Plastic Package Lock Bag Doypack Stand Up Pouch Zipper Lock Reclosable Pouch Nuts Coffee Food Storage Packaging Pack (3.9x5.9 inch)"
+            },
+            {
+              "product_id": "0997911093",
+              "label": "unjudged",
+              "title": "Daily Bread (5780/2020) Women's Edition: A Messianic One-Year Bible Reading Journal"
+            },
+            {
+              "product_id": "B00RY3RFYA",
+              "label": "unjudged",
+              "title": "ExpressDecor Shaka Aloha Hand Hawaii Symbol Decal Funny Car Truck Sticker Window (Pink)"
+            }
+          ]
+        }
+      ]
+    },
+    "es": {
+      "locale": "es",
+      "queries": 1133,
+      "queries_with_corrected_variant": 0,
+      "zero_result_queries": {
+        "original": 14,
+        "merged": 14
+      },
+      "judged_pairs": 26489,
+      "judged_products_in_index": 26489,
+      "metrics": {
+        "original": {
+          "full": {
+            "queries": 1133,
+            "recall@5": 0.1663,
+            "n_recall@5": 1133,
+            "precision@5": 0.3343,
+            "n_precision@5": 1133,
+            "recall@10": 0.2609,
+            "n_recall@10": 1133,
+            "precision@10": 0.2878,
+            "n_precision@10": 1133,
+            "recall@20": 0.3572,
+            "n_recall@20": 1133,
+            "precision@20": 0.2142,
+            "n_precision@20": 1133,
+            "mrr@10": 0.5094,
+            "n_mrr@10": 1133,
+            "hit_rate@10": 0.7343,
+            "n_hit_rate@10": 1133,
+            "ndcg@10": 0.3537,
+            "n_ndcg@10": 1133,
+            "recall@100": 0.5551,
+            "n_recall@100": 1133
+          },
+          "small": {
+            "queries": 563,
+            "recall@5": 0.1732,
+            "n_recall@5": 563,
+            "precision@5": 0.2977,
+            "n_precision@5": 563,
+            "recall@10": 0.2673,
+            "n_recall@10": 563,
+            "precision@10": 0.254,
+            "n_precision@10": 563,
+            "recall@20": 0.3565,
+            "n_recall@20": 563,
+            "precision@20": 0.185,
+            "n_precision@20": 563,
+            "mrr@10": 0.5011,
+            "n_mrr@10": 563,
+            "hit_rate@10": 0.7194,
+            "n_hit_rate@10": 563,
+            "ndcg@10": 0.3381,
+            "n_ndcg@10": 563,
+            "recall@100": 0.5507,
+            "n_recall@100": 563
+          }
+        },
+        "corrected_only": {
+          "full": {
+            "queries": 0
+          },
+          "small": {
+            "queries": 0
+          }
+        },
+        "merged": {
+          "full": {
+            "queries": 1133,
+            "recall@5": 0.1663,
+            "n_recall@5": 1133,
+            "precision@5": 0.3343,
+            "n_precision@5": 1133,
+            "recall@10": 0.2609,
+            "n_recall@10": 1133,
+            "precision@10": 0.2878,
+            "n_precision@10": 1133,
+            "recall@20": 0.3572,
+            "n_recall@20": 1133,
+            "precision@20": 0.2142,
+            "n_precision@20": 1133,
+            "mrr@10": 0.5094,
+            "n_mrr@10": 1133,
+            "hit_rate@10": 0.7343,
+            "n_hit_rate@10": 1133,
+            "ndcg@10": 0.3537,
+            "n_ndcg@10": 1133,
+            "recall@100": 0.5551,
+            "n_recall@100": 1133
+          },
+          "small": {
+            "queries": 563,
+            "recall@5": 0.1732,
+            "n_recall@5": 563,
+            "precision@5": 0.2977,
+            "n_precision@5": 563,
+            "recall@10": 0.2673,
+            "n_recall@10": 563,
+            "precision@10": 0.254,
+            "n_precision@10": 563,
+            "recall@20": 0.3565,
+            "n_recall@20": 563,
+            "precision@20": 0.185,
+            "n_precision@20": 563,
+            "mrr@10": 0.5011,
+            "n_mrr@10": 563,
+            "hit_rate@10": 0.7194,
+            "n_hit_rate@10": 563,
+            "ndcg@10": 0.3381,
+            "n_ndcg@10": 563,
+            "recall@100": 0.5507,
+            "n_recall@100": 563
+          }
+        }
+      },
+      "with_variant_subset": {
+        "original": {
+          "queries": 0
+        },
+        "corrected_only": {
+          "queries": 0
+        },
+        "merged": {
+          "queries": 0
+        }
+      },
+      "latency_ms": {
+        "query_processing_ms": {
+          "mean": 0.222,
+          "p50": 0.15,
+          "p95": 0.328,
+          "max": 59.526
+        },
+        "retrieval_ms": {
+          "mean": 3.468,
+          "p50": 1.957,
+          "p95": 10.154,
+          "max": 22.443
+        }
+      },
+      "examples": [
+        {
+          "query": ", máquina de depilación sin dolor",
+          "retrieval_query": ", máquina de depilación sin dolor",
+          "corrected_query_variant": null,
+          "top5": [
+            {
+              "product_id": "B07VBHNTKC",
+              "label": "unjudged",
+              "title": "zroven Máquina de depilación láser con equipo de belleza portátil Equipo de depilación láser y aparato de aplicación de la piel facial sin dolor Dispositivo de depilación permanente Dispositivo de"
+            },
+            {
+              "product_id": "B094W2CDWC",
+              "label": "E",
+              "title": "PaNt IPL Depiladora de Luz Pulsada 1000000 Flashes Dispositivo Depilación Laser Profesional Sin Dolor, Plegable de depilación láser de IPL Máquina para Piernas, Cara y Cuerpoel"
+            },
+            {
+              "product_id": "B07CWC94NJ",
+              "label": "E",
+              "title": "Depilación, calentador de cera, calentador de depilación, calentador de cera depilatoria, máquina de calefacción de 150 W, derretir, calentador de olla, sin dolor, kit de cera para casa, salón de bell"
+            },
+            {
+              "product_id": "B08C7TX7WB",
+              "label": "E",
+              "title": "Máquina de Depilación Láser IPL, Depiladora de Rejuvenecimiento de La Piel Con Detección de Hielo, Máquina de Depilación Profesional Ajustable Sin Dolor Para Piernas, Axilas, Brazos"
+            },
+            {
+              "product_id": "B07TX88TGS",
+              "label": "unjudged",
+              "title": "Recortadora De Cabello Para Dama, Depilación Eléctrica, Hipoalergénica Sin Dolor, Luz LED Incorporada Para Mejillas, Axilas, Barbilla Y Cuerpo Entero"
+            }
+          ]
+        },
+        {
+          "query": "- iris & lilly sujetador sin tirantes",
+          "retrieval_query": "- iris & lilly sujetador sin tirantes",
+          "corrected_query_variant": null,
+          "top5": [
+            {
+              "product_id": "B08C323KH5",
+              "label": "E",
+              "title": "Iris & Lilly BLIFM003 Sujetador sin Tirantes, Negro, 100B"
+            },
+            {
+              "product_id": "B07WNJ45JJ",
+              "label": "E",
+              "title": "Marca Amazon - Iris & Lilly Sujetador de Microfibra sin Tirantes Mujer, Beige, 95G, Label: 36F"
+            },
+            {
+              "product_id": "B082XSPBY8",
+              "label": "E",
+              "title": "Iris & Lilly Sujetador sin Tirantes Mujer, Azul (Pale Denim/Negro), 100B, Label: 38B"
+            },
+            {
+              "product_id": "B07J57QNMV",
+              "label": "E",
+              "title": "Marca Amazon - IRIS & LILLY Sujetador sin Tirantes Mujer, Negro (Black Beauty), 95C, Label: 36C"
+            },
+            {
+              "product_id": "B0833N9NWZ",
+              "label": "E",
+              "title": "Marca Amazon - Iris & Lilly Sujetador de Microfibra sin Tirantes Mujer, Negro (Black), 90B, Label: 34B"
+            }
+          ]
+        },
+        {
+          "query": ".2 freidora sin aceite princess digitales aerofryer xl.",
+          "retrieval_query": ".2 freidora sin aceite princess digitales aerofryer xl.",
+          "corrected_query_variant": null,
+          "top5": [
+            {
+              "product_id": "B07XQ75SHS",
+              "label": "S",
+              "title": "Princess 182037 Freidora sin aceite Smart, control con el móvil a través de aplicación, 1500 W, panel de control digital táctil, 8 programas, función para mantener el calor, capacidad 4.5 L"
+            },
+            {
+              "product_id": "B08M3WWQCY",
+              "label": "unjudged",
+              "title": "Princess 182080 Freidora sin aceite y vaporera 2 en 1 multifunción, capacidad 6.5 L, 1700 W, 8 programas, panel digital táctil y fácil de usar, recetario y accesorios incluidos, cocina saludable"
+            },
+            {
+              "product_id": "B07XL25Q5L",
+              "label": "E",
+              "title": "Princess 182026 Freidora sin aceite XL, panel de control digital táctil, fácil de usar y de limpiar, capacidad 4.5 L, 8 programas, carcasa de acero inoxidable, 1500 W, color negro"
+            },
+            {
+              "product_id": "B07RSZDKND",
+              "label": "E",
+              "title": "Princess 182055 Freidora sin aceite, pantalla digital con botón táctil, Capacidad 5.2 L, 1700 W, 8 programas, sin BPA ni PFOA, tiempo y temperatura ajustables, fácil de usar y de limpiar, negro"
+            },
+            {
+              "product_id": "B00JRC3AAO",
+              "label": "unjudged",
+              "title": "Princess 183028 Freidora eléctrica doble, Zona Fría, potencia de 2 x 1800 W, Volumen de 2 x 3 L, Temperatura hasta 190ºC, Negro"
+            }
+          ]
+        }
+      ]
+    },
+    "jp": {
+      "locale": "jp",
+      "queries": 1345,
+      "queries_with_corrected_variant": 0,
+      "zero_result_queries": {
+        "original": 3,
+        "merged": 3
+      },
+      "judged_pairs": 33213,
+      "judged_products_in_index": 33213,
+      "metrics": {
+        "original": {
+          "full": {
+            "queries": 1345,
+            "recall@5": 0.2029,
+            "n_recall@5": 1345,
+            "precision@5": 0.3844,
+            "n_precision@5": 1345,
+            "recall@10": 0.3085,
+            "n_recall@10": 1345,
+            "precision@10": 0.3351,
+            "n_precision@10": 1345,
+            "recall@20": 0.4169,
+            "n_recall@20": 1345,
+            "precision@20": 0.2538,
+            "n_precision@20": 1345,
+            "mrr@10": 0.5579,
+            "n_mrr@10": 1345,
+            "hit_rate@10": 0.771,
+            "n_hit_rate@10": 1345,
+            "ndcg@10": 0.4141,
+            "n_ndcg@10": 1345,
+            "recall@100": 0.6078,
+            "n_recall@100": 1345
+          },
+          "small": {
+            "queries": 728,
+            "recall@5": 0.1868,
+            "n_recall@5": 728,
+            "precision@5": 0.3354,
+            "n_precision@5": 728,
+            "recall@10": 0.2792,
+            "n_recall@10": 728,
+            "precision@10": 0.2861,
+            "n_precision@10": 728,
+            "recall@20": 0.3745,
+            "n_recall@20": 728,
+            "precision@20": 0.2177,
+            "n_precision@20": 728,
+            "mrr@10": 0.5109,
+            "n_mrr@10": 728,
+            "hit_rate@10": 0.7363,
+            "n_hit_rate@10": 728,
+            "ndcg@10": 0.3715,
+            "n_ndcg@10": 728,
+            "recall@100": 0.5716,
+            "n_recall@100": 728
+          }
+        },
+        "corrected_only": {
+          "full": {
+            "queries": 0
+          },
+          "small": {
+            "queries": 0
+          }
+        },
+        "merged": {
+          "full": {
+            "queries": 1345,
+            "recall@5": 0.2029,
+            "n_recall@5": 1345,
+            "precision@5": 0.3844,
+            "n_precision@5": 1345,
+            "recall@10": 0.3085,
+            "n_recall@10": 1345,
+            "precision@10": 0.3351,
+            "n_precision@10": 1345,
+            "recall@20": 0.4169,
+            "n_recall@20": 1345,
+            "precision@20": 0.2538,
+            "n_precision@20": 1345,
+            "mrr@10": 0.5579,
+            "n_mrr@10": 1345,
+            "hit_rate@10": 0.771,
+            "n_hit_rate@10": 1345,
+            "ndcg@10": 0.4141,
+            "n_ndcg@10": 1345,
+            "recall@100": 0.6078,
+            "n_recall@100": 1345
+          },
+          "small": {
+            "queries": 728,
+            "recall@5": 0.1868,
+            "n_recall@5": 728,
+            "precision@5": 0.3354,
+            "n_precision@5": 728,
+            "recall@10": 0.2792,
+            "n_recall@10": 728,
+            "precision@10": 0.2861,
+            "n_precision@10": 728,
+            "recall@20": 0.3745,
+            "n_recall@20": 728,
+            "precision@20": 0.2177,
+            "n_precision@20": 728,
+            "mrr@10": 0.5109,
+            "n_mrr@10": 728,
+            "hit_rate@10": 0.7363,
+            "n_hit_rate@10": 728,
+            "ndcg@10": 0.3715,
+            "n_ndcg@10": 728,
+            "recall@100": 0.5716,
+            "n_recall@100": 728
+          }
+        }
+      },
+      "with_variant_subset": {
+        "original": {
+          "queries": 0
+        },
+        "corrected_only": {
+          "queries": 0
+        },
+        "merged": {
+          "queries": 0
+        }
+      },
+      "latency_ms": {
+        "query_processing_ms": {
+          "mean": 0.474,
+          "p50": 0.34,
+          "p95": 0.734,
+          "max": 110.606
+        },
+        "retrieval_ms": {
+          "mean": 12.908,
+          "p50": 10.256,
+          "p95": 31.536,
+          "max": 246.489
+        }
+      },
+      "examples": [
+        {
+          "query": "&ハニー シャンプー",
+          "retrieval_query": "&ハニー シャンプー",
+          "corrected_query_variant": null,
+          "top5": [
+            {
+              "product_id": "B079TLLKPS",
+              "label": "E",
+              "title": "花蜜精 みつばちハニー 3点セット シャンプー コンディショナー ボディソープ 500ml"
+            },
+            {
+              "product_id": "B07RZ3TPGY",
+              "label": "E",
+              "title": "ミルボン クロナ モイスチュアライジングスパシャンプー ハニー 200ml"
+            },
+            {
+              "product_id": "B07T8DJ217",
+              "label": "S",
+              "title": "ハニーチェ クリーミーハニー シャンプー本体 470ml"
+            },
+            {
+              "product_id": "B089SQJ7FH",
+              "label": "E",
+              "title": "ハニーチェ クリーミーハニー シャンプー&トリートリートメント つめかえ ペアセット(各2個)"
+            },
+            {
+              "product_id": "B01MXSJ5RQ",
+              "label": "E",
+              "title": "生はちみつ専門店 MY HONEY REMEDY マイハニーレメディー ハニーケアシャンプー&トリートメントセット お歳暮"
+            }
+          ]
+        },
+        {
+          "query": "1.5斤食パン型空焼きなし",
+          "retrieval_query": "1.5斤食パン型空焼きなし",
+          "corrected_query_variant": null,
+          "top5": [
+            {
+              "product_id": "B0868J6WNW",
+              "label": "unjudged",
+              "title": "２斤食パン袋 IPP規格袋 KO-06 100枚入"
+            },
+            {
+              "product_id": "B07Y166HRG",
+              "label": "E",
+              "title": "日本製 アルタイト食パン型（蓋付・勾配のないタイプ） (1.5斤［勾配なし］)"
+            },
+            {
+              "product_id": "B07394BPRH",
+              "label": "unjudged",
+              "title": "EBM 銅 段付鍋 30cm 錫引きなし"
+            },
+            {
+              "product_id": "B001T1FFIG",
+              "label": "unjudged",
+              "title": "遠藤商事 銅 山菜鍋(内側錫引きなし) 27cm ASV01027"
+            },
+            {
+              "product_id": "B001T1DHSQ",
+              "label": "unjudged",
+              "title": "遠藤商事 銅 山菜鍋(内側錫引きなし) 33cm ASV01033"
+            }
+          ]
+        },
+        {
+          "query": "10ミリ方眼 リーダーなし",
+          "retrieval_query": "10ミリ方眼 リーダーなし",
+          "corrected_query_variant": null,
+          "top5": [
+            {
+              "product_id": "B07G56QQDQ",
+              "label": "unjudged",
+              "title": "ショウワノート 学習帳 ジャポニカフレンド 5ミリ方眼 4色パック B5 076030M04"
+            },
+            {
+              "product_id": "B099WMPZ1Y",
+              "label": "unjudged",
+              "title": "ショウワノート 鬼滅の刃 ノート 5mm方眼 リーダー罫入り 3冊パック 131562M01"
+            },
+            {
+              "product_id": "B001MTHXV2",
+              "label": "S",
+              "title": "ショウワノート ジャポニカ学習帳 5mm方眼 十字補助線入り JS-5"
+            },
+            {
+              "product_id": "B096V16ZR4",
+              "label": "S",
+              "title": "ナカバヤシ かるい学習帳 方眼/5mmマス(十字リーダー入) 4冊パック NB51-H5-4P"
+            },
+            {
+              "product_id": "B07MZ6NLFH",
+              "label": "unjudged",
+              "title": "キョクトウ ノート college Light B5 4冊束 5mm方眼罫 CLUL5G04"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "runtime": {
+    "seconds": 1411.1,
+    "process_peak_memory_mb": 1895
+  },
+  "ablations": {
+    "jp_runs_only": {
+      "locale": "jp",
+      "metrics": {
+        "original": {
+          "full": {
+            "queries": 1345,
+            "recall@5": 0.1877,
+            "n_recall@5": 1345,
+            "precision@5": 0.3508,
+            "n_precision@5": 1345,
+            "recall@10": 0.2727,
+            "n_recall@10": 1345,
+            "precision@10": 0.2934,
+            "n_precision@10": 1345,
+            "recall@20": 0.3618,
+            "n_recall@20": 1345,
+            "precision@20": 0.2162,
+            "n_precision@20": 1345,
+            "mrr@10": 0.5203,
+            "n_mrr@10": 1345,
+            "hit_rate@10": 0.7108,
+            "n_hit_rate@10": 1345,
+            "ndcg@10": 0.3707,
+            "n_ndcg@10": 1345,
+            "recall@100": 0.517,
+            "n_recall@100": 1345
+          },
+          "small": {
+            "queries": 728,
+            "recall@5": 0.178,
+            "n_recall@5": 728,
+            "precision@5": 0.3162,
+            "n_precision@5": 728,
+            "recall@10": 0.253,
+            "n_recall@10": 728,
+            "precision@10": 0.2549,
+            "n_precision@10": 728,
+            "recall@20": 0.331,
+            "n_recall@20": 728,
+            "precision@20": 0.1856,
+            "n_precision@20": 728,
+            "mrr@10": 0.4873,
+            "n_mrr@10": 728,
+            "hit_rate@10": 0.6923,
+            "n_hit_rate@10": 728,
+            "ndcg@10": 0.3389,
+            "n_ndcg@10": 728,
+            "recall@100": 0.4874,
+            "n_recall@100": 728
+          }
+        },
+        "corrected_only": {
+          "full": {
+            "queries": 0
+          },
+          "small": {
+            "queries": 0
+          }
+        },
+        "merged": {
+          "full": {
+            "queries": 1345,
+            "recall@5": 0.1877,
+            "n_recall@5": 1345,
+            "precision@5": 0.3508,
+            "n_precision@5": 1345,
+            "recall@10": 0.2727,
+            "n_recall@10": 1345,
+            "precision@10": 0.2934,
+            "n_precision@10": 1345,
+            "recall@20": 0.3618,
+            "n_recall@20": 1345,
+            "precision@20": 0.2162,
+            "n_precision@20": 1345,
+            "mrr@10": 0.5203,
+            "n_mrr@10": 1345,
+            "hit_rate@10": 0.7108,
+            "n_hit_rate@10": 1345,
+            "ndcg@10": 0.3707,
+            "n_ndcg@10": 1345,
+            "recall@100": 0.517,
+            "n_recall@100": 1345
+          },
+          "small": {
+            "queries": 728,
+            "recall@5": 0.178,
+            "n_recall@5": 728,
+            "precision@5": 0.3162,
+            "n_precision@5": 728,
+            "recall@10": 0.253,
+            "n_recall@10": 728,
+            "precision@10": 0.2549,
+            "n_precision@10": 728,
+            "recall@20": 0.331,
+            "n_recall@20": 728,
+            "precision@20": 0.1856,
+            "n_precision@20": 728,
+            "mrr@10": 0.4873,
+            "n_mrr@10": 728,
+            "hit_rate@10": 0.6923,
+            "n_hit_rate@10": 728,
+            "ndcg@10": 0.3389,
+            "n_ndcg@10": 728,
+            "recall@100": 0.4874,
+            "n_recall@100": 728
+          }
+        }
+      },
+      "index": {
+        "locale": "jp",
+        "path": "D:\\Trishna Projects\\Discovr\\models\\bm25_ablations\\jp_runs_only\\jp",
+        "manifest": {
+          "format_version": 1,
+          "tokenizer": {
+            "tokenizer_version": "1",
+            "min_token_length": 2,
+            "split_compounds": true,
+            "split_alphanumeric": true,
+            "japanese_mode": "runs"
+          },
+          "corpus": {
+            "fields": [
+              "product_title",
+              "product_brand",
+              "product_color",
+              "product_bullet_point"
+            ],
+            "product_scope": "all"
+          },
+          "source": {
+            "products": {
+              "name": "products.parquet",
+              "size": 1480779967,
+              "mtime_ns": 1796196766906908600
+            }
+          },
+          "locale": "jp",
+          "stats": {
+            "documents": 339059,
+            "vocabulary_size": 1076354,
+            "postings": 21933441,
+            "total_terms": 30524134,
+            "avg_doc_len": 90.026,
+            "empty_documents": 0,
+            "rows_in_locale": 339059,
+            "duplicate_keys_skipped": 0,
+            "out_of_scope_skipped": 0,
+            "placeholder_brands_skipped": 5834,
+            "field_present": {
+              "product_title": 339059,
+              "product_brand": 280658,
+              "product_color": 154224,
+              "product_bullet_point": 250685
+            }
+          },
+          "build": {
+            "seconds": 136.1,
+            "process_peak_memory_mb": 1355,
+            "created_at": "2026-12-02T20:58:45+0530"
+          }
+        },
+        "files": {
+          "doc_len.npy": 1356364,
+          "docs.parquet": 22880375,
+          "indptr.npy": 8610968,
+          "postings_doc.npy": 87733892,
+          "postings_tf.npy": 43867010,
+          "term_hash.npy": 8610960,
+          "term_id.npy": 4305544,
+          "terms.txt": 17066605
+        },
+        "index_bytes": 194431718,
+        "status": "ok"
+      }
+    },
+    "with_description_es": {
+      "locale": "es",
+      "metrics": {
+        "original": {
+          "full": {
+            "queries": 1133,
+            "recall@5": 0.1676,
+            "n_recall@5": 1133,
+            "precision@5": 0.332,
+            "n_precision@5": 1133,
+            "recall@10": 0.2595,
+            "n_recall@10": 1133,
+            "precision@10": 0.2856,
+            "n_precision@10": 1133,
+            "recall@20": 0.3623,
+            "n_recall@20": 1133,
+            "precision@20": 0.2169,
+            "n_precision@20": 1133,
+            "mrr@10": 0.5129,
+            "n_mrr@10": 1133,
+            "hit_rate@10": 0.7343,
+            "n_hit_rate@10": 1133,
+            "ndcg@10": 0.3523,
+            "n_ndcg@10": 1133,
+            "recall@100": 0.5632,
+            "n_recall@100": 1133
+          },
+          "small": {
+            "queries": 563,
+            "recall@5": 0.1765,
+            "n_recall@5": 563,
+            "precision@5": 0.2984,
+            "n_precision@5": 563,
+            "recall@10": 0.269,
+            "n_recall@10": 563,
+            "precision@10": 0.2542,
+            "n_precision@10": 563,
+            "recall@20": 0.3653,
+            "n_recall@20": 563,
+            "precision@20": 0.1894,
+            "n_precision@20": 563,
+            "mrr@10": 0.5042,
+            "n_mrr@10": 563,
+            "hit_rate@10": 0.7336,
+            "n_hit_rate@10": 563,
+            "ndcg@10": 0.3376,
+            "n_ndcg@10": 563,
+            "recall@100": 0.5586,
+            "n_recall@100": 563
+          }
+        },
+        "corrected_only": {
+          "full": {
+            "queries": 0
+          },
+          "small": {
+            "queries": 0
+          }
+        },
+        "merged": {
+          "full": {
+            "queries": 1133,
+            "recall@5": 0.1676,
+            "n_recall@5": 1133,
+            "precision@5": 0.332,
+            "n_precision@5": 1133,
+            "recall@10": 0.2595,
+            "n_recall@10": 1133,
+            "precision@10": 0.2856,
+            "n_precision@10": 1133,
+            "recall@20": 0.3623,
+            "n_recall@20": 1133,
+            "precision@20": 0.2169,
+            "n_precision@20": 1133,
+            "mrr@10": 0.5129,
+            "n_mrr@10": 1133,
+            "hit_rate@10": 0.7343,
+            "n_hit_rate@10": 1133,
+            "ndcg@10": 0.3523,
+            "n_ndcg@10": 1133,
+            "recall@100": 0.5632,
+            "n_recall@100": 1133
+          },
+          "small": {
+            "queries": 563,
+            "recall@5": 0.1765,
+            "n_recall@5": 563,
+            "precision@5": 0.2984,
+            "n_precision@5": 563,
+            "recall@10": 0.269,
+            "n_recall@10": 563,
+            "precision@10": 0.2542,
+            "n_precision@10": 563,
+            "recall@20": 0.3653,
+            "n_recall@20": 563,
+            "precision@20": 0.1894,
+            "n_precision@20": 563,
+            "mrr@10": 0.5042,
+            "n_mrr@10": 563,
+            "hit_rate@10": 0.7336,
+            "n_hit_rate@10": 563,
+            "ndcg@10": 0.3376,
+            "n_ndcg@10": 563,
+            "recall@100": 0.5586,
+            "n_recall@100": 563
+          }
+        }
+      },
+      "index": {
+        "locale": "es",
+        "path": "D:\\Trishna Projects\\Discovr\\models\\bm25_ablations\\with_description\\es",
+        "manifest": {
+          "format_version": 1,
+          "tokenizer": {
+            "tokenizer_version": "1",
+            "min_token_length": 2,
+            "split_compounds": true,
+            "split_alphanumeric": true,
+            "japanese_mode": "runs+bigrams"
+          },
+          "corpus": {
+            "fields": [
+              "product_title",
+              "product_brand",
+              "product_color",
+              "product_bullet_point",
+              "product_description"
+            ],
+            "product_scope": "all"
+          },
+          "source": {
+            "products": {
+              "name": "products.parquet",
+              "size": 1480779967,
+              "mtime_ns": 1796196766906908600
+            }
+          },
+          "locale": "es",
+          "stats": {
+            "documents": 260011,
+            "vocabulary_size": 717555,
+            "postings": 27435939,
+            "total_terms": 50642807,
+            "avg_doc_len": 194.772,
+            "empty_documents": 0,
+            "rows_in_locale": 260011,
+            "duplicate_keys_skipped": 0,
+            "out_of_scope_skipped": 0,
+            "placeholder_brands_skipped": 805,
+            "field_present": {
+              "product_title": 260010,
+              "product_brand": 247991,
+              "product_color": 159923,
+              "product_bullet_point": 223034,
+              "product_description": 141576
+            }
+          },
+          "build": {
+            "seconds": 349.6,
+            "process_peak_memory_mb": 1586,
+            "created_at": "2026-12-02T21:04:43+0530"
+          }
+        },
+        "files": {
+          "doc_len.npy": 1040172,
+          "docs.parquet": 16762152,
+          "indptr.npy": 5740576,
+          "postings_doc.npy": 109743884,
+          "postings_tf.npy": 54872006,
+          "term_hash.npy": 5740568,
+          "term_id.npy": 2870348,
+          "terms.txt": 7509262
+        },
+        "index_bytes": 204278968,
+        "status": "ok"
+      }
+    },
+    "with_description_jp": {
+      "locale": "jp",
+      "metrics": {
+        "original": {
+          "full": {
+            "queries": 1345,
+            "recall@5": 0.2,
+            "n_recall@5": 1345,
+            "precision@5": 0.3902,
+            "n_precision@5": 1345,
+            "recall@10": 0.3073,
+            "n_recall@10": 1345,
+            "precision@10": 0.3362,
+            "n_precision@10": 1345,
+            "recall@20": 0.4191,
+            "n_recall@20": 1345,
+            "precision@20": 0.2566,
+            "n_precision@20": 1345,
+            "mrr@10": 0.5631,
+            "n_mrr@10": 1345,
+            "hit_rate@10": 0.774,
+            "n_hit_rate@10": 1345,
+            "ndcg@10": 0.415,
+            "n_ndcg@10": 1345,
+            "recall@100": 0.6139,
+            "n_recall@100": 1345
+          },
+          "small": {
+            "queries": 728,
+            "recall@5": 0.1857,
+            "n_recall@5": 728,
+            "precision@5": 0.3434,
+            "n_precision@5": 728,
+            "recall@10": 0.279,
+            "n_recall@10": 728,
+            "precision@10": 0.286,
+            "n_precision@10": 728,
+            "recall@20": 0.3767,
+            "n_recall@20": 728,
+            "precision@20": 0.219,
+            "n_precision@20": 728,
+            "mrr@10": 0.5144,
+            "n_mrr@10": 728,
+            "hit_rate@10": 0.7459,
+            "n_hit_rate@10": 728,
+            "ndcg@10": 0.3715,
+            "n_ndcg@10": 728,
+            "recall@100": 0.5752,
+            "n_recall@100": 728
+          }
+        },
+        "corrected_only": {
+          "full": {
+            "queries": 0
+          },
+          "small": {
+            "queries": 0
+          }
+        },
+        "merged": {
+          "full": {
+            "queries": 1345,
+            "recall@5": 0.2,
+            "n_recall@5": 1345,
+            "precision@5": 0.3902,
+            "n_precision@5": 1345,
+            "recall@10": 0.3073,
+            "n_recall@10": 1345,
+            "precision@10": 0.3362,
+            "n_precision@10": 1345,
+            "recall@20": 0.4191,
+            "n_recall@20": 1345,
+            "precision@20": 0.2566,
+            "n_precision@20": 1345,
+            "mrr@10": 0.5631,
+            "n_mrr@10": 1345,
+            "hit_rate@10": 0.774,
+            "n_hit_rate@10": 1345,
+            "ndcg@10": 0.415,
+            "n_ndcg@10": 1345,
+            "recall@100": 0.6139,
+            "n_recall@100": 1345
+          },
+          "small": {
+            "queries": 728,
+            "recall@5": 0.1857,
+            "n_recall@5": 728,
+            "precision@5": 0.3434,
+            "n_precision@5": 728,
+            "recall@10": 0.279,
+            "n_recall@10": 728,
+            "precision@10": 0.286,
+            "n_precision@10": 728,
+            "recall@20": 0.3767,
+            "n_recall@20": 728,
+            "precision@20": 0.219,
+            "n_precision@20": 728,
+            "mrr@10": 0.5144,
+            "n_mrr@10": 728,
+            "hit_rate@10": 0.7459,
+            "n_hit_rate@10": 728,
+            "ndcg@10": 0.3715,
+            "n_ndcg@10": 728,
+            "recall@100": 0.5752,
+            "n_recall@100": 728
+          }
+        }
+      },
+      "index": {
+        "locale": "jp",
+        "path": "D:\\Trishna Projects\\Discovr\\models\\bm25_ablations\\with_description\\jp",
+        "manifest": {
+          "format_version": 1,
+          "tokenizer": {
+            "tokenizer_version": "1",
+            "min_token_length": 2,
+            "split_compounds": true,
+            "split_alphanumeric": true,
+            "japanese_mode": "runs+bigrams"
+          },
+          "corpus": {
+            "fields": [
+              "product_title",
+              "product_brand",
+              "product_color",
+              "product_bullet_point",
+              "product_description"
+            ],
+            "product_scope": "all"
+          },
+          "source": {
+            "products": {
+              "name": "products.parquet",
+              "size": 1480779967,
+              "mtime_ns": 1796196766906908600
+            }
+          },
+          "locale": "jp",
+          "stats": {
+            "documents": 339059,
+            "vocabulary_size": 1610466,
+            "postings": 58904870,
+            "total_terms": 96920085,
+            "avg_doc_len": 285.85,
+            "empty_documents": 0,
+            "rows_in_locale": 339059,
+            "duplicate_keys_skipped": 0,
+            "out_of_scope_skipped": 0,
+            "placeholder_brands_skipped": 5834,
+            "field_present": {
+              "product_title": 339059,
+              "product_brand": 280658,
+              "product_color": 154224,
+              "product_bullet_point": 250685,
+              "product_description": 149334
+            }
+          },
+          "build": {
+            "seconds": 313.0,
+            "process_peak_memory_mb": 1895,
+            "created_at": "2026-12-02T21:10:05+0530"
+          }
+        },
+        "files": {
+          "doc_len.npy": 1356364,
+          "docs.parquet": 22880375,
+          "indptr.npy": 12883864,
+          "postings_doc.npy": 235619608,
+          "postings_tf.npy": 117809868,
+          "term_hash.npy": 12883856,
+          "term_id.npy": 6441992,
+          "terms.txt": 24630011
+        },
+        "index_bytes": 434505938,
+        "status": "ok"
+      }
+    },
+    "brand_filter_us": {
+      "locale": "us",
+      "metrics": {
+        "original": {
+          "full": {
+            "queries": 7489,
+            "recall@5": 0.1612,
+            "n_recall@5": 7489,
+            "precision@5": 0.2832,
+            "n_precision@5": 7489,
+            "recall@10": 0.2355,
+            "n_recall@10": 7489,
+            "precision@10": 0.2336,
+            "n_precision@10": 7489,
+            "recall@20": 0.3185,
+            "n_recall@20": 7489,
+            "precision@20": 0.1731,
+            "n_precision@20": 7489,
+            "mrr@10": 0.4457,
+            "n_mrr@10": 7489,
+            "hit_rate@10": 0.651,
+            "n_hit_rate@10": 7489,
+            "ndcg@10": 0.3003,
+            "n_ndcg@10": 7489,
+            "recall@100": 0.4937,
+            "n_recall@100": 7489
+          },
+          "small": {
+            "queries": 2089,
+            "recall@5": 0.1556,
+            "n_recall@5": 2089,
+            "precision@5": 0.1949,
+            "n_precision@5": 2089,
+            "recall@10": 0.2122,
+            "n_recall@10": 2089,
+            "precision@10": 0.146,
+            "n_precision@10": 2089,
+            "recall@20": 0.2779,
+            "n_recall@20": 2089,
+            "precision@20": 0.1035,
+            "n_precision@20": 2089,
+            "mrr@10": 0.3687,
+            "n_mrr@10": 2089,
+            "hit_rate@10": 0.5467,
+            "n_hit_rate@10": 2089,
+            "ndcg@10": 0.2332,
+            "n_ndcg@10": 2089,
+            "recall@100": 0.4204,
+            "n_recall@100": 2089
+          }
+        },
+        "corrected_only": {
+          "full": {
+            "queries": 171,
+            "recall@5": 0.1014,
+            "n_recall@5": 171,
+            "precision@5": 0.2,
+            "n_precision@5": 171,
+            "recall@10": 0.1747,
+            "n_recall@10": 171,
+            "precision@10": 0.1789,
+            "n_precision@10": 171,
+            "recall@20": 0.2517,
+            "n_recall@20": 171,
+            "precision@20": 0.1395,
+            "n_precision@20": 171,
+            "mrr@10": 0.3364,
+            "n_mrr@10": 171,
+            "hit_rate@10": 0.5906,
+            "n_hit_rate@10": 171,
+            "ndcg@10": 0.218,
+            "n_ndcg@10": 171,
+            "recall@100": 0.4383,
+            "n_recall@100": 171
+          },
+          "small": {
+            "queries": 59,
+            "recall@5": 0.0946,
+            "n_recall@5": 59,
+            "precision@5": 0.139,
+            "n_precision@5": 59,
+            "recall@10": 0.1697,
+            "n_recall@10": 59,
+            "precision@10": 0.1186,
+            "n_precision@10": 59,
+            "recall@20": 0.2483,
+            "n_recall@20": 59,
+            "precision@20": 0.0941,
+            "n_precision@20": 59,
+            "mrr@10": 0.2484,
+            "n_mrr@10": 59,
+            "hit_rate@10": 0.4576,
+            "n_hit_rate@10": 59,
+            "ndcg@10": 0.1711,
+            "n_ndcg@10": 59,
+            "recall@100": 0.4247,
+            "n_recall@100": 59
+          }
+        },
+        "merged": {
+          "full": {
+            "queries": 7489,
+            "recall@5": 0.1619,
+            "n_recall@5": 7489,
+            "precision@5": 0.2846,
+            "n_precision@5": 7489,
+            "recall@10": 0.2366,
+            "n_recall@10": 7489,
+            "precision@10": 0.2349,
+            "n_precision@10": 7489,
+            "recall@20": 0.3202,
+            "n_recall@20": 7489,
+            "precision@20": 0.1741,
+            "n_precision@20": 7489,
+            "mrr@10": 0.4477,
+            "n_mrr@10": 7489,
+            "hit_rate@10": 0.6552,
+            "n_hit_rate@10": 7489,
+            "ndcg@10": 0.3017,
+            "n_ndcg@10": 7489,
+            "recall@100": 0.4968,
+            "n_recall@100": 7489
+          },
+          "small": {
+            "queries": 2089,
+            "recall@5": 0.156,
+            "n_recall@5": 2089,
+            "precision@5": 0.1956,
+            "n_precision@5": 2089,
+            "recall@10": 0.2134,
+            "n_recall@10": 2089,
+            "precision@10": 0.1471,
+            "n_precision@10": 2089,
+            "recall@20": 0.2795,
+            "n_recall@20": 2089,
+            "precision@20": 0.1043,
+            "n_precision@20": 2089,
+            "mrr@10": 0.3702,
+            "n_mrr@10": 2089,
+            "hit_rate@10": 0.55,
+            "n_hit_rate@10": 2089,
+            "ndcg@10": 0.2344,
+            "n_ndcg@10": 2089,
+            "recall@100": 0.4241,
+            "n_recall@100": 2089
+          }
+        }
+      },
+      "index": {
+        "locale": "us",
+        "path": "D:\\Trishna Projects\\Discovr\\models\\bm25\\us",
+        "manifest": {
+          "format_version": 1,
+          "tokenizer": {
+            "tokenizer_version": "1",
+            "min_token_length": 2,
+            "split_compounds": true,
+            "split_alphanumeric": true,
+            "japanese_mode": "runs+bigrams"
+          },
+          "corpus": {
+            "fields": [
+              "product_title",
+              "product_brand",
+              "product_color",
+              "product_bullet_point"
+            ],
+            "product_scope": "all"
+          },
+          "source": {
+            "products": {
+              "name": "products.parquet",
+              "size": 1480779967,
+              "mtime_ns": 1796196766906908600
+            }
+          },
+          "locale": "us",
+          "stats": {
+            "documents": 1215854,
+            "vocabulary_size": 1506133,
+            "postings": 98341148,
+            "total_terms": 148396358,
+            "avg_doc_len": 122.051,
+            "empty_documents": 0,
+            "rows_in_locale": 1215854,
+            "duplicate_keys_skipped": 0,
+            "out_of_scope_skipped": 0,
+            "placeholder_brands_skipped": 3858,
+            "field_present": {
+              "product_title": 1215854,
+              "product_brand": 1143519,
+              "product_color": 809750,
+              "product_bullet_point": 1037078
+            }
+          },
+          "build": {
+            "seconds": 594.4,
+            "process_peak_memory_mb": 1371,
+            "created_at": "2026-12-02T20:37:14+0530"
+          }
+        },
+        "files": {
+          "doc_len.npy": 4863544,
+          "docs.parquet": 74125627,
+          "indptr.npy": 12049200,
+          "postings_doc.npy": 393364720,
+          "postings_tf.npy": 196682424,
+          "term_hash.npy": 12049192,
+          "term_id.npy": 6024660,
+          "terms.txt": 16287876
+        },
+        "index_bytes": 715447243,
+        "status": "ok"
+      }
+    },
+    "brand_filter_es": {
+      "locale": "es",
+      "metrics": {
+        "original": {
+          "full": {
+            "queries": 1133,
+            "recall@5": 0.16,
+            "n_recall@5": 1133,
+            "precision@5": 0.3244,
+            "n_precision@5": 1133,
+            "recall@10": 0.247,
+            "n_recall@10": 1133,
+            "precision@10": 0.2736,
+            "n_precision@10": 1133,
+            "recall@20": 0.3376,
+            "n_recall@20": 1133,
+            "precision@20": 0.2025,
+            "n_precision@20": 1133,
+            "mrr@10": 0.4915,
+            "n_mrr@10": 1133,
+            "hit_rate@10": 0.707,
+            "n_hit_rate@10": 1133,
+            "ndcg@10": 0.3379,
+            "n_ndcg@10": 1133,
+            "recall@100": 0.5103,
+            "n_recall@100": 1133
+          },
+          "small": {
+            "queries": 563,
+            "recall@5": 0.1656,
+            "n_recall@5": 563,
+            "precision@5": 0.2892,
+            "n_precision@5": 563,
+            "recall@10": 0.2519,
+            "n_recall@10": 563,
+            "precision@10": 0.2421,
+            "n_precision@10": 563,
+            "recall@20": 0.3358,
+            "n_recall@20": 563,
+            "precision@20": 0.1742,
+            "n_precision@20": 563,
+            "mrr@10": 0.4825,
+            "n_mrr@10": 563,
+            "hit_rate@10": 0.6874,
+            "n_hit_rate@10": 563,
+            "ndcg@10": 0.3229,
+            "n_ndcg@10": 563,
+            "recall@100": 0.5048,
+            "n_recall@100": 563
+          }
+        },
+        "corrected_only": {
+          "full": {
+            "queries": 0
+          },
+          "small": {
+            "queries": 0
+          }
+        },
+        "merged": {
+          "full": {
+            "queries": 1133,
+            "recall@5": 0.16,
+            "n_recall@5": 1133,
+            "precision@5": 0.3244,
+            "n_precision@5": 1133,
+            "recall@10": 0.247,
+            "n_recall@10": 1133,
+            "precision@10": 0.2736,
+            "n_precision@10": 1133,
+            "recall@20": 0.3376,
+            "n_recall@20": 1133,
+            "precision@20": 0.2025,
+            "n_precision@20": 1133,
+            "mrr@10": 0.4915,
+            "n_mrr@10": 1133,
+            "hit_rate@10": 0.707,
+            "n_hit_rate@10": 1133,
+            "ndcg@10": 0.3379,
+            "n_ndcg@10": 1133,
+            "recall@100": 0.5103,
+            "n_recall@100": 1133
+          },
+          "small": {
+            "queries": 563,
+            "recall@5": 0.1656,
+            "n_recall@5": 563,
+            "precision@5": 0.2892,
+            "n_precision@5": 563,
+            "recall@10": 0.2519,
+            "n_recall@10": 563,
+            "precision@10": 0.2421,
+            "n_precision@10": 563,
+            "recall@20": 0.3358,
+            "n_recall@20": 563,
+            "precision@20": 0.1742,
+            "n_precision@20": 563,
+            "mrr@10": 0.4825,
+            "n_mrr@10": 563,
+            "hit_rate@10": 0.6874,
+            "n_hit_rate@10": 563,
+            "ndcg@10": 0.3229,
+            "n_ndcg@10": 563,
+            "recall@100": 0.5048,
+            "n_recall@100": 563
+          }
+        }
+      },
+      "index": {
+        "locale": "es",
+        "path": "D:\\Trishna Projects\\Discovr\\models\\bm25\\es",
+        "manifest": {
+          "format_version": 1,
+          "tokenizer": {
+            "tokenizer_version": "1",
+            "min_token_length": 2,
+            "split_compounds": true,
+            "split_alphanumeric": true,
+            "japanese_mode": "runs+bigrams"
+          },
+          "corpus": {
+            "fields": [
+              "product_title",
+              "product_brand",
+              "product_color",
+              "product_bullet_point"
+            ],
+            "product_scope": "all"
+          },
+          "source": {
+            "products": {
+              "name": "products.parquet",
+              "size": 1480779967,
+              "mtime_ns": 1796196766906908600
+            }
+          },
+          "locale": "es",
+          "stats": {
+            "documents": 260011,
+            "vocabulary_size": 504892,
+            "postings": 19003064,
+            "total_terms": 30169408,
+            "avg_doc_len": 116.031,
+            "empty_documents": 0,
+            "rows_in_locale": 260011,
+            "duplicate_keys_skipped": 0,
+            "out_of_scope_skipped": 0,
+            "placeholder_brands_skipped": 805,
+            "field_present": {
+              "product_title": 260010,
+              "product_brand": 247991,
+              "product_color": 159923,
+              "product_bullet_point": 223034
+            }
+          },
+          "build": {
+            "seconds": 112.5,
+            "process_peak_memory_mb": 884,
+            "created_at": "2026-12-02T20:25:46+0530"
+          }
+        },
+        "files": {
+          "doc_len.npy": 1040172,
+          "docs.parquet": 16762152,
+          "indptr.npy": 4039272,
+          "postings_doc.npy": 76012384,
+          "postings_tf.npy": 38006256,
+          "term_hash.npy": 4039264,
+          "term_id.npy": 2019696,
+          "terms.txt": 5142544
+        },
+        "index_bytes": 147061740,
+        "status": "ok"
+      }
+    },
+    "brand_filter_jp": {
+      "locale": "jp",
+      "metrics": {
+        "original": {
+          "full": {
+            "queries": 1345,
+            "recall@5": 0.1938,
+            "n_recall@5": 1345,
+            "precision@5": 0.3701,
+            "n_precision@5": 1345,
+            "recall@10": 0.2914,
+            "n_recall@10": 1345,
+            "precision@10": 0.3193,
+            "n_precision@10": 1345,
+            "recall@20": 0.3904,
+            "n_recall@20": 1345,
+            "precision@20": 0.2387,
+            "n_precision@20": 1345,
+            "mrr@10": 0.5404,
+            "n_mrr@10": 1345,
+            "hit_rate@10": 0.7398,
+            "n_hit_rate@10": 1345,
+            "ndcg@10": 0.3952,
+            "n_ndcg@10": 1345,
+            "recall@100": 0.5661,
+            "n_recall@100": 1345
+          },
+          "small": {
+            "queries": 728,
+            "recall@5": 0.1808,
+            "n_recall@5": 728,
+            "precision@5": 0.3234,
+            "n_precision@5": 728,
+            "recall@10": 0.2642,
+            "n_recall@10": 728,
+            "precision@10": 0.2727,
+            "n_precision@10": 728,
+            "recall@20": 0.3509,
+            "n_recall@20": 728,
+            "precision@20": 0.2047,
+            "n_precision@20": 728,
+            "mrr@10": 0.4996,
+            "n_mrr@10": 728,
+            "hit_rate@10": 0.7074,
+            "n_hit_rate@10": 728,
+            "ndcg@10": 0.3554,
+            "n_ndcg@10": 728,
+            "recall@100": 0.5323,
+            "n_recall@100": 728
+          }
+        },
+        "corrected_only": {
+          "full": {
+            "queries": 0
+          },
+          "small": {
+            "queries": 0
+          }
+        },
+        "merged": {
+          "full": {
+            "queries": 1345,
+            "recall@5": 0.1938,
+            "n_recall@5": 1345,
+            "precision@5": 0.3701,
+            "n_precision@5": 1345,
+            "recall@10": 0.2914,
+            "n_recall@10": 1345,
+            "precision@10": 0.3193,
+            "n_precision@10": 1345,
+            "recall@20": 0.3904,
+            "n_recall@20": 1345,
+            "precision@20": 0.2387,
+            "n_precision@20": 1345,
+            "mrr@10": 0.5404,
+            "n_mrr@10": 1345,
+            "hit_rate@10": 0.7398,
+            "n_hit_rate@10": 1345,
+            "ndcg@10": 0.3952,
+            "n_ndcg@10": 1345,
+            "recall@100": 0.5661,
+            "n_recall@100": 1345
+          },
+          "small": {
+            "queries": 728,
+            "recall@5": 0.1808,
+            "n_recall@5": 728,
+            "precision@5": 0.3234,
+            "n_precision@5": 728,
+            "recall@10": 0.2642,
+            "n_recall@10": 728,
+            "precision@10": 0.2727,
+            "n_precision@10": 728,
+            "recall@20": 0.3509,
+            "n_recall@20": 728,
+            "precision@20": 0.2047,
+            "n_precision@20": 728,
+            "mrr@10": 0.4996,
+            "n_mrr@10": 728,
+            "hit_rate@10": 0.7074,
+            "n_hit_rate@10": 728,
+            "ndcg@10": 0.3554,
+            "n_ndcg@10": 728,
+            "recall@100": 0.5323,
+            "n_recall@100": 728
+          }
+        }
+      },
+      "index": {
+        "locale": "jp",
+        "path": "D:\\Trishna Projects\\Discovr\\models\\bm25\\jp",
+        "manifest": {
+          "format_version": 1,
+          "tokenizer": {
+            "tokenizer_version": "1",
+            "min_token_length": 2,
+            "split_compounds": true,
+            "split_alphanumeric": true,
+            "japanese_mode": "runs+bigrams"
+          },
+          "corpus": {
+            "fields": [
+              "product_title",
+              "product_brand",
+              "product_color",
+              "product_bullet_point"
+            ],
+            "product_scope": "all"
+          },
+          "source": {
+            "products": {
+              "name": "products.parquet",
+              "size": 1480779967,
+              "mtime_ns": 1796196766906908600
+            }
+          },
+          "locale": "jp",
+          "stats": {
+            "documents": 339059,
+            "vocabulary_size": 1222646,
+            "postings": 43755567,
+            "total_terms": 63320436,
+            "avg_doc_len": 186.753,
+            "empty_documents": 0,
+            "rows_in_locale": 339059,
+            "duplicate_keys_skipped": 0,
+            "out_of_scope_skipped": 0,
+            "placeholder_brands_skipped": 5834,
+            "field_present": {
+              "product_title": 339059,
+              "product_brand": 280658,
+              "product_color": 154224,
+              "product_bullet_point": 250685
+            }
+          },
+          "build": {
+            "seconds": 251.8,
+            "process_peak_memory_mb": 1371,
+            "created_at": "2026-12-02T20:41:26+0530"
+          }
+        },
+        "files": {
+          "doc_len.npy": 1356364,
+          "docs.parquet": 22880375,
+          "indptr.npy": 9781304,
+          "postings_doc.npy": 175022396,
+          "postings_tf.npy": 87511262,
+          "term_hash.npy": 9781296,
+          "term_id.npy": 4890712,
+          "terms.txt": 18228381
+        },
+        "index_bytes": 329452090,
+        "status": "ok"
+      }
+    }
+  }
+}

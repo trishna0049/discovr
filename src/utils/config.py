@@ -289,6 +289,86 @@ class QueryConfig:
     attributes: AttributeConfig
 
 
+# --------------------------------------------------------------------------- #
+# Lexical retrieval (Phase 3)
+# --------------------------------------------------------------------------- #
+CORPUS_FIELDS: frozenset[str] = frozenset(
+    {
+        "product_title",
+        "product_brand",
+        "product_color",
+        "product_bullet_point",
+        "product_description",
+    }
+)
+PRODUCT_SCOPES: frozenset[str] = frozenset({"all", "train_referenced"})
+IDF_VARIANTS: frozenset[str] = frozenset({"lucene", "okapi"})
+JAPANESE_MODES: frozenset[str] = frozenset({"runs", "runs+bigrams"})
+MERGE_POLICIES: frozenset[str] = frozenset({"max_normalized", "original_only"})
+
+
+@dataclass(frozen=True)
+class BM25Params:
+    """BM25 scoring parameters (applied at query time; no rebuild needed)."""
+
+    k1: float
+    b: float
+    idf: str
+
+
+@dataclass(frozen=True)
+class CorpusConfig:
+    """How product documents are built from the processed catalogue."""
+
+    fields: tuple[str, ...]
+    product_scope: str
+
+
+@dataclass(frozen=True)
+class RetrievalTokenizationConfig:
+    """Index/query tokenisation (part of the index compatibility key)."""
+
+    min_token_length: int
+    split_compounds: bool
+    split_alphanumeric: bool
+    japanese_mode: str
+
+
+@dataclass(frozen=True)
+class IndexConfig:
+    """Index persistence settings."""
+
+    dir: Path
+    build_batch_size: int
+    max_cached_indexes: int
+    verify_checksums_on_load: bool
+
+
+@dataclass(frozen=True)
+class SearchConfig:
+    """Query execution and candidate merging."""
+
+    candidate_depth: int
+    use_corrected_variant: bool
+    merge_policy: str
+    corrected_weight: float
+    apply_brand_filter: bool
+    snippet_chars: int
+
+
+@dataclass(frozen=True)
+class RetrievalConfig:
+    """Phase 3 BM25 retrieval settings."""
+
+    locales: tuple[str, ...]
+    default_top_k: int
+    bm25: BM25Params
+    corpus: CorpusConfig
+    tokenization: RetrievalTokenizationConfig
+    index: IndexConfig
+    search: SearchConfig
+
+
 @dataclass(frozen=True)
 class EmbeddingConfig:
     """Sentence-embedding model settings.
@@ -360,6 +440,7 @@ class AppConfig:
     preprocessing: PreprocessingConfig
     experiments: ExperimentsConfig
     query: QueryConfig
+    retrieval: RetrievalConfig
     embedding: EmbeddingConfig
     faiss: FaissConfig
     mlflow: MLflowConfig
@@ -758,6 +839,82 @@ def _build_query(section: Mapping[str, Any], models_dir: Path) -> QueryConfig:
     )
 
 
+def _choice(allowed: frozenset[str]) -> Callable[[Any], str]:
+    """Cast to ``str`` and check membership of ``allowed``."""
+
+    def cast(value: Any) -> str:
+        text = str(value)
+        if text not in allowed:
+            raise ValueError(f"must be one of {sorted(allowed)}")
+        return text
+
+    return cast
+
+
+def _build_retrieval(
+    section: Mapping[str, Any], models_dir: Path, locales: set[str]
+) -> RetrievalConfig:
+    """Validate the ``retrieval`` section."""
+    w = "retrieval"
+    retrieval_locales = _require(section, "locales", w, _str_tuple)
+    unknown = sorted(set(retrieval_locales) - locales)
+    if not retrieval_locales or unknown:
+        raise ConfigError(f"'{w}.locales' must be non-empty and known locales; unknown: {unknown}")
+    bw, cw, tw, iw, sw = (f"{w}.{n}" for n in ("bm25", "corpus", "tokenization", "index", "search"))
+    bm25_s, corpus_s = _section(section, "bm25"), _section(section, "corpus")
+    tok_s, index_s, search_s = (_section(section, n) for n in ("tokenization", "index", "search"))
+
+    bm25 = BM25Params(
+        k1=_require(bm25_s, "k1", bw, float),
+        b=_require(bm25_s, "b", bw, _unit_interval),
+        idf=_require(bm25_s, "idf", bw, _choice(IDF_VARIANTS)),
+    )
+    if bm25.k1 < 0:
+        raise ConfigError(f"'{bw}.k1' must be >= 0")
+    fields = _require(corpus_s, "fields", cw, _str_tuple)
+    bad = sorted(set(fields) - CORPUS_FIELDS)
+    if not fields or bad or len(set(fields)) != len(fields):
+        raise ConfigError(f"'{cw}.fields' must be distinct names from {sorted(CORPUS_FIELDS)}")
+    if "product_title" not in fields:
+        raise ConfigError(f"'{cw}.fields' must include product_title")
+    corpus = CorpusConfig(
+        fields=fields,
+        product_scope=_require(corpus_s, "product_scope", cw, _choice(PRODUCT_SCOPES)),
+    )
+    tokenization = RetrievalTokenizationConfig(
+        min_token_length=_require(tok_s, "min_token_length", tw, _positive_int),
+        split_compounds=_require(tok_s, "split_compounds", tw, _to_bool),
+        split_alphanumeric=_require(tok_s, "split_alphanumeric", tw, _to_bool),
+        japanese_mode=_require(tok_s, "japanese_mode", tw, _choice(JAPANESE_MODES)),
+    )
+    index = IndexConfig(
+        dir=_resolve_path(models_dir, _require(index_s, "dir", iw, str)),
+        build_batch_size=_require(index_s, "build_batch_size", iw, _positive_int),
+        max_cached_indexes=_require(index_s, "max_cached_indexes", iw, _positive_int),
+        verify_checksums_on_load=_require(index_s, "verify_checksums_on_load", iw, _to_bool),
+    )
+    search = SearchConfig(
+        candidate_depth=_require(search_s, "candidate_depth", sw, _positive_int),
+        use_corrected_variant=_require(search_s, "use_corrected_variant", sw, _to_bool),
+        merge_policy=_require(search_s, "merge_policy", sw, _choice(MERGE_POLICIES)),
+        corrected_weight=_require(search_s, "corrected_weight", sw, _unit_interval),
+        apply_brand_filter=_require(search_s, "apply_brand_filter", sw, _to_bool),
+        snippet_chars=_require(search_s, "snippet_chars", sw, _positive_int),
+    )
+    cfg = RetrievalConfig(
+        locales=retrieval_locales,
+        default_top_k=_require(section, "default_top_k", w, _positive_int),
+        bm25=bm25,
+        corpus=corpus,
+        tokenization=tokenization,
+        index=index,
+        search=search,
+    )
+    if cfg.default_top_k > cfg.search.candidate_depth:
+        raise ConfigError(f"'{w}.default_top_k' must not exceed '{sw}.candidate_depth'")
+    return cfg
+
+
 def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) -> AppConfig:
     """Validate the merged document and build an :class:`AppConfig`."""
     project_s = _section(document, "project")
@@ -894,6 +1051,11 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
         preprocessing=preprocessing,
         experiments=experiments,
         query=_build_query(_section(document, "query"), paths.models_dir),
+        retrieval=_build_retrieval(
+            _section(document, "retrieval"),
+            paths.models_dir,
+            set(_section(_section(document, "query"), "locales")),
+        ),
         embedding=embedding,
         faiss=faiss,
         mlflow=mlflow,
