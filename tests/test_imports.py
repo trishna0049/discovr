@@ -12,6 +12,17 @@ MODULES = [
     "src",
     "src.data",
     "src.data.inventory",
+    "src.data.text",
+    "src.data.prices",
+    "src.data.parquet_io",
+    "src.data.esci",
+    "src.data.splits",
+    "src.data.amazon_metadata",
+    "src.data.overlap",
+    "src.data.profiling",
+    "src.data.reporting",
+    "src.data.pipeline",
+    "src.data.validation",
     "src.query",
     "src.retrieval",
     "src.personalization",
@@ -23,6 +34,7 @@ MODULES = [
     "src.utils.config",
     "src.utils.logger",
     "src.utils.seed",
+    "src.utils.memory",
 ]
 
 

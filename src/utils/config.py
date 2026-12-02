@@ -102,6 +102,27 @@ class AmazonReviewsConfig:
 
 
 @dataclass(frozen=True)
+class ProcessedOutputsConfig:
+    """Absolute paths of the Phase 1 processed datasets."""
+
+    esci_examples: Path
+    esci_products: Path
+    esci_query_splits: Path
+    amazon_metadata: Path
+    id_overlap: Path
+
+    def all(self) -> dict[str, Path]:
+        """Return every output path keyed by its configuration name."""
+        return {
+            "esci_examples": self.esci_examples,
+            "esci_products": self.esci_products,
+            "esci_query_splits": self.esci_query_splits,
+            "amazon_metadata": self.amazon_metadata,
+            "id_overlap": self.id_overlap,
+        }
+
+
+@dataclass(frozen=True)
 class DataConfig:
     """Raw, processed and synthetic data locations."""
 
@@ -110,14 +131,72 @@ class DataConfig:
     synthetic_dir: Path
     esci: EsciConfig
     amazon_reviews: AmazonReviewsConfig
+    outputs: ProcessedOutputsConfig
+    reports_dir: Path
+
+
+@dataclass(frozen=True)
+class PreprocessingConfig:
+    """Rules and tuning knobs for the Phase 1 preprocessing pipeline."""
+
+    batch_size: int
+    row_group_size: int
+    validation_fraction: float
+    searchable_text_max_chars: int
+    relevance_gains: dict[str, float]
+    overlap_title_jaccard_threshold: float
+    brand_placeholders: frozenset[str]
+
+
+DATASET_VERSIONS: frozenset[str] = frozenset({"full", "small"})
+
+
+@dataclass(frozen=True)
+class MetadataEnrichmentConfig:
+    """Optional Amazon-metadata features for ESCI products (off by default).
+
+    Only exact-ID matches in ``allowed_locales`` that are title-consistent may be
+    used; ``availability_indicator`` names the 0/1 feature marking which products
+    have metadata, so models can be compared with and without it (ablation).
+    """
+
+    enabled: bool
+    allowed_locales: tuple[str, ...]
+    require_title_consistent: bool
+    availability_indicator: str
+
+
+@dataclass(frozen=True)
+class ExperimentsConfig:
+    """Experiment protocol: datasets, reporting breakdowns and optional features."""
+
+    primary_dataset: str
+    smoke_test_dataset: str
+    report_by: tuple[str, ...]
+    metadata_enrichment: MetadataEnrichmentConfig
 
 
 @dataclass(frozen=True)
 class EmbeddingConfig:
-    """Sentence-embedding model settings."""
+    """Sentence-embedding model settings.
+
+    ``query_prefix`` / ``passage_prefix`` are the instruction prefixes the model
+    was trained with (``"query: "`` / ``"passage: "`` for E5 models). Always build
+    encoder inputs with :meth:`format_query` and :meth:`format_passage`.
+    """
 
     model_name: str
+    query_prefix: str
+    passage_prefix: str
     cache_dir: Path
+
+    def format_query(self, text: str) -> str:
+        """Return ``text`` as an encoder input for a search query."""
+        return f"{self.query_prefix}{text}"
+
+    def format_passage(self, text: str) -> str:
+        """Return ``text`` as an encoder input for a product document."""
+        return f"{self.passage_prefix}{text}"
 
 
 @dataclass(frozen=True)
@@ -165,6 +244,8 @@ class AppConfig:
     project: ProjectConfig
     paths: PathsConfig
     data: DataConfig
+    preprocessing: PreprocessingConfig
+    experiments: ExperimentsConfig
     embedding: EmbeddingConfig
     faiss: FaissConfig
     mlflow: MLflowConfig
@@ -177,6 +258,7 @@ class AppConfig:
         return (
             self.data.processed_dir,
             self.data.synthetic_dir,
+            self.data.reports_dir,
             self.paths.models_dir,
             self.paths.reports_dir,
             self.paths.logs_dir,
@@ -284,6 +366,73 @@ def _apply_env_overrides(document: dict[str, Any]) -> dict[str, Any]:
     return merged
 
 
+def _build_preprocessing(section: Mapping[str, Any]) -> PreprocessingConfig:
+    """Validate the ``preprocessing`` section."""
+    where = "preprocessing"
+    gains_raw = _require(section, "relevance_gains", where, dict)
+    try:
+        gains = {str(label): float(value) for label, value in gains_raw.items()}
+    except (TypeError, ValueError) as exc:
+        raise ConfigError(f"Invalid '{where}.relevance_gains': {exc}") from exc
+    placeholders = _require(section, "brand_placeholders", where, list)
+
+    cfg = PreprocessingConfig(
+        batch_size=_require(section, "batch_size", where, int),
+        row_group_size=_require(section, "row_group_size", where, int),
+        validation_fraction=_require(section, "validation_fraction", where, float),
+        searchable_text_max_chars=_require(section, "searchable_text_max_chars", where, int),
+        relevance_gains=gains,
+        overlap_title_jaccard_threshold=_require(
+            section, "overlap_title_jaccard_threshold", where, float
+        ),
+        brand_placeholders=frozenset(str(p) for p in placeholders),
+    )
+    if cfg.batch_size < 1 or cfg.row_group_size < 1:
+        raise ConfigError(f"'{where}.batch_size' and '{where}.row_group_size' must be >= 1")
+    if not 0.0 < cfg.validation_fraction < 1.0:
+        raise ConfigError(f"'{where}.validation_fraction' must be in (0, 1)")
+    if not 0.0 <= cfg.overlap_title_jaccard_threshold <= 1.0:
+        raise ConfigError(f"'{where}.overlap_title_jaccard_threshold' must be in [0, 1]")
+    if set(gains) != {"E", "S", "C", "I"}:
+        raise ConfigError(f"'{where}.relevance_gains' must define exactly E, S, C and I")
+    return cfg
+
+
+def _str_tuple(value: Any) -> tuple[str, ...]:
+    """Convert a YAML list of strings to a tuple (rejecting scalars)."""
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise ValueError("expected a list of strings")
+    return tuple(value)
+
+
+def _build_experiments(section: Mapping[str, Any]) -> ExperimentsConfig:
+    """Validate the ``experiments`` section."""
+    where = "experiments"
+    enrich_s = _section(section, "metadata_enrichment")
+    enrich_where = f"{where}.metadata_enrichment"
+    cfg = ExperimentsConfig(
+        primary_dataset=_require(section, "primary_dataset", where, str),
+        smoke_test_dataset=_require(section, "smoke_test_dataset", where, str),
+        report_by=_require(section, "report_by", where, _str_tuple),
+        metadata_enrichment=MetadataEnrichmentConfig(
+            enabled=_require(enrich_s, "enabled", enrich_where, _to_bool),
+            allowed_locales=_require(enrich_s, "allowed_locales", enrich_where, _str_tuple),
+            require_title_consistent=_require(
+                enrich_s, "require_title_consistent", enrich_where, _to_bool
+            ),
+            availability_indicator=_require(enrich_s, "availability_indicator", enrich_where, str),
+        ),
+    )
+    for key in ("primary_dataset", "smoke_test_dataset"):
+        if getattr(cfg, key) not in DATASET_VERSIONS:
+            raise ConfigError(f"'{where}.{key}' must be one of {sorted(DATASET_VERSIONS)}")
+    if not cfg.report_by:
+        raise ConfigError(f"'{where}.report_by' must list at least one column")
+    if not cfg.metadata_enrichment.allowed_locales:
+        raise ConfigError(f"'{enrich_where}.allowed_locales' must not be empty")
+    return cfg
+
+
 def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) -> AppConfig:
     """Validate the merged document and build an :class:`AppConfig`."""
     project_s = _section(document, "project")
@@ -340,16 +489,39 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
         ),
     )
 
+    processed_dir = _resolve_path(data_dir, _require(data_s, "processed_dir", "data", str))
+    outputs_s = _section(data_s, "outputs")
+    outputs = ProcessedOutputsConfig(
+        **{
+            name: _resolve_path(processed_dir, _require(outputs_s, name, "data.outputs", str))
+            for name in (
+                "esci_examples",
+                "esci_products",
+                "esci_query_splits",
+                "amazon_metadata",
+                "id_overlap",
+            )
+        }
+    )
     data = DataConfig(
         raw_dir=_resolve_path(data_dir, _require(data_s, "raw_dir", "data", str)),
-        processed_dir=_resolve_path(data_dir, _require(data_s, "processed_dir", "data", str)),
+        processed_dir=processed_dir,
         synthetic_dir=_resolve_path(data_dir, _require(data_s, "synthetic_dir", "data", str)),
         esci=esci,
         amazon_reviews=amazon_reviews,
+        outputs=outputs,
+        reports_dir=_resolve_path(
+            paths.reports_dir, _require(data_s, "reports_subdir", "data", str)
+        ),
     )
+
+    preprocessing = _build_preprocessing(_section(document, "preprocessing"))
+    experiments = _build_experiments(_section(document, "experiments"))
 
     embedding = EmbeddingConfig(
         model_name=_require(embedding_s, "model_name", "embedding", str),
+        query_prefix=_require(embedding_s, "query_prefix", "embedding", str),
+        passage_prefix=_require(embedding_s, "passage_prefix", "embedding", str),
         cache_dir=_resolve_path(
             paths.models_dir, _require(embedding_s, "cache_dir", "embedding", str)
         ),
@@ -394,6 +566,8 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
         project=project,
         paths=paths,
         data=data,
+        preprocessing=preprocessing,
+        experiments=experiments,
         embedding=embedding,
         faiss=faiss,
         mlflow=mlflow,

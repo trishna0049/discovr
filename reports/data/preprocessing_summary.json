@@ -1,0 +1,546 @@
+{
+  "steps": {
+    "esci": {
+      "completed_at": "2026-12-02T07:20:30+00:00",
+      "runtime_seconds": 426.3,
+      "process_peak_memory_mb_after_step": 1289,
+      "result": {
+        "examples": {
+          "input_rows": 2621288,
+          "dropped_null_keys": 0,
+          "dropped_exact_duplicates": 0,
+          "output_rows": 2621288,
+          "queries_whitespace_normalized": 2109,
+          "examples_missing_query_source": 0
+        },
+        "splits": {
+          "rules": {
+            "validation_fraction_of_official_train_queries": 0.1,
+            "seed": 42,
+            "stratified_by": [
+              "product_locale",
+              "in_small_version"
+            ],
+            "unit": "query_id"
+          },
+          "query_ids_with_excluded_rows": [
+            79706
+          ],
+          "integrity": {
+            "queries_in_multiple_splits": 0,
+            "official_test_rows_not_test": 0,
+            "test_rows_not_official_test": 0,
+            "excluded_rows_not_from_test_queries": 0,
+            "normalized_query_text_shared_across_splits": 4
+          },
+          "by_split": {
+            "train": {
+              "examples": 1784724,
+              "queries": 89715,
+              "queries_by_locale": {
+                "es": 10203,
+                "jp": 12114,
+                "us": 67398
+              },
+              "small_version_examples": 703768,
+              "small_version_queries": 30424,
+              "label_counts": {
+                "E": 1183255,
+                "S": 378788,
+                "C": 49524,
+                "I": 173157
+              }
+            },
+            "validation": {
+              "examples": 198545,
+              "queries": 9968,
+              "queries_by_locale": {
+                "es": 1133,
+                "jp": 1346,
+                "us": 7489
+              },
+              "small_version_examples": 77870,
+              "small_version_queries": 3380,
+              "label_counts": {
+                "E": 131538,
+                "S": 42167,
+                "C": 5272,
+                "I": 19568
+              }
+            },
+            "test": {
+              "examples": 638016,
+              "queries": 30969,
+              "queries_by_locale": {
+                "es": 3844,
+                "jp": 4667,
+                "us": 22458
+              },
+              "small_version_examples": 336373,
+              "small_version_queries": 14496,
+              "label_counts": {
+                "E": 393363,
+                "S": 153357,
+                "C": 20856,
+                "I": 70440
+              }
+            },
+            "excluded": {
+              "examples": 3,
+              "queries": 1,
+              "queries_by_locale": {
+                "us": 1
+              },
+              "small_version_examples": 0,
+              "small_version_queries": 0,
+              "label_counts": {
+                "E": 2,
+                "S": 1,
+                "C": 0,
+                "I": 0
+              }
+            }
+          }
+        },
+        "products": {
+          "input_rows": 1814924,
+          "dropped_null_keys": 0,
+          "dropped_duplicate_keys": 0,
+          "output_rows": 1814924,
+          "brand_placeholders": 10497,
+          "empty_title_after_cleaning": 1,
+          "empty_searchable_text": 0,
+          "searchable_text_truncated": 6510,
+          "not_referenced_in_examples": 41,
+          "field_changed_by_cleaning": {
+            "changed_product_title": 27668,
+            "changed_product_description": 560244,
+            "changed_product_bullet_point": 92819,
+            "changed_product_color": 1039
+          }
+        }
+      }
+    },
+    "esci_examples": {
+      "completed_at": "2026-12-02T07:26:07+00:00",
+      "runtime_seconds": 37.6,
+      "process_peak_memory_mb_after_step": 1144,
+      "result": {
+        "examples": {
+          "input_rows": 2621288,
+          "dropped_null_keys": 0,
+          "dropped_exact_duplicates": 0,
+          "output_rows": 2621288,
+          "query_rows_changed_by_clean_text": 2109,
+          "examples_missing_query_source": 0
+        },
+        "splits": {
+          "rules": {
+            "unit": "query group = (product_locale, query_normalized)",
+            "validation_fraction_of_official_train_groups": 0.1,
+            "seed": 42,
+            "stratified_by": [
+              "product_locale",
+              "in_small_version"
+            ]
+          },
+          "query_ids_sharing_a_group_with_another_query_id": 13,
+          "excluded_queries": [
+            {
+              "query_id": 54781,
+              "query": "iphone８ ケース",
+              "product_locale": "jp",
+              "reason": "normalized_text_matches_test_query",
+              "excluded_rows": 16
+            },
+            {
+              "query_id": 79706,
+              "query": "piano",
+              "product_locale": "us",
+              "reason": "official_train_rows_of_test_query",
+              "excluded_rows": 3
+            },
+            {
+              "query_id": 118419,
+              "query": "オリーブオイル",
+              "product_locale": "jp",
+              "reason": "normalized_text_matches_test_query",
+              "excluded_rows": 16
+            },
+            {
+              "query_id": 130606,
+              "query": "ｐｃエンジンミニ",
+              "product_locale": "jp",
+              "reason": "normalized_text_matches_test_query",
+              "excluded_rows": 16
+            }
+          ],
+          "integrity": {
+            "queries_in_multiple_splits": 0,
+            "official_test_rows_not_test": 0,
+            "test_rows_not_official_test": 0,
+            "excluded_rows_from_official_test": 0,
+            "query_groups_in_multiple_splits": 0
+          },
+          "by_split": {
+            "train": {
+              "examples": 1784306,
+              "queries": 89713,
+              "queries_by_locale": {
+                "es": 10203,
+                "jp": 12112,
+                "us": 67398
+              },
+              "small_version_examples": 702103,
+              "small_version_queries": 30422,
+              "label_counts": {
+                "E": 1182451,
+                "S": 378469,
+                "C": 49435,
+                "I": 173951
+              }
+            },
+            "validation": {
+              "examples": 198915,
+              "queries": 9967,
+              "queries_by_locale": {
+                "es": 1133,
+                "jp": 1345,
+                "us": 7489
+              },
+              "small_version_examples": 79503,
+              "small_version_queries": 3380,
+              "label_counts": {
+                "E": 132311,
+                "S": 42484,
+                "C": 5351,
+                "I": 18769
+              }
+            },
+            "test": {
+              "examples": 638016,
+              "queries": 30969,
+              "queries_by_locale": {
+                "es": 3844,
+                "jp": 4667,
+                "us": 22458
+              },
+              "small_version_examples": 336373,
+              "small_version_queries": 14496,
+              "label_counts": {
+                "E": 393363,
+                "S": 153357,
+                "C": 20856,
+                "I": 70440
+              }
+            },
+            "excluded": {
+              "examples": 51,
+              "queries": 4,
+              "queries_by_locale": {
+                "jp": 3,
+                "us": 1
+              },
+              "small_version_examples": 32,
+              "small_version_queries": 2,
+              "label_counts": {
+                "E": 33,
+                "S": 3,
+                "C": 10,
+                "I": 5
+              }
+            }
+          }
+        }
+      }
+    },
+    "esci_products": {
+      "completed_at": "2026-12-02T07:32:46+00:00",
+      "runtime_seconds": 399.9,
+      "process_peak_memory_mb_after_step": 1329,
+      "result": {
+        "input_rows": 1814924,
+        "dropped_null_keys": 0,
+        "dropped_duplicate_keys": 0,
+        "output_rows": 1814924,
+        "brand_placeholders": 10497,
+        "empty_title_after_cleaning": 1,
+        "empty_searchable_text": 0,
+        "searchable_text_truncated": 6510,
+        "not_referenced_in_examples": 41,
+        "field_changed_by_cleaning": {
+          "changed_product_title": 27668,
+          "changed_product_description": 560244,
+          "changed_product_bullet_point": 92819,
+          "changed_product_color": 1039
+        }
+      }
+    },
+    "metadata": {
+      "completed_at": "2026-12-02T07:56:12+00:00",
+      "runtime_seconds": 1405.5,
+      "process_peak_memory_mb_after_step": 1481,
+      "result": {
+        "input_rows": 1610012,
+        "output_rows": 1610012,
+        "dropped_null_ids": 0,
+        "dropped_duplicate_ids": 0,
+        "details_json_errors": 0,
+        "invalid_average_rating_set_null": 0,
+        "invalid_rating_number_set_null": 0,
+        "brand_placeholders": 16840,
+        "empty_title_after_cleaning": 94,
+        "price_status": {
+          "valid": 526439,
+          "missing": 1083247,
+          "placeholder": 266,
+          "lower_bound_only": 50,
+          "non_positive": 10,
+          "unparseable": 0
+        },
+        "brand_source": {
+          "store": 446656,
+          "details.Brand": 1153897,
+          "None": 9459
+        }
+      }
+    },
+    "overlap": {
+      "completed_at": "2026-12-02T07:56:30+00:00",
+      "runtime_seconds": 17.6,
+      "process_peak_memory_mb_after_step": 1481,
+      "result": {
+        "esci_distinct_product_ids": 1802772,
+        "metadata_items": 1610012,
+        "matched_distinct_product_ids": 32871,
+        "matched_listings": 33662,
+        "by_locale": {
+          "es": {
+            "esci_products": 260011,
+            "exact_id_matches": 2314,
+            "match_rate": 0.0089,
+            "title_consistent_matches": 217,
+            "title_jaccard_median": 0.2162
+          },
+          "jp": {
+            "esci_products": 339059,
+            "exact_id_matches": 1128,
+            "match_rate": 0.003327,
+            "title_consistent_matches": 75,
+            "title_jaccard_median": 0.1842
+          },
+          "us": {
+            "esci_products": 1215854,
+            "exact_id_matches": 30220,
+            "match_rate": 0.024855,
+            "title_consistent_matches": 28497,
+            "title_jaccard_median": 1.0
+          }
+        },
+        "examples_with_matched_product": 58122,
+        "examples_with_matched_product_rate": 0.022173,
+        "queries_with_any_matched_product": 13188,
+        "title_jaccard_threshold": 0.5,
+        "decision": "Datasets kept separate. Exact-ID matches are recorded in the overlap table only; no metadata is attached to ESCI products."
+      }
+    },
+    "validate": {
+      "completed_at": "2026-12-02T07:57:10+00:00",
+      "runtime_seconds": 40.0,
+      "process_peak_memory_mb_after_step": 1481,
+      "result": {
+        "esci_examples:exists": {
+          "passed": true,
+          "observed": "examples.parquet"
+        },
+        "esci_examples:schema": {
+          "passed": true,
+          "observed": "all expected columns present"
+        },
+        "esci_examples:non_empty": {
+          "passed": true,
+          "observed": null
+        },
+        "esci_products:exists": {
+          "passed": true,
+          "observed": "products.parquet"
+        },
+        "esci_products:schema": {
+          "passed": true,
+          "observed": "all expected columns present"
+        },
+        "esci_products:non_empty": {
+          "passed": true,
+          "observed": null
+        },
+        "esci_query_splits:exists": {
+          "passed": true,
+          "observed": "query_splits.parquet"
+        },
+        "esci_query_splits:schema": {
+          "passed": true,
+          "observed": "all expected columns present"
+        },
+        "esci_query_splits:non_empty": {
+          "passed": true,
+          "observed": null
+        },
+        "amazon_metadata:exists": {
+          "passed": true,
+          "observed": "electronics_metadata.parquet"
+        },
+        "amazon_metadata:schema": {
+          "passed": true,
+          "observed": "all expected columns present"
+        },
+        "amazon_metadata:non_empty": {
+          "passed": true,
+          "observed": null
+        },
+        "id_overlap:exists": {
+          "passed": true,
+          "observed": "esci_amazon_metadata_id_overlap.parquet"
+        },
+        "id_overlap:schema": {
+          "passed": true,
+          "observed": "all expected columns present"
+        },
+        "id_overlap:non_empty": {
+          "passed": true,
+          "observed": null
+        },
+        "examples:row_count_vs_raw": {
+          "passed": true,
+          "observed": {
+            "processed": 2621288,
+            "raw": 2621288
+          }
+        },
+        "examples:unique_example_id": {
+          "passed": true,
+          "observed": null
+        },
+        "examples:dataset_split_values": {
+          "passed": true,
+          "observed": [
+            "excluded",
+            "test",
+            "train",
+            "validation"
+          ]
+        },
+        "examples:relevance_gain_matches_label": {
+          "passed": true,
+          "observed": null
+        },
+        "examples:official_test_preserved": {
+          "passed": true,
+          "observed": {
+            "processed_test_rows": 638016,
+            "raw_test_rows": 638016
+          }
+        },
+        "examples:split_integrity": {
+          "passed": true,
+          "observed": {
+            "queries_in_multiple_splits": 0,
+            "official_test_rows_not_test": 0,
+            "test_rows_not_official_test": 0,
+            "excluded_rows_from_official_test": 0,
+            "query_groups_in_multiple_splits": 0
+          }
+        },
+        "query_splits:unique_query_id": {
+          "passed": true,
+          "observed": null
+        },
+        "query_splits:same_queries_as_examples": {
+          "passed": true,
+          "observed": null
+        },
+        "query_splits:consistent_with_examples": {
+          "passed": true,
+          "observed": null
+        },
+        "products:no_null_keys": {
+          "passed": true,
+          "observed": null
+        },
+        "products:unique_product_locale": {
+          "passed": true,
+          "observed": null
+        },
+        "products:every_example_product_present": {
+          "passed": true,
+          "observed": 0
+        },
+        "metadata:unique_parent_asin": {
+          "passed": true,
+          "observed": null
+        },
+        "metadata:price_present_iff_valid": {
+          "passed": true,
+          "observed": null
+        },
+        "metadata:prices_positive": {
+          "passed": true,
+          "observed": null
+        },
+        "metadata:ratings_in_1_5": {
+          "passed": true,
+          "observed": null
+        },
+        "overlap:ids_in_metadata": {
+          "passed": true,
+          "observed": null
+        },
+        "overlap:keys_in_esci_products": {
+          "passed": true,
+          "observed": null
+        },
+        "overlap:jaccard_in_0_1": {
+          "passed": true,
+          "observed": null
+        }
+      }
+    }
+  },
+  "outputs": {
+    "esci_examples": {
+      "path": "data/processed/esci/examples.parquet",
+      "size_bytes": 24021886,
+      "size": "22.91 MiB"
+    },
+    "esci_products": {
+      "path": "data/processed/esci/products.parquet",
+      "size_bytes": 1480779967,
+      "size": "1.38 GiB"
+    },
+    "esci_query_splits": {
+      "path": "data/processed/esci/query_splits.parquet",
+      "size_bytes": 5286911,
+      "size": "5.04 MiB"
+    },
+    "amazon_metadata": {
+      "path": "data/processed/amazon_reviews/electronics_metadata.parquet",
+      "size_bytes": 1748786484,
+      "size": "1.63 GiB"
+    },
+    "id_overlap": {
+      "path": "data/processed/joins/esci_amazon_metadata_id_overlap.parquet",
+      "size_bytes": 4312253,
+      "size": "4.11 MiB"
+    }
+  },
+  "last_run": {
+    "steps": [
+      "esci_examples",
+      "esci_products",
+      "metadata",
+      "overlap",
+      "validate"
+    ],
+    "runtime_seconds": 1900.6,
+    "peak_memory_mb": 1481
+  }
+}

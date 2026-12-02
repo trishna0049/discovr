@@ -51,7 +51,7 @@ dataset.
 |---|---|---|
 | Query understanding | Normalisation, spelling tolerance, intent signals | Text normalisation, RapidFuzz fuzzy matching |
 | Lexical retrieval | Exact keyword and attribute matching | BM25 (`rank-bm25`) |
-| Semantic retrieval | Meaning-based matching | Sentence Transformers embeddings + FAISS ANN index |
+| Semantic retrieval | Meaning-based matching across us / es / jp | Multilingual E5 embeddings (`intfloat/multilingual-e5-small`, `query:` / `passage:` prefixes) + FAISS ANN index |
 | Hybrid retrieval | Merge lexical and semantic candidates | Reciprocal Rank Fusion (RRF) |
 | Ranking | Learn relevance from labelled data | XGBoost learning-to-rank (pairwise / LambdaMART) |
 | Personalisation | Adapt to user behaviour | Behavioural feature engineering (simulated users) |
@@ -269,16 +269,56 @@ ruff format --check .     # formatting check
 python scripts/verify_setup.py   # environment + dataset report (reads file sizes only)
 ```
 
-Dataset tests check filenames and file sizes only; they never open the Parquet files.
+Dataset tests check filenames and file sizes only; they never open the raw Parquet files.
+Tests in `tests/test_processed_outputs.py` (also marked `data`) validate the Phase 1
+outputs and are skipped until `scripts/preprocess_data.py` has been run.
+
+## 11a. Phase 1 data pipeline
+
+```powershell
+pip install -e ".[data,dev]"
+python scripts/profile_raw_data.py     # ~2 min: raw-data profile -> reports/data/
+python scripts/preprocess_data.py      # ~15 min: cleaned Parquet -> data/processed/
+python scripts/preprocess_data.py --steps esci_examples validate   # re-run selected steps
+```
+
+| Output | Contents |
+|---|---|
+| `data/processed/esci/examples.parquet` | Cleaned query–product judgements with `relevance_gain`, `official_split` and leakage-safe `dataset_split` |
+| `data/processed/esci/query_splits.parquet` | One row per query: split assignment, exclusion reason, label counts |
+| `data/processed/esci/products.parquet` | Cleaned product catalogue (HTML removed, brand placeholders flagged, `searchable_text`) |
+| `data/processed/amazon_reviews/electronics_metadata.parquet` | Cleaned Electronics item metadata with parsed prices and resolved brands |
+| `data/processed/joins/esci_amazon_metadata_id_overlap.parquet` | Exact ID matches between the two datasets (analysis only — not merged) |
+
+Reports: [`reports/data/data_profile.md`](reports/data/data_profile.md) (raw-data profile),
+[`reports/data/preprocessing_decisions.md`](reports/data/preprocessing_decisions.md)
+(every cleaning decision and its rationale) and `reports/data/preprocessing_summary.json`
+(row accounting, runtimes, peak memory).
+
+### Experiment protocol (approved after Phase 1)
+
+- **Datasets:** primary results use the full ESCI dataset; the small version
+  (`small_version == True`) is for development and smoke tests only. The two are
+  always reported separately.
+- **Splits:** official test preserved; 10 % of official-train query groups for
+  validation (seed 42); 4 leakage-prone queries are `excluded`.
+- **Relevance gains:** E = 1.0, S = 0.1, C = 0.01, I = 0.0.
+- **Reporting:** every retrieval and ranking metric is also broken down by `product_locale`.
+- **Embeddings:** `intfloat/multilingual-e5-small`; always encode with
+  `config.embedding.format_query(...)` / `format_passage(...)` so the E5 prefixes are applied.
+- **Amazon metadata:** optional, off by default, `us` title-confirmed matches only,
+  with a `has_amazon_metadata` indicator and a with/without ablation.
+
+All of these are set in `configs/config.yaml` (`embedding`, `experiments`, `preprocessing`).
 
 ## 12. Development roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Project foundation: structure, configuration, logging, seeding, tests | ✅ Complete |
-| 1 | Data engineering: schema inspection, chunked loading, cleaning, joins, processed Parquet | ⏳ Planned |
+| 1 | Data engineering: profiling, streamed cleaning, leakage-safe query splits, ID-overlap analysis | ✅ Complete |
 | 2 | Query understanding and BM25 lexical retrieval | ⏳ Planned |
-| 3 | Semantic retrieval: Sentence Transformers + FAISS; hybrid RRF fusion | ⏳ Planned |
+| 3 | Semantic retrieval: multilingual E5 + FAISS, evaluated per locale; hybrid RRF fusion | ⏳ Planned |
 | 4 | Learning-to-rank with XGBoost; ranking metrics | ⏳ Planned |
 | 5 | Personalisation: simulated user behaviour, behavioural features, cold start | ⏳ Planned |
 | 6 | Offline evaluation, A/B simulation, MLflow experiment tracking | ⏳ Planned |
@@ -296,6 +336,15 @@ Dataset tests check filenames and file sizes only; they never open the Parquet f
 - Reproducible seeding for `random`, and NumPy / PyTorch when installed (`src/utils/seed.py`).
 - Dataset inventory using file metadata only (`src/data/inventory.py`) and `scripts/verify_setup.py`.
 - Pytest suite and Ruff linting configuration.
+
+**Implemented (Phase 1 — data engineering)**
+
+- Memory-conscious profiling of all raw files (`src/data/profiling.py`, `scripts/profile_raw_data.py`).
+- ESCI cleaning: schema validation, text/HTML normalisation, brand-placeholder detection, `searchable_text` (`src/data/esci.py`, `src/data/text.py`).
+- Query-level train/validation/test assignment that preserves the official test split and removes near-duplicate query leakage (`src/data/splits.py`).
+- Amazon Electronics metadata cleaning with explicit price-status parsing (`src/data/amazon_metadata.py`, `src/data/prices.py`).
+- Empirical ESCI ↔ metadata product-ID overlap analysis; datasets kept separate (`src/data/overlap.py`).
+- Atomic Parquet writing with raw-data write protection and output validation (`src/data/parquet_io.py`, `src/data/validation.py`).
 
 **Not yet implemented**
 

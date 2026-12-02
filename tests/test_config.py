@@ -131,3 +131,103 @@ def test_config_path_env_var_selects_alternate_file(
 def test_ensure_writable_directories_never_targets_raw_data(config: AppConfig) -> None:
     for directory in config.writable_directories:
         assert not directory.is_relative_to(config.data.raw_dir), directory
+
+
+def test_processed_outputs_and_reports_resolve_outside_raw(config: AppConfig) -> None:
+    for path in config.data.outputs.all().values():
+        assert path.is_relative_to(config.data.processed_dir), path
+        assert not path.is_relative_to(config.data.raw_dir), path
+        assert path.suffix == ".parquet"
+    assert config.data.reports_dir == config.paths.reports_dir / "data"
+
+
+def test_preprocessing_settings_load(config: AppConfig) -> None:
+    pre = config.preprocessing
+    assert 0 < pre.validation_fraction < 1
+    assert pre.relevance_gains == {"E": 1.0, "S": 0.1, "C": 0.01, "I": 0.0}
+    assert {"generic", "unknown", "ノーブランド品"} <= pre.brand_placeholders
+    assert pre.batch_size > 0 and pre.row_group_size > 0
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "message"),
+    [
+        ("validation_fraction", 1.5, "validation_fraction"),
+        ("relevance_gains", {"E": 1.0}, "relevance_gains"),
+        ("batch_size", 0, "batch_size"),
+        ("overlap_title_jaccard_threshold", 2, "overlap_title_jaccard_threshold"),
+    ],
+)
+def test_invalid_preprocessing_settings_raise(
+    config: AppConfig, tmp_path: Path, key: str, value: object, message: str
+) -> None:
+    document = yaml.safe_load(config.config_path.read_text(encoding="utf-8"))
+    document["preprocessing"][key] = value
+    broken = tmp_path / "broken.yaml"
+    broken.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ConfigError, match=message):
+        load_config(broken)
+
+
+# --------------------------------------------------------------------------- #
+# Decisions approved after Phase 1
+# --------------------------------------------------------------------------- #
+def test_approved_split_and_gain_settings(config: AppConfig) -> None:
+    assert config.preprocessing.validation_fraction == 0.10
+    assert config.project.random_seed == 42
+    assert config.preprocessing.relevance_gains == {"E": 1.0, "S": 0.1, "C": 0.01, "I": 0.0}
+
+
+def test_embedding_model_is_multilingual_e5_with_prefixes(config: AppConfig) -> None:
+    emb = config.embedding
+    assert emb.model_name == "intfloat/multilingual-e5-small"
+    assert emb.format_query("zapatillas running") == "query: zapatillas running"
+    assert emb.format_passage("Nike Air | Nike") == "passage: Nike Air | Nike"
+
+
+def test_embedding_model_override_keeps_prefixes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DISCOVR_EMBEDDING_MODEL", "intfloat/multilingual-e5-base")
+    cfg = load_config()
+    assert cfg.embedding.model_name == "intfloat/multilingual-e5-base"
+    assert cfg.embedding.query_prefix == "query: "
+
+
+def test_experiment_protocol(config: AppConfig) -> None:
+    exp = config.experiments
+    assert exp.primary_dataset == "full"
+    assert exp.smoke_test_dataset == "small"
+    assert "product_locale" in exp.report_by
+    enrich = exp.metadata_enrichment
+    assert enrich.enabled is False
+    assert enrich.allowed_locales == ("us",)
+    assert enrich.require_title_consistent is True
+    assert enrich.availability_indicator == "has_amazon_metadata"
+
+
+@pytest.mark.parametrize(
+    ("section", "key", "value", "message"),
+    [
+        ("experiments", "primary_dataset", "medium", "primary_dataset"),
+        ("experiments", "report_by", [], "report_by"),
+        ("experiments", "report_by", "product_locale", "report_by"),
+        ("embedding", "query_prefix", None, "query_prefix"),
+    ],
+)
+def test_invalid_protocol_settings_raise(
+    config: AppConfig, tmp_path: Path, section: str, key: str, value: object, message: str
+) -> None:
+    document = yaml.safe_load(config.config_path.read_text(encoding="utf-8"))
+    document[section][key] = value
+    broken = tmp_path / "broken.yaml"
+    broken.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ConfigError, match=message):
+        load_config(broken)
+
+
+def test_metadata_enrichment_empty_locales_raise(config: AppConfig, tmp_path: Path) -> None:
+    document = yaml.safe_load(config.config_path.read_text(encoding="utf-8"))
+    document["experiments"]["metadata_enrichment"]["allowed_locales"] = []
+    broken = tmp_path / "broken.yaml"
+    broken.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ConfigError, match="allowed_locales"):
+        load_config(broken)

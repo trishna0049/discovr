@@ -1,0 +1,2059 @@
+{
+  "esci_examples": {
+    "file": {
+      "file": "shopping_queries_dataset_examples.parquet",
+      "size_bytes": 51286808,
+      "rows": 2621288,
+      "columns": 10,
+      "row_groups": 1,
+      "created_by": "parquet-cpp-arrow version 4.0.0"
+    },
+    "schema": [
+      {
+        "name": "example_id",
+        "type": "int64"
+      },
+      {
+        "name": "query",
+        "type": "string"
+      },
+      {
+        "name": "query_id",
+        "type": "int64"
+      },
+      {
+        "name": "product_id",
+        "type": "string"
+      },
+      {
+        "name": "product_locale",
+        "type": "string"
+      },
+      {
+        "name": "esci_label",
+        "type": "string"
+      },
+      {
+        "name": "small_version",
+        "type": "int64"
+      },
+      {
+        "name": "large_version",
+        "type": "int64"
+      },
+      {
+        "name": "split",
+        "type": "string"
+      },
+      {
+        "name": "__index_level_0__",
+        "type": "int64"
+      }
+    ],
+    "missing": {
+      "example_id": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "missing_total_pct": 0.0
+      },
+      "query": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "query_id": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "missing_total_pct": 0.0
+      },
+      "product_id": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "product_locale": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "esci_label": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "small_version": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "missing_total_pct": 0.0
+      },
+      "large_version": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "missing_total_pct": 0.0
+      },
+      "split": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "__index_level_0__": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "missing_total_pct": 0.0
+      }
+    },
+    "index_column_equals_row_position": true,
+    "duplicates": {
+      "exact_duplicate_rows_excluding_index_column": 0,
+      "duplicate_example_id": 0,
+      "duplicate_query_product_pairs": 0
+    },
+    "unique": {
+      "query_ids": 130652,
+      "query_strings": 130193,
+      "product_ids": 1802772,
+      "product_locale_pairs": 1814883
+    },
+    "value_counts": {
+      "product_locale": {
+        "es": 356410,
+        "jp": 446053,
+        "us": 1818825
+      },
+      "esci_label": {
+        "C": 75652,
+        "E": 1708158,
+        "I": 263165,
+        "S": 574313
+      },
+      "split": {
+        "test": 638016,
+        "train": 1983272
+      },
+      "small_version": {
+        "0": 1503277,
+        "1": 1118011
+      },
+      "large_version": {
+        "1": 2621288
+      }
+    },
+    "label_distribution": {
+      "overall": {
+        "E": {
+          "count": 1708158,
+          "pct": 65.1648
+        },
+        "S": {
+          "count": 574313,
+          "pct": 21.9096
+        },
+        "C": {
+          "count": 75652,
+          "pct": 2.8861
+        },
+        "I": {
+          "count": 263165,
+          "pct": 10.0395
+        }
+      },
+      "by_split": {
+        "test": {
+          "E": {
+            "count": 393363,
+            "pct": 61.6541
+          },
+          "S": {
+            "count": 153357,
+            "pct": 24.0365
+          },
+          "C": {
+            "count": 20856,
+            "pct": 3.2689
+          },
+          "I": {
+            "count": 70440,
+            "pct": 11.0405
+          }
+        },
+        "train": {
+          "E": {
+            "count": 1314795,
+            "pct": 66.2942
+          },
+          "S": {
+            "count": 420956,
+            "pct": 21.2253
+          },
+          "C": {
+            "count": 54796,
+            "pct": 2.7629
+          },
+          "I": {
+            "count": 192725,
+            "pct": 9.7175
+          }
+        }
+      },
+      "by_locale": {
+        "es": {
+          "E": {
+            "count": 202066,
+            "pct": 56.6948
+          },
+          "S": {
+            "count": 89059,
+            "pct": 24.9878
+          },
+          "C": {
+            "count": 20503,
+            "pct": 5.7526
+          },
+          "I": {
+            "count": 44782,
+            "pct": 12.5647
+          }
+        },
+        "jp": {
+          "E": {
+            "count": 258534,
+            "pct": 57.9604
+          },
+          "S": {
+            "count": 115941,
+            "pct": 25.9927
+          },
+          "C": {
+            "count": 15100,
+            "pct": 3.3852
+          },
+          "I": {
+            "count": 56478,
+            "pct": 12.6617
+          }
+        },
+        "us": {
+          "E": {
+            "count": 1247558,
+            "pct": 68.5914
+          },
+          "S": {
+            "count": 369313,
+            "pct": 20.305
+          },
+          "C": {
+            "count": 40049,
+            "pct": 2.2019
+          },
+          "I": {
+            "count": 161905,
+            "pct": 8.9016
+          }
+        }
+      },
+      "small_version_rows": {
+        "E": {
+          "count": 489499,
+          "pct": 43.783
+        },
+        "S": {
+          "count": 383504,
+          "pct": 34.3023
+        },
+        "C": {
+          "count": 57582,
+          "pct": 5.1504
+        },
+        "I": {
+          "count": 187426,
+          "pct": 16.7642
+        }
+      }
+    },
+    "examples_per_query": {
+      "count": 130652,
+      "mean": 20.0631,
+      "p0": 8.0,
+      "p1": 11.0,
+      "p5": 15.0,
+      "p25": 16.0,
+      "p50": 16.0,
+      "p75": 16.0,
+      "p95": 40.0,
+      "p99": 48.0,
+      "p100": 198.0
+    },
+    "queries_by_locale_and_split": {
+      "es/test": 3844,
+      "es/train": 11336,
+      "jp/test": 4667,
+      "jp/train": 13460,
+      "us/test": 22458,
+      "us/train": 74887
+    },
+    "anomalies": {
+      "query_ids_in_both_official_splits": [
+        79706
+      ],
+      "query_ids_with_mixed_small_version": [
+        694,
+        26525,
+        46791,
+        79706,
+        91973,
+        98413,
+        114163,
+        114203
+      ],
+      "queries_with_untrimmed_or_repeated_whitespace": 57,
+      "queries_with_replacement_char": 1
+    },
+    "small_version": {
+      "rows": 1118011,
+      "queries_with_any_small_rows": 48300,
+      "filter_rule": "rows where small_version == 1 (row-level flag)"
+    },
+    "sources": {
+      "file": "shopping_queries_dataset_sources.csv",
+      "size_bytes": 1682802,
+      "rows": 130652,
+      "columns": [
+        {
+          "name": "query_id",
+          "type": "int64"
+        },
+        {
+          "name": "source",
+          "type": "str"
+        }
+      ],
+      "missing": {
+        "query_id": 0,
+        "source": 0
+      },
+      "duplicate_query_id": 0,
+      "value_counts": {
+        "other": 113656,
+        "negations": 6964,
+        "parse_pattern": 6083,
+        "behavioral": 3780,
+        "nlqec": 169
+      },
+      "example_query_ids_missing_from_sources": 0,
+      "source_query_ids_missing_from_examples": 0
+    },
+    "rows": 2621288
+  },
+  "esci_products": {
+    "file": {
+      "file": "shopping_queries_dataset_products.parquet",
+      "size_bytes": 1108857465,
+      "rows": 1814924,
+      "columns": 7,
+      "row_groups": 1,
+      "created_by": "parquet-cpp-arrow version 4.0.0"
+    },
+    "schema": [
+      {
+        "name": "product_id",
+        "type": "string"
+      },
+      {
+        "name": "product_title",
+        "type": "string"
+      },
+      {
+        "name": "product_description",
+        "type": "string"
+      },
+      {
+        "name": "product_bullet_point",
+        "type": "string"
+      },
+      {
+        "name": "product_brand",
+        "type": "string"
+      },
+      {
+        "name": "product_color",
+        "type": "string"
+      },
+      {
+        "name": "product_locale",
+        "type": "string"
+      }
+    ],
+    "missing": {
+      "product_id": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "product_title": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "product_description": {
+        "nulls": 877799,
+        "nulls_pct": 48.3656,
+        "empty_strings": 6,
+        "missing_total_pct": 48.3659
+      },
+      "product_bullet_point": {
+        "nulls": 304116,
+        "nulls_pct": 16.7564,
+        "empty_strings": 4,
+        "missing_total_pct": 16.7566
+      },
+      "product_brand": {
+        "nulls": 142756,
+        "nulls_pct": 7.8657,
+        "empty_strings": 0,
+        "missing_total_pct": 7.8657
+      },
+      "product_color": {
+        "nulls": 691001,
+        "nulls_pct": 38.0733,
+        "empty_strings": 19,
+        "missing_total_pct": 38.0743
+      },
+      "product_locale": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      }
+    },
+    "rows": 1814924,
+    "locale_counts": {
+      "es": 260011,
+      "jp": 339059,
+      "us": 1215854
+    },
+    "duplicates": {
+      "exact_duplicate_rows": 0,
+      "duplicate_product_locale_keys": 0,
+      "product_ids_listed_in_multiple_locales": 11567,
+      "rows_sharing_identical_title_within_locale": 55400
+    },
+    "unique": {
+      "product_ids": 1802772,
+      "product_locale_pairs": 1814924
+    },
+    "coverage": {
+      "products_not_referenced_by_examples": 41,
+      "example_keys_missing_from_products": 0
+    },
+    "brand": {
+      "distinct_brands_excluding_placeholders": 305018,
+      "missing_by_locale": {
+        "es": {
+          "count": 12020,
+          "pct": 4.6229
+        },
+        "jp": {
+          "count": 58401,
+          "pct": 17.2244
+        },
+        "us": {
+          "count": 72335,
+          "pct": 5.9493
+        }
+      },
+      "placeholder_rows": 10497,
+      "placeholder_values": [
+        {
+          "value": "ノーブランド品",
+          "count": 5415,
+          "pct": 0.2984
+        },
+        {
+          "value": "Generic",
+          "count": 2028,
+          "pct": 0.1117
+        },
+        {
+          "value": "Unknown",
+          "count": 1850,
+          "pct": 0.1019
+        },
+        {
+          "value": "Desconocido",
+          "count": 684,
+          "pct": 0.0377
+        },
+        {
+          "value": "不明",
+          "count": 200,
+          "pct": 0.011
+        },
+        {
+          "value": "ノーブランド",
+          "count": 88,
+          "pct": 0.0048
+        },
+        {
+          "value": "Genérico",
+          "count": 41,
+          "pct": 0.0023
+        },
+        {
+          "value": "Unbranded",
+          "count": 38,
+          "pct": 0.0021
+        },
+        {
+          "value": "None",
+          "count": 37,
+          "pct": 0.002
+        },
+        {
+          "value": "Generico",
+          "count": 31,
+          "pct": 0.0017
+        },
+        {
+          "value": "NO BRAND",
+          "count": 30,
+          "pct": 0.0017
+        },
+        {
+          "value": "generic",
+          "count": 21,
+          "pct": 0.0012
+        },
+        {
+          "value": "Sin marca",
+          "count": 9,
+          "pct": 0.0005
+        },
+        {
+          "value": "Na",
+          "count": 8,
+          "pct": 0.0004
+        },
+        {
+          "value": "-",
+          "count": 3,
+          "pct": 0.0002
+        },
+        {
+          "value": "N/Ａ",
+          "count": 3,
+          "pct": 0.0002
+        },
+        {
+          "value": "no brand",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": ".",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": "na",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": "NONE",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "No Brand",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "N／A",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "ﾉｰﾌﾞﾗﾝﾄﾞ",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "UNKNOWN",
+          "count": 1,
+          "pct": 0.0001
+        }
+      ],
+      "top_overall": [
+        {
+          "value": "Nike",
+          "count": 6160,
+          "pct": 0.3394
+        },
+        {
+          "value": "adidas",
+          "count": 5842,
+          "pct": 0.3219
+        },
+        {
+          "value": "Amazon Essentials",
+          "count": 4657,
+          "pct": 0.2566
+        },
+        {
+          "value": "Under Armour",
+          "count": 3431,
+          "pct": 0.189
+        },
+        {
+          "value": "Amazon Basics",
+          "count": 3430,
+          "pct": 0.189
+        },
+        {
+          "value": "Disney",
+          "count": 3417,
+          "pct": 0.1883
+        },
+        {
+          "value": "Hanes",
+          "count": 2785,
+          "pct": 0.1534
+        },
+        {
+          "value": "Skechers",
+          "count": 2617,
+          "pct": 0.1442
+        },
+        {
+          "value": "Columbia",
+          "count": 2144,
+          "pct": 0.1181
+        },
+        {
+          "value": "LEGO",
+          "count": 2052,
+          "pct": 0.1131
+        },
+        {
+          "value": "HP",
+          "count": 2050,
+          "pct": 0.113
+        },
+        {
+          "value": "Apple",
+          "count": 2009,
+          "pct": 0.1107
+        },
+        {
+          "value": "Calvin Klein",
+          "count": 1997,
+          "pct": 0.11
+        },
+        {
+          "value": "PUMA",
+          "count": 1949,
+          "pct": 0.1074
+        },
+        {
+          "value": "Levi's",
+          "count": 1941,
+          "pct": 0.1069
+        },
+        {
+          "value": "Champion",
+          "count": 1857,
+          "pct": 0.1023
+        },
+        {
+          "value": "Rubie's",
+          "count": 1777,
+          "pct": 0.0979
+        },
+        {
+          "value": "パナソニック(Panasonic)",
+          "count": 1767,
+          "pct": 0.0974
+        },
+        {
+          "value": "Sony",
+          "count": 1715,
+          "pct": 0.0945
+        },
+        {
+          "value": "New Balance",
+          "count": 1680,
+          "pct": 0.0926
+        },
+        {
+          "value": "Carhartt",
+          "count": 1649,
+          "pct": 0.0909
+        },
+        {
+          "value": "Funko",
+          "count": 1647,
+          "pct": 0.0907
+        },
+        {
+          "value": "Independently Published",
+          "count": 1526,
+          "pct": 0.0841
+        },
+        {
+          "value": "Tommy Hilfiger",
+          "count": 1523,
+          "pct": 0.0839
+        },
+        {
+          "value": "SAMSUNG",
+          "count": 1486,
+          "pct": 0.0819
+        }
+      ],
+      "top_by_locale": {
+        "es": [
+          {
+            "value": "NIKE",
+            "count": 1460,
+            "pct": 0.5615
+          },
+          {
+            "value": "adidas",
+            "count": 1415,
+            "pct": 0.5442
+          },
+          {
+            "value": "SAMSUNG",
+            "count": 790,
+            "pct": 0.3038
+          },
+          {
+            "value": "Amazon Basics",
+            "count": 778,
+            "pct": 0.2992
+          },
+          {
+            "value": "HP",
+            "count": 673,
+            "pct": 0.2588
+          },
+          {
+            "value": "PUMA",
+            "count": 667,
+            "pct": 0.2565
+          },
+          {
+            "value": "Funko",
+            "count": 562,
+            "pct": 0.2161
+          },
+          {
+            "value": "HOMCOM",
+            "count": 561,
+            "pct": 0.2158
+          },
+          {
+            "value": "Sony",
+            "count": 552,
+            "pct": 0.2123
+          },
+          {
+            "value": "Skechers",
+            "count": 551,
+            "pct": 0.2119
+          }
+        ],
+        "jp": [
+          {
+            "value": "パナソニック(Panasonic)",
+            "count": 1767,
+            "pct": 0.5211
+          },
+          {
+            "value": "アイリスオーヤマ(IRIS OHYAMA)",
+            "count": 1336,
+            "pct": 0.394
+          },
+          {
+            "value": "KADOKAWA",
+            "count": 1103,
+            "pct": 0.3253
+          },
+          {
+            "value": "NIKE(ナイキ)",
+            "count": 1000,
+            "pct": 0.2949
+          },
+          {
+            "value": "エレコム",
+            "count": 998,
+            "pct": 0.2943
+          },
+          {
+            "value": "タカラトミー(TAKARA TOMY)",
+            "count": 908,
+            "pct": 0.2678
+          },
+          {
+            "value": "adidas(アディダス)",
+            "count": 875,
+            "pct": 0.2581
+          },
+          {
+            "value": "MIZUNO(ミズノ)",
+            "count": 861,
+            "pct": 0.2539
+          },
+          {
+            "value": "asics(アシックス)",
+            "count": 757,
+            "pct": 0.2233
+          },
+          {
+            "value": "BANDAI SPIRITS(バンダイ スピリッツ)",
+            "count": 742,
+            "pct": 0.2188
+          }
+        ],
+        "us": [
+          {
+            "value": "Nike",
+            "count": 6160,
+            "pct": 0.5066
+          },
+          {
+            "value": "adidas",
+            "count": 4427,
+            "pct": 0.3641
+          },
+          {
+            "value": "Amazon Essentials",
+            "count": 4405,
+            "pct": 0.3623
+          },
+          {
+            "value": "Under Armour",
+            "count": 3103,
+            "pct": 0.2552
+          },
+          {
+            "value": "Disney",
+            "count": 2994,
+            "pct": 0.2462
+          },
+          {
+            "value": "Hanes",
+            "count": 2783,
+            "pct": 0.2289
+          },
+          {
+            "value": "Amazon Basics",
+            "count": 2652,
+            "pct": 0.2181
+          },
+          {
+            "value": "Skechers",
+            "count": 2066,
+            "pct": 0.1699
+          },
+          {
+            "value": "Columbia",
+            "count": 1952,
+            "pct": 0.1605
+          },
+          {
+            "value": "Rubie's",
+            "count": 1777,
+            "pct": 0.1462
+          }
+        ]
+      }
+    },
+    "text_length_chars": {
+      "product_title": {
+        "count": 1814924,
+        "mean": 98.9796,
+        "p0": 1.0,
+        "p1": 11.0,
+        "p5": 25.0,
+        "p25": 57.0,
+        "p50": 89.0,
+        "p75": 140.0,
+        "p95": 194.0,
+        "p99": 200.0,
+        "p100": 400.0
+      },
+      "product_description": {
+        "count": 937125,
+        "mean": 779.3235,
+        "p0": 1.0,
+        "p1": 9.0,
+        "p5": 47.0,
+        "p25": 261.0,
+        "p50": 650.0,
+        "p75": 1219.0,
+        "p95": 1886.0,
+        "p99": 1995.0,
+        "p100": 8640.0
+      },
+      "product_bullet_point": {
+        "count": 1510808,
+        "mean": 610.0014,
+        "p0": 1.0,
+        "p1": 13.0,
+        "p5": 45.0,
+        "p25": 202.0,
+        "p50": 485.0,
+        "p75": 915.0,
+        "p95": 1578.0,
+        "p99": 2099.0,
+        "p100": 2503.0
+      }
+    },
+    "markup_and_encoding": {
+      "product_title": {
+        "html_tag_rows": 144,
+        "html_entity_rows": 1346,
+        "replacement_char_rows": 85
+      },
+      "product_description": {
+        "html_tag_rows": 535595,
+        "html_entity_rows": 4439,
+        "replacement_char_rows": 482
+      },
+      "product_bullet_point": {
+        "html_tag_rows": 11185,
+        "html_entity_rows": 10222,
+        "replacement_char_rows": 308
+      },
+      "product_brand": {
+        "html_tag_rows": 2,
+        "html_entity_rows": 100,
+        "replacement_char_rows": 5
+      }
+    },
+    "category": "not present: the ESCI products schema has no category column",
+    "price": "not present: the ESCI products schema has no price column"
+  },
+  "amazon_metadata": {
+    "shards": [
+      {
+        "file": "full-00000-of-00010.parquet",
+        "size_bytes": 219918692,
+        "rows": 161002,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      },
+      {
+        "file": "full-00001-of-00010.parquet",
+        "size_bytes": 214096370,
+        "rows": 161002,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      },
+      {
+        "file": "full-00002-of-00010.parquet",
+        "size_bytes": 209747858,
+        "rows": 161001,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      },
+      {
+        "file": "full-00003-of-00010.parquet",
+        "size_bytes": 206564228,
+        "rows": 161001,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      },
+      {
+        "file": "full-00004-of-00010.parquet",
+        "size_bytes": 202300192,
+        "rows": 161001,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      },
+      {
+        "file": "full-00005-of-00010.parquet",
+        "size_bytes": 192931460,
+        "rows": 161001,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      },
+      {
+        "file": "full-00006-of-00010.parquet",
+        "size_bytes": 191760251,
+        "rows": 161001,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      },
+      {
+        "file": "full-00007-of-00010.parquet",
+        "size_bytes": 183440054,
+        "rows": 161001,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      },
+      {
+        "file": "full-00008-of-00010.parquet",
+        "size_bytes": 170295146,
+        "rows": 161001,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      },
+      {
+        "file": "full-00009-of-00010.parquet",
+        "size_bytes": 163955464,
+        "rows": 161001,
+        "columns": 21,
+        "row_groups": 162,
+        "created_by": "parquet-cpp-arrow version 18.1.0"
+      }
+    ],
+    "rows": 1610012,
+    "size_bytes": 1955009715,
+    "schema": [
+      {
+        "name": "main_category",
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "average_rating",
+        "type": "double"
+      },
+      {
+        "name": "rating_number",
+        "type": "int64"
+      },
+      {
+        "name": "features",
+        "type": "list<element: string>"
+      },
+      {
+        "name": "description",
+        "type": "list<element: string>"
+      },
+      {
+        "name": "price",
+        "type": "string"
+      },
+      {
+        "name": "images",
+        "type": "struct<hi_res: list<element: string>, large: list<element: string>, thumb: list<element: string>, variant: list<element: string>>"
+      },
+      {
+        "name": "videos",
+        "type": "struct<title: list<element: string>, url: list<element: string>, user_id: list<element: string>>"
+      },
+      {
+        "name": "store",
+        "type": "string"
+      },
+      {
+        "name": "categories",
+        "type": "list<element: string>"
+      },
+      {
+        "name": "details",
+        "type": "string"
+      },
+      {
+        "name": "parent_asin",
+        "type": "string"
+      },
+      {
+        "name": "bought_together",
+        "type": "string"
+      },
+      {
+        "name": "subtitle",
+        "type": "string"
+      },
+      {
+        "name": "author",
+        "type": "string"
+      }
+    ],
+    "schemas_identical_across_shards": true,
+    "missing": {
+      "main_category": {
+        "nulls": 106334,
+        "nulls_pct": 6.6045,
+        "empty_strings": 0,
+        "missing_total_pct": 6.6045
+      },
+      "title": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 94,
+        "missing_total_pct": 0.0058
+      },
+      "average_rating": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "missing_total_pct": 0.0
+      },
+      "rating_number": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "missing_total_pct": 0.0
+      },
+      "features": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_lists": 423041,
+        "missing_total_pct": 26.2756
+      },
+      "description": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_lists": 682748,
+        "missing_total_pct": 42.4064
+      },
+      "price": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "images": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "missing_total_pct": 0.0
+      },
+      "videos": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "missing_total_pct": 0.0
+      },
+      "store": {
+        "nulls": 9520,
+        "nulls_pct": 0.5913,
+        "empty_strings": 2,
+        "missing_total_pct": 0.5914
+      },
+      "categories": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_lists": 128442,
+        "missing_total_pct": 7.9777
+      },
+      "details": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "parent_asin": {
+        "nulls": 0,
+        "nulls_pct": 0.0,
+        "empty_strings": 0,
+        "missing_total_pct": 0.0
+      },
+      "bought_together": {
+        "nulls": 1610012,
+        "nulls_pct": 100.0,
+        "empty_strings": 0,
+        "missing_total_pct": 100.0
+      },
+      "subtitle": {
+        "nulls": 1609161,
+        "nulls_pct": 99.9471,
+        "empty_strings": 0,
+        "missing_total_pct": 99.9471
+      },
+      "author": {
+        "nulls": 1609536,
+        "nulls_pct": 99.9704,
+        "empty_strings": 0,
+        "missing_total_pct": 99.9704
+      }
+    },
+    "unique": {
+      "parent_asin": 1610012
+    },
+    "duplicates": {
+      "duplicate_parent_asin": 0,
+      "exact_duplicate_rows": "0 (implied: parent_asin is unique, so no two rows can be identical)",
+      "rows_sharing_identical_title": 97225
+    },
+    "id_format": {
+      "length_counts": {
+        "10": 1610012
+      },
+      "starts_with_B0": 1608281
+    },
+    "images_large_empty_rows": 369,
+    "category": {
+      "main_category_top": [
+        {
+          "value": "Computers",
+          "count": 418868,
+          "pct": 26.0165
+        },
+        {
+          "value": "All Electronics",
+          "count": 376435,
+          "pct": 23.3809
+        },
+        {
+          "value": "Camera & Photo",
+          "count": 223690,
+          "pct": 13.8937
+        },
+        {
+          "value": "Cell Phones & Accessories",
+          "count": 138237,
+          "pct": 8.5861
+        },
+        {
+          "value": "Home Audio & Theater",
+          "count": 106516,
+          "pct": 6.6159
+        },
+        {
+          "value": "<null>",
+          "count": 106334,
+          "pct": 6.6045
+        },
+        {
+          "value": "Industrial & Scientific",
+          "count": 50555,
+          "pct": 3.14
+        },
+        {
+          "value": "Car Electronics",
+          "count": 27332,
+          "pct": 1.6976
+        },
+        {
+          "value": "Tools & Home Improvement",
+          "count": 24042,
+          "pct": 1.4933
+        },
+        {
+          "value": "Amazon Home",
+          "count": 21299,
+          "pct": 1.3229
+        },
+        {
+          "value": "Office Products",
+          "count": 21250,
+          "pct": 1.3199
+        },
+        {
+          "value": "AMAZON FASHION",
+          "count": 18391,
+          "pct": 1.1423
+        },
+        {
+          "value": "Sports & Outdoors",
+          "count": 14581,
+          "pct": 0.9056
+        },
+        {
+          "value": "Automotive",
+          "count": 13956,
+          "pct": 0.8668
+        },
+        {
+          "value": "GPS & Navigation",
+          "count": 9339,
+          "pct": 0.5801
+        },
+        {
+          "value": "Amazon Devices",
+          "count": 8484,
+          "pct": 0.527
+        },
+        {
+          "value": "Portable Audio & Accessories",
+          "count": 8050,
+          "pct": 0.5
+        },
+        {
+          "value": "Musical Instruments",
+          "count": 6668,
+          "pct": 0.4142
+        },
+        {
+          "value": "Toys & Games",
+          "count": 3944,
+          "pct": 0.245
+        },
+        {
+          "value": "Health & Personal Care",
+          "count": 3073,
+          "pct": 0.1909
+        },
+        {
+          "value": "All Beauty",
+          "count": 1848,
+          "pct": 0.1148
+        },
+        {
+          "value": "Arts, Crafts & Sewing",
+          "count": 1496,
+          "pct": 0.0929
+        },
+        {
+          "value": "Apple Products",
+          "count": 1078,
+          "pct": 0.067
+        },
+        {
+          "value": "Video Games",
+          "count": 1042,
+          "pct": 0.0647
+        },
+        {
+          "value": "Books",
+          "count": 994,
+          "pct": 0.0617
+        },
+        {
+          "value": "Baby",
+          "count": 797,
+          "pct": 0.0495
+        },
+        {
+          "value": "Pet Supplies",
+          "count": 415,
+          "pct": 0.0258
+        },
+        {
+          "value": "Software",
+          "count": 388,
+          "pct": 0.0241
+        },
+        {
+          "value": "Amazon Fire TV",
+          "count": 248,
+          "pct": 0.0154
+        },
+        {
+          "value": "Appliances",
+          "count": 236,
+          "pct": 0.0147
+        }
+      ],
+      "main_category_distinct": 43,
+      "categories_depth_counts": {
+        "0": 128442,
+        "2": 39564,
+        "3": 200216,
+        "4": 518124,
+        "5": 581834,
+        "6": 133297,
+        "7": 8535
+      },
+      "categories_level2_top": [
+        {
+          "value": "Computers & Accessories",
+          "count": 647666,
+          "pct": 40.2274
+        },
+        {
+          "value": "Camera & Photo",
+          "count": 252668,
+          "pct": 15.6935
+        },
+        {
+          "value": "Television & Video",
+          "count": 113956,
+          "pct": 7.078
+        },
+        {
+          "value": "Headphones, Earbuds & Accessories",
+          "count": 101853,
+          "pct": 6.3262
+        },
+        {
+          "value": "Car & Vehicle Electronics",
+          "count": 69006,
+          "pct": 4.2861
+        },
+        {
+          "value": "Portable Audio & Video",
+          "count": 62449,
+          "pct": 3.8788
+        },
+        {
+          "value": "Home Audio",
+          "count": 62214,
+          "pct": 3.8642
+        },
+        {
+          "value": "Accessories & Supplies",
+          "count": 38431,
+          "pct": 2.387
+        },
+        {
+          "value": "Wearable Technology",
+          "count": 30797,
+          "pct": 1.9128
+        },
+        {
+          "value": "Power Accessories",
+          "count": 26655,
+          "pct": 1.6556
+        },
+        {
+          "value": "Security & Surveillance",
+          "count": 22334,
+          "pct": 1.3872
+        },
+        {
+          "value": "GPS, Finders & Accessories",
+          "count": 20960,
+          "pct": 1.3019
+        },
+        {
+          "value": "eBook Readers & Accessories",
+          "count": 8874,
+          "pct": 0.5512
+        },
+        {
+          "value": "Video Projectors",
+          "count": 5903,
+          "pct": 0.3666
+        },
+        {
+          "value": "Electronics Warranties",
+          "count": 5736,
+          "pct": 0.3563
+        },
+        {
+          "value": "Household Batteries, Chargers & Accessories",
+          "count": 4573,
+          "pct": 0.284
+        },
+        {
+          "value": "samsung_tradein",
+          "count": 1628,
+          "pct": 0.1011
+        },
+        {
+          "value": "Vehicle Electronics Accessories",
+          "count": 1593,
+          "pct": 0.0989
+        },
+        {
+          "value": "Amazon Device Accessories",
+          "count": 232,
+          "pct": 0.0144
+        },
+        {
+          "value": "Service Plans",
+          "count": 229,
+          "pct": 0.0142
+        },
+        {
+          "value": "3P ASINs 1500",
+          "count": 154,
+          "pct": 0.0096
+        },
+        {
+          "value": "Adzinia CE Node",
+          "count": 153,
+          "pct": 0.0095
+        },
+        {
+          "value": "Electronics & Wireless Outlet",
+          "count": 147,
+          "pct": 0.0091
+        },
+        {
+          "value": "Bluetooth",
+          "count": 142,
+          "pct": 0.0088
+        },
+        {
+          "value": "Canon",
+          "count": 138,
+          "pct": 0.0086
+        }
+      ],
+      "categories_leaf_top": [
+        {
+          "value": "Cases",
+          "count": 122696,
+          "pct": 7.6208
+        },
+        {
+          "value": "Earbud Headphones",
+          "count": 37403,
+          "pct": 2.3232
+        },
+        {
+          "value": "Backgrounds",
+          "count": 32167,
+          "pct": 1.9979
+        },
+        {
+          "value": "Traditional Laptops",
+          "count": 30443,
+          "pct": 1.8909
+        },
+        {
+          "value": "Remote Controls",
+          "count": 29973,
+          "pct": 1.8617
+        },
+        {
+          "value": "USB Cables",
+          "count": 29235,
+          "pct": 1.8158
+        },
+        {
+          "value": "Batteries",
+          "count": 22389,
+          "pct": 1.3906
+        },
+        {
+          "value": "AC Adapters",
+          "count": 20044,
+          "pct": 1.245
+        },
+        {
+          "value": "Chargers & Adapters",
+          "count": 19455,
+          "pct": 1.2084
+        },
+        {
+          "value": "Skins & Decals",
+          "count": 18843,
+          "pct": 1.1704
+        },
+        {
+          "value": "Sleeves",
+          "count": 18575,
+          "pct": 1.1537
+        },
+        {
+          "value": "Arm & Wristband Accessories",
+          "count": 17410,
+          "pct": 1.0814
+        },
+        {
+          "value": "Screen Protectors",
+          "count": 15838,
+          "pct": 0.9837
+        },
+        {
+          "value": "Camera Cases",
+          "count": 15765,
+          "pct": 0.9792
+        },
+        {
+          "value": "Memory",
+          "count": 14671,
+          "pct": 0.9112
+        },
+        {
+          "value": "USB Flash Drives",
+          "count": 13244,
+          "pct": 0.8226
+        },
+        {
+          "value": "Connectors & Adapters",
+          "count": 12564,
+          "pct": 0.7804
+        },
+        {
+          "value": "Stands",
+          "count": 12462,
+          "pct": 0.774
+        },
+        {
+          "value": "Portable Bluetooth Speakers",
+          "count": 11890,
+          "pct": 0.7385
+        },
+        {
+          "value": "Backpacks",
+          "count": 11851,
+          "pct": 0.7361
+        },
+        {
+          "value": "Tablet Accessories",
+          "count": 10673,
+          "pct": 0.6629
+        },
+        {
+          "value": "HDMI Cables",
+          "count": 10554,
+          "pct": 0.6555
+        },
+        {
+          "value": "Laptop Replacement Parts",
+          "count": 10545,
+          "pct": 0.655
+        },
+        {
+          "value": "Internal Components",
+          "count": 10390,
+          "pct": 0.6453
+        },
+        {
+          "value": "Adapters",
+          "count": 10226,
+          "pct": 0.6352
+        }
+      ],
+      "categories_leaf_distinct": 1124
+    },
+    "brand": {
+      "resolution_rule": "details.Brand if present, else store",
+      "source_counts": {
+        "store": 446656,
+        "details.Brand": 1153897,
+        "None": 9459
+      },
+      "details_brand_vs_store_when_both_present": {
+        "agree": 1110814,
+        "disagree": 43020
+      },
+      "details_json_parse_errors": 0,
+      "placeholder_rows": 16840,
+      "placeholder_values": [
+        {
+          "value": "Generic",
+          "count": 13756,
+          "pct": 0.8544
+        },
+        {
+          "value": "Unknown",
+          "count": 2838,
+          "pct": 0.1763
+        },
+        {
+          "value": "generic",
+          "count": 60,
+          "pct": 0.0037
+        },
+        {
+          "value": "GENERIC",
+          "count": 60,
+          "pct": 0.0037
+        },
+        {
+          "value": "None",
+          "count": 39,
+          "pct": 0.0024
+        },
+        {
+          "value": "NA",
+          "count": 31,
+          "pct": 0.0019
+        },
+        {
+          "value": "Unbranded",
+          "count": 11,
+          "pct": 0.0007
+        },
+        {
+          "value": "unknown",
+          "count": 8,
+          "pct": 0.0005
+        },
+        {
+          "value": "NO BRAND",
+          "count": 8,
+          "pct": 0.0005
+        },
+        {
+          "value": ".",
+          "count": 5,
+          "pct": 0.0003
+        },
+        {
+          "value": "Genérico",
+          "count": 4,
+          "pct": 0.0002
+        },
+        {
+          "value": "na",
+          "count": 4,
+          "pct": 0.0002
+        },
+        {
+          "value": "none",
+          "count": 3,
+          "pct": 0.0002
+        },
+        {
+          "value": "UNKNOWN",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": "no brand",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": "-",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": "Generico",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": "UNBRANDED",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "UnBranded",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "Na",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "N/A",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "NONE",
+          "count": 1,
+          "pct": 0.0001
+        }
+      ],
+      "distinct_brands": 147081,
+      "top": [
+        {
+          "value": "HP",
+          "count": 21058,
+          "pct": 1.3079
+        },
+        {
+          "value": "Sony",
+          "count": 14856,
+          "pct": 0.9227
+        },
+        {
+          "value": "SAMSUNG",
+          "count": 12784,
+          "pct": 0.794
+        },
+        {
+          "value": "Dell",
+          "count": 10971,
+          "pct": 0.6814
+        },
+        {
+          "value": "Lenovo",
+          "count": 10372,
+          "pct": 0.6442
+        },
+        {
+          "value": "ASUS",
+          "count": 7527,
+          "pct": 0.4675
+        },
+        {
+          "value": "Neewer",
+          "count": 6748,
+          "pct": 0.4191
+        },
+        {
+          "value": "Canon",
+          "count": 5586,
+          "pct": 0.347
+        },
+        {
+          "value": "Fintie",
+          "count": 5363,
+          "pct": 0.3331
+        },
+        {
+          "value": "UPBRIGHT",
+          "count": 4574,
+          "pct": 0.2841
+        },
+        {
+          "value": "Panasonic",
+          "count": 4195,
+          "pct": 0.2606
+        },
+        {
+          "value": "Garmin",
+          "count": 4028,
+          "pct": 0.2502
+        },
+        {
+          "value": "Apple",
+          "count": 3991,
+          "pct": 0.2479
+        },
+        {
+          "value": "Kastar",
+          "count": 3685,
+          "pct": 0.2289
+        },
+        {
+          "value": "Nikon",
+          "count": 3483,
+          "pct": 0.2163
+        },
+        {
+          "value": "LG",
+          "count": 3462,
+          "pct": 0.215
+        },
+        {
+          "value": "Belkin",
+          "count": 3360,
+          "pct": 0.2087
+        },
+        {
+          "value": "Acer",
+          "count": 3248,
+          "pct": 0.2017
+        },
+        {
+          "value": "uxcell",
+          "count": 3150,
+          "pct": 0.1957
+        },
+        {
+          "value": "Synergy Digital",
+          "count": 3132,
+          "pct": 0.1945
+        },
+        {
+          "value": "HQRP",
+          "count": 3074,
+          "pct": 0.1909
+        },
+        {
+          "value": "MSI",
+          "count": 3029,
+          "pct": 0.1881
+        },
+        {
+          "value": "Logitech",
+          "count": 3028,
+          "pct": 0.1881
+        },
+        {
+          "value": "Monoprice",
+          "count": 2966,
+          "pct": 0.1842
+        },
+        {
+          "value": "Intel",
+          "count": 2950,
+          "pct": 0.1832
+        }
+      ]
+    },
+    "price": {
+      "raw_type": "string",
+      "status_counts": {
+        "valid": {
+          "count": 526439,
+          "pct": 32.6978
+        },
+        "missing": {
+          "count": 1083247,
+          "pct": 67.2819
+        },
+        "placeholder": {
+          "count": 266,
+          "pct": 0.0165
+        },
+        "lower_bound_only": {
+          "count": 50,
+          "pct": 0.0031
+        },
+        "non_positive": {
+          "count": 10,
+          "pct": 0.0006
+        },
+        "unparseable": {
+          "count": 0,
+          "pct": 0.0
+        }
+      },
+      "valid_price_distribution": {
+        "count": 526439,
+        "mean": 96.4595,
+        "p0": 0.01,
+        "p1": 4.49,
+        "p5": 6.95,
+        "p25": 11.99,
+        "p50": 22.9,
+        "p75": 60.0,
+        "p95": 399.95,
+        "p99": 1290.9962,
+        "p100": 44630.0
+      },
+      "valid_price_over_1000": 7490,
+      "valid_price_over_10000": 45,
+      "valid_price_top10": [
+        44630.0,
+        30999.0,
+        26888.0,
+        24996.99,
+        24995.0,
+        23390.12,
+        21111.35,
+        19974.0,
+        19458.93,
+        17999.99
+      ],
+      "non_numeric_raw_examples": [
+        {
+          "value": "from 4.95",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 19.95",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 9.95",
+          "count": 2,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 32.95",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 29.29",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 16.20",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 44.84",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 55.95",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 16.59",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 43.00",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 21.97",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 135.51",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 29.99",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 13.29",
+          "count": 1,
+          "pct": 0.0001
+        },
+        {
+          "value": "from 55.99",
+          "count": 1,
+          "pct": 0.0001
+        }
+      ]
+    },
+    "rating": {
+      "average_rating": {
+        "count": 1610012,
+        "mean": 4.0085,
+        "p0": 1.0,
+        "p1": 1.0,
+        "p5": 2.5,
+        "p25": 3.6,
+        "p50": 4.2,
+        "p75": 4.6,
+        "p95": 5.0,
+        "p99": 5.0,
+        "p100": 5.0
+      },
+      "average_rating_out_of_range_1_5": 0,
+      "rating_number": {
+        "count": 1610012,
+        "mean": 180.4833,
+        "p0": 1.0,
+        "p1": 1.0,
+        "p5": 1.0,
+        "p25": 3.0,
+        "p50": 12.0,
+        "p75": 49.0,
+        "p95": 485.0,
+        "p99": 2633.0,
+        "p100": 1034896.0
+      },
+      "rating_number_zero": 0,
+      "rating_number_negative": 0
+    }
+  },
+  "amazon_reviews_files": {
+    "directory": "data/raw/amazon_reviews/electronics/reviews",
+    "files_present": []
+  },
+  "run": {
+    "generated_at": "2026-12-02T07:59:49+00:00",
+    "runtime_seconds": 134.8,
+    "step_seconds": {
+      "esci_examples": 9.4,
+      "esci_products": 68.7,
+      "amazon_metadata": 56.7
+    },
+    "peak_memory_mb": 997.0
+  }
+}

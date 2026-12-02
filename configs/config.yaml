@@ -44,10 +44,70 @@ data:
     metadata_shard_count: 10
     metadata_shard_template: "full-{index:05d}-of-{total:05d}.parquet"
 
+  # Phase 1 outputs — relative to data.processed_dir.
+  outputs:
+    esci_examples: esci/examples.parquet
+    esci_products: esci/products.parquet
+    esci_query_splits: esci/query_splits.parquet
+    amazon_metadata: amazon_reviews/electronics_metadata.parquet
+    id_overlap: joins/esci_amazon_metadata_id_overlap.parquet
+  # Profiling / preprocessing reports — relative to paths.reports_dir.
+  reports_subdir: data
+
+# Phase 1 preprocessing rules (see reports/data/preprocessing_decisions.md).
+preprocessing:
+  batch_size: 50000          # rows per streamed batch
+  row_group_size: 100000     # rows per Parquet row group in outputs
+  validation_fraction: 0.10  # share of official-train *queries* held out for validation
+  searchable_text_max_chars: 4000
+  # Graded gains used in the ESCI paper / KDD Cup 2022 Task 1 nDCG evaluation.
+  relevance_gains: {E: 1.0, S: 0.1, C: 0.01, I: 0.0}
+  # Exact ID matches whose title token-Jaccard is at least this are flagged
+  # as title-consistent in the ESCI <-> Amazon metadata overlap table.
+  overlap_title_jaccard_threshold: 0.5
+  # Brand values that mean "no brand / unknown" (compared after NFKC + casefold).
+  # Observed in the raw ESCI products file during Phase 1 profiling.
+  brand_placeholders:
+    - unknown
+    - generic
+    - genérico
+    - generico
+    - desconocido
+    - unbranded
+    - no brand
+    - sin marca
+    - none
+    - null
+    - "n/a"
+    - na
+    - "-"
+    - "."
+    - ノーブランド品
+    - ノーブランド
+    - 不明
+
 # Semantic embeddings — cache_dir is relative to paths.models_dir.
+# Multilingual model chosen because ~31% of ESCI example rows are es/jp (approved
+# after Phase 1). E5 models are trained with input prefixes: every query must be
+# encoded as "query: <text>" and every product text as "passage: <text>". If the
+# model is changed, update the prefixes too ("" for models that use none).
 embedding:
-  model_name: sentence-transformers/all-MiniLM-L6-v2
+  model_name: intfloat/multilingual-e5-small
+  query_prefix: "query: "
+  passage_prefix: "passage: "
   cache_dir: embeddings
+
+# Experiment protocol (approved after Phase 1).
+experiments:
+  primary_dataset: full         # full ESCI (large version) for all primary results
+  smoke_test_dataset: small     # rows with small_version == True, for quick runs only
+  report_by: [product_locale]   # every retrieval / ranking metric is also reported per locale
+  # Full and small results are always reported separately, never pooled.
+  metadata_enrichment:
+    enabled: false              # optional features; run with and without (ablation)
+    allowed_locales: [us]       # es/jp ID matches are not title-confirmed and are not used
+    require_title_consistent: true
+    availability_indicator: has_amazon_metadata
 
 # Vector index — relative to paths.models_dir.
 faiss:
