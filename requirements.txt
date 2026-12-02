@@ -29,9 +29,12 @@ pandas>=3.0,<4
 numpy>=2.3,<3
 pyarrow>=21
 
-# --- Machine learning & NLP (Phases 2-5) --------------------------------------
-scikit-learn>=1.7,<2
+# --- Query understanding (installed in Phase 2) ------------------------------
 rapidfuzz>=3.13,<4
+pydantic>=2.11,<3
+
+# --- Machine learning & NLP (Phases 3-5) --------------------------------------
+scikit-learn>=1.7,<2
 rank-bm25>=0.2.2,<0.3
 # PyTorch: on Windows the default PyPI wheel is CPU-only. On Linux/Docker the
 # default wheel bundles CUDA (several GB); install from the CPU index instead:
@@ -47,7 +50,6 @@ mlflow>=3.0,<4
 # --- Serving & storage (Phase 7) ----------------------------------------------
 fastapi>=0.115,<1
 uvicorn[standard]>=0.35,<1
-pydantic>=2.11,<3
 SQLAlchemy>=2.0,<3
 httpx>=0.28,<1
 

@@ -109,6 +109,185 @@ experiments:
     require_title_consistent: true
     availability_indicator: has_amazon_metadata
 
+# Phase 2 query understanding (see README "Query understanding").
+query:
+  # Vocabularies are built from the processed product catalogue, the Amazon
+  # metadata categories and *official-train* queries only (never test), then
+  # cached here (relative to paths.models_dir; git-ignored).
+  vocabulary_cache: query/query_vocabulary.json.gz
+  build_vocabulary_if_missing: true
+  vocabulary_query_splits: [train]   # must not include "test" or "validation"
+  # Language used when the locale is unknown and the script is not decisive.
+  # "und" (undetermined) disables language-specific transformations.
+  default_language: und
+  locales:
+    us: {language: en, typo_correction: true, brand_extraction: true, category_extraction: true}
+    es: {language: es, typo_correction: false, brand_extraction: true, category_extraction: false}
+    jp: {language: ja, typo_correction: false, brand_extraction: true, category_extraction: false}
+  retrieval_query:
+    # Typo corrections NEVER change the primary retrieval query. Confident corrections
+    # (all of them, applied left to right) form one additional `corrected_query_variant`
+    # that later phases may use alongside the primary query.
+    build_corrected_variant: true
+    remove_price_expressions: true  # price becomes a structured filter instead
+
+  typo:
+    enabled: true
+    min_similarity: 0.80        # 1 - edit_distance / max(len) (Damerau-Levenshtein, OSA)
+    min_token_length: 5         # shorter tokens are never corrected
+    min_query_length: 5         # characters; shorter queries are never corrected
+    max_edit_distance: 2
+    known_word_min_count: 3     # tokens seen this often in the vocabulary are never changed
+    candidate_min_count: 20     # a correction target must be at least this frequent
+    # Confidence margin (set a priori, not tuned on validation output): candidates whose
+    # similarity is within `similarity_margin` of the best are competitors; the best must
+    # hold at least `min_confidence` of best + runner-up frequency, else abstain.
+    similarity_margin: 0.10
+    min_confidence: 0.75
+    # Abstain if the proposed word is one edit from a word this many times more frequent
+    # (the target is then likely a catalogue misspelling, e.g. "vaccum" vs "vacuum").
+    misspelled_target_ratio: 10.0
+
+  brand:
+    enabled: true
+    min_products: 3             # brand must label at least this many products in the locale
+    min_surface_chars: 2
+    max_tokens: 6
+    # Reject brand names that are mostly ordinary words: products of the brand
+    # divided by occurrences of the word in that locale's product titles.
+    min_brand_word_ratio: 0.01
+    # Data-driven ambiguity filter using official-train queries: a brand mentioned
+    # in at least `validation_min_mentions` queries must be the brand of an
+    # Exact-labelled product in at least `validation_min_support` of them.
+    validation_min_mentions: 5
+    validation_min_support: 0.30
+    blocklist: []               # normalised brand surfaces never to extract
+    # Words that turn a following brand into a compatibility mention
+    # ("case for samsung"), which is not the product's own brand.
+    compatibility_cues:
+      en: [for, fits, compatible with, replacement for]
+      es: [para, compatible con]
+      ja: []
+    # Suffixes after a brand that mark compatibility ("iphone用" = "for iPhone").
+    compatibility_suffixes:
+      ja: [用, 対応]
+
+  category:
+    enabled: true
+    # Category names come from the Amazon Reviews 2023 Electronics metadata, which
+    # is US/English only; other locales get no category vocabulary.
+    vocabulary_locales: [us]
+    min_items: 50               # category node must cover at least this many metadata items
+    # Promotional / internal nodes observed in the tree (e.g. "FREE One-Day Shipping in
+    # TV, Video & Audio with your Citi Card"); regexes, case-insensitive.
+    excluded_node_patterns: [shipping, offer, discover, outlet, '\bdeals?\b', citi, promotion,
+                             'trade.?in', warrant, service plan, gift card, '_', '\basins?\b',
+                             '\bnode\b']
+    max_tokens: 5
+    # Primary category must reach this confidence (see src/query/categories.py).
+    min_confidence: 0.5
+    # Words after a category word that do not make it a compound modifier.
+    function_words: [for, with, without, and, or, the, a, an, in, "on", of, to, by, from,
+                     under, over, near, plus, set, pack, kit, combo, bundle]
+    # Node-name parts too generic to signal intent on their own.
+    generic_terms: [accessories, accessory, electronics, parts, supplies, products, other,
+                    more, all, general, sets, kits, tools, systems, components, equipment,
+                    devices, gadgets, essentials, deals, new, used, refurbished, home,
+                    office, gifts, warranties, plans, protection,
+                    # modifiers that appear as parts of compound node names
+                    wireless, bluetooth, portable, digital, smart, mini, minis, streaming,
+                    universal, replacement, external, internal]
+    # Query phrase -> existing category phrase (target must exist in the vocabulary;
+    # unknown targets are logged and skipped, never invented).
+    synonyms:
+      laptop: laptops
+      notebook computer: laptops
+      earphones: earbud headphones
+      earbuds: earbud headphones
+      # (no "cell phones" node exists in the Electronics category tree, so phone
+      # synonyms are deliberately absent rather than mapped to an invented node)
+      tv: televisions
+      television: televisions
+      webcam: webcams
+      computer mouse: mice
+      hard drive: internal hard drives
+      sd card: micro sd cards
+      micro sd: micro sd cards
+      usb drive: usb flash drives
+      flash drive: usb flash drives
+      smartwatch: smartwatches
+      tablet: tablets
+      printer: printers
+      monitor: monitors
+
+  price:
+    enabled: true
+    currency_symbols: {"₹": INR, "$": USD, "€": EUR, "£": GBP, "¥": JPY}
+    currency_words: {inr: INR, rs: INR, "rs.": INR, rupee: INR, rupees: INR, usd: USD,
+                     dollar: USD, dollars: USD, eur: EUR, euro: EUR, euros: EUR,
+                     gbp: GBP, pounds: GBP, jpy: JPY, yen: JPY, 円: JPY}
+    # A number followed by one of these is a quantity, not a price.
+    non_price_units: [gb, tb, mb, kb, inch, inches, in, cm, mm, m, km, ft, feet, foot, yd,
+                      oz, lb, lbs, kg, g, mg, ml, l, liter, liters, gal, gallon, w, watt,
+                      watts, v, volt, volts, mah, hz, mhz, ghz, mph, rpm, psi, year, years,
+                      yr, yrs, month, months, day, days, hour, hours, min, mins, minutes,
+                      pc, pcs, piece, pieces, pack, packs, count, ct, x, ply, gauge, awg,
+                      cfm, btu, lumens, dpi, k, p, años, meses, piezas, unidades]
+    # Words indicating an age/size context ("gifts for men over 50"): skip price.
+    age_context_words: [men, women, man, woman, kids, kid, boys, girls, boy, girl, baby,
+                        babies, toddler, toddlers, adults, adult, seniors, people, age,
+                        ages, dogs, cats, teens, mujer, hombre, niños, niñas, bebé]
+
+  attributes:
+    enabled: true
+    extractors: [colour, ram, storage, capacity, size, battery_capacity,
+                 model_identifier]
+    storage_min_gb: 64          # GB values without a RAM/storage cue at or above this are storage
+    ram_cues: [ram, ddr, ddr3, ddr4, ddr5, lpddr4, lpddr4x, lpddr5, lpddr5x, memory,
+               memoria, メモリ]
+    storage_cues: [ssd, hdd, nvme, storage, rom, almacenamiento, sd, microsd, micro, usb,
+                   flash, drive, card, pendrive, disk, disco, tarjeta]
+    model_series: [iphone, ipad, galaxy, pixel, rtx, gtx, rx, ryzen, core, macbook air,
+                   macbook pro, macbook, xbox, playstation, ps, kindle, surface, thinkpad,
+                   ideapad, airpods, apple watch series, fitbit, gopro hero, echo dot,
+                   fire tv, redmi, mi, moto, oneplus, xperia, nintendo, 3ds, switch oled]
+    # Letter+digit tokens that are standards/formats, not product models.
+    non_model_codes: [mp3, mp4, 3d, 4g, 5g, 3g, lte, usb2, usb3, wifi5, wifi6, wifi6e, a3,
+                      a4, a5, b5, h264, h265, x264, rj45, rj11, m2, ps2, ac3, 2k, 8k, 4k,
+                      1st, 2nd, 3rd, 4th, 5th, "360", 3ds]
+    # Fixed expressions / names in which a colour word is not a colour ("black panther").
+    # Colour words inside a matched brand name ("red wing") are suppressed as well.
+    non_colour_phrases:
+      en: [black panther, black widow, black friday, black ops, black sabbath, black eyed peas,
+           white noise, white claw, white sox, red dead, red bull, red sox, blue yeti,
+           blue jays, green day, green lantern, pink floyd, orange is the new black]
+      es: [pantera negra, ruido blanco, viernes negro]
+      ja: []
+    # Additional attributes: name -> regular expression (applied to the normalised
+    # query; a named group "value" is used as the value when present).
+    custom_patterns: {}
+    colours:
+      en: {black: black, white: white, blue: blue, red: red, green: green, yellow: yellow,
+           pink: pink, purple: purple, orange: orange, gray: gray, grey: gray,
+           silver: silver, gold: gold, brown: brown, beige: beige, navy: navy,
+           navy blue: navy, rose gold: rose gold, space gray: space gray,
+           space grey: space gray, teal: teal, maroon: maroon, burgundy: burgundy,
+           turquoise: turquoise, ivory: ivory, khaki: khaki, transparent: transparent,
+           clear: clear}
+      es: {negro: black, negra: black, negros: black, negras: black, blanco: white,
+           blanca: white, blancos: white, blancas: white, azul: blue, azules: blue,
+           rojo: red, roja: red, rojos: red, rojas: red, verde: green, verdes: green,
+           amarillo: yellow, amarilla: yellow, amarillos: yellow, amarillas: yellow,
+           rosa: pink, rosas: pink, morado: purple, morada: purple, morados: purple,
+           moradas: purple, naranja: orange, gris: gray, grises: gray, plateado: silver,
+           plateada: silver, plata: silver, dorado: gold, dorada: gold, marrón: brown,
+           beige: beige, azul marino: navy, oro rosa: rose gold, transparente: transparent}
+      ja: {ブラック: black, 黒: black, ホワイト: white, 白: white, ブルー: blue, 青: blue,
+           レッド: red, 赤: red, グリーン: green, 緑: green, イエロー: yellow, 黄色: yellow,
+           ピンク: pink, パープル: purple, 紫: purple, オレンジ: orange, グレー: gray,
+           シルバー: silver, ゴールド: gold, ブラウン: brown, 茶色: brown, ベージュ: beige,
+           ネイビー: navy, ローズゴールド: rose gold, クリア: clear, 透明: transparent}
+
 # Vector index — relative to paths.models_dir.
 faiss:
   index_path: faiss/products.index

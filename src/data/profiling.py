@@ -155,7 +155,7 @@ def profile_esci_examples(path: Path, sources_path: Path) -> dict[str, Any]:
         "query_ids": int(df["query_id"].nunique()),
         "query_strings": int(df["query"].nunique()),
         "product_ids": int(df["product_id"].nunique()),
-        "product_locale_pairs": int(len(df.drop_duplicates(["product_id", "product_locale"]))),
+        "product_locale_pairs": len(df.drop_duplicates(["product_id", "product_locale"])),
     }
     profile["value_counts"] = {
         col: {str(k): int(v) for k, v in df[col].value_counts().sort_index().items()}
@@ -165,7 +165,10 @@ def profile_esci_examples(path: Path, sources_path: Path) -> dict[str, Any]:
     def label_dist(frame: pd.DataFrame) -> dict[str, Any]:
         counts = frame["esci_label"].value_counts()
         return {
-            label: {"count": int(counts.get(label, 0)), "pct": pct(counts.get(label, 0), len(frame))}
+            label: {
+                "count": int(counts.get(label, 0)),
+                "pct": pct(counts.get(label, 0), len(frame)),
+            }
             for label in ("E", "S", "C", "I")
         }
 
@@ -286,9 +289,7 @@ def profile_esci_products(
     profile["duplicates"] = {
         "exact_duplicate_rows": int(pd.Series(all_rows).duplicated().sum()),
         "duplicate_product_locale_keys": int(keys.duplicated().sum()),
-        "product_ids_listed_in_multiple_locales": int(
-            (ids.value_counts() > 1).sum()
-        ),
+        "product_ids_listed_in_multiple_locales": int((ids.value_counts() > 1).sum()),
         "rows_sharing_identical_title_within_locale": int(
             pd.Series(all_titles).duplicated(keep=False).sum()
         ),
@@ -479,9 +480,7 @@ def profile_amazon_metadata(
         },
         "rating": {
             "average_rating": distribution(rating_arr),
-            "average_rating_out_of_range_1_5": int(
-                ((rating_arr < 1) | (rating_arr > 5)).sum()
-            ),
+            "average_rating_out_of_range_1_5": int(((rating_arr < 1) | (rating_arr > 5)).sum()),
             "rating_number": distribution(rating_n),
             "rating_number_zero": int((rating_n == 0).sum()),
             "rating_number_negative": int((rating_n < 0).sum()),

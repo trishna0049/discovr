@@ -9,7 +9,6 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from types import TracebackType
@@ -132,7 +131,7 @@ class AtomicParquetWriter:
             if self._writer is not None:
                 self._writer.close()
         if exc_type is None:
-            os.replace(self._tmp_path, self.path)
+            self._tmp_path.replace(self.path)
             logger.info("Wrote %s rows to %s", f"{self.rows_written:,}", self.path)
         else:
             self._tmp_path.unlink(missing_ok=True)

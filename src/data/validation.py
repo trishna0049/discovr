@@ -64,53 +64,80 @@ def validate_processed_outputs(config: AppConfig) -> dict[str, Any]:
     ex = pq.read_table(
         outputs["esci_examples"],
         columns=[
-            "example_id", "query_id", "query_normalized", "product_id", "product_locale",
-            "esci_label", "relevance_gain", "official_split", "dataset_split",
+            "example_id",
+            "query_id",
+            "query_normalized",
+            "product_id",
+            "product_locale",
+            "esci_label",
+            "relevance_gain",
+            "official_split",
+            "dataset_split",
         ],
     ).to_pandas()
-    check("examples:row_count_vs_raw", len(ex) <= raw_meta.num_rows,
-          {"processed": len(ex), "raw": raw_meta.num_rows})
+    check(
+        "examples:row_count_vs_raw",
+        len(ex) <= raw_meta.num_rows,
+        {"processed": len(ex), "raw": raw_meta.num_rows},
+    )
     check("examples:unique_example_id", not ex["example_id"].duplicated().any())
-    check("examples:dataset_split_values",
-          set(ex["dataset_split"].unique()) <= set(DATASET_SPLITS),
-          sorted(ex["dataset_split"].unique()))
+    check(
+        "examples:dataset_split_values",
+        set(ex["dataset_split"].unique()) <= set(DATASET_SPLITS),
+        sorted(ex["dataset_split"].unique()),
+    )
     gains = config.preprocessing.relevance_gains
     expected_gain = ex["esci_label"].map(gains).to_numpy(dtype="float32")
-    check("examples:relevance_gain_matches_label",
-          bool(np.allclose(ex["relevance_gain"].to_numpy(), expected_gain)))
-    raw_test = int(pc.sum(pc.equal(
-        pq.read_table(raw.examples, columns=["split"])["split"], "test")).as_py())
-    check("examples:official_test_preserved",
-          int((ex["dataset_split"] == "test").sum()) == raw_test,
-          {"processed_test_rows": int((ex["dataset_split"] == "test").sum()),
-           "raw_test_rows": raw_test})
+    check(
+        "examples:relevance_gain_matches_label",
+        bool(np.allclose(ex["relevance_gain"].to_numpy(), expected_gain)),
+    )
+    raw_test = int(
+        pc.sum(pc.equal(pq.read_table(raw.examples, columns=["split"])["split"], "test")).as_py()
+    )
+    check(
+        "examples:official_test_preserved",
+        int((ex["dataset_split"] == "test").sum()) == raw_test,
+        {
+            "processed_test_rows": int((ex["dataset_split"] == "test").sum()),
+            "raw_test_rows": raw_test,
+        },
+    )
     try:
         integrity = check_split_integrity(ex)
         check("examples:split_integrity", True, integrity.as_dict())
     except SplitLeakageError as exc:
         check("examples:split_integrity", False, str(exc))
 
-    qs = pq.read_table(outputs["esci_query_splits"],
-                       columns=["query_id", "dataset_split"]).to_pandas()
+    qs = pq.read_table(
+        outputs["esci_query_splits"], columns=["query_id", "dataset_split"]
+    ).to_pandas()
     check("query_splits:unique_query_id", not qs["query_id"].duplicated().any())
-    check("query_splits:same_queries_as_examples",
-          set(qs["query_id"]) == set(ex["query_id"]))
+    check("query_splits:same_queries_as_examples", set(qs["query_id"]) == set(ex["query_id"]))
     used = ex[ex["dataset_split"] != "excluded"].drop_duplicates("query_id")
     merged = used.merge(qs, on="query_id", suffixes=("_ex", "_qs"))
-    check("query_splits:consistent_with_examples",
-          bool((merged["dataset_split_ex"] == merged["dataset_split_qs"]).all()))
+    check(
+        "query_splits:consistent_with_examples",
+        bool((merged["dataset_split_ex"] == merged["dataset_split_qs"]).all()),
+    )
 
     # --- products ---------------------------------------------------------------
     prod = pq.read_table(outputs["esci_products"], columns=["product_id", "product_locale"])
     keys = product_keys(prod["product_id"], prod["product_locale"])
-    check("products:no_null_keys",
-          prod["product_id"].null_count == 0 and prod["product_locale"].null_count == 0)
+    check(
+        "products:no_null_keys",
+        prod["product_id"].null_count == 0 and prod["product_locale"].null_count == 0,
+    )
     check("products:unique_product_locale", len(pc.unique(keys)) == prod.num_rows)
-    ex_keys = pc.unique(product_keys(
-        pc.cast(ex["product_id"].to_numpy(), "string"),
-        pc.cast(ex["product_locale"].astype(str).to_numpy(), "string"),
-    ))
-    missing_keys = int(pc.sum(pc.invert(pc.is_in(ex_keys, value_set=keys.combine_chunks()))).as_py())
+    ex_keys = pc.unique(
+        product_keys(
+            pc.cast(ex["product_id"].to_numpy(), "string"),
+            pc.cast(ex["product_locale"].astype(str).to_numpy(), "string"),
+        )
+    )
+    missing_keys = int(
+        pc.sum(pc.invert(pc.is_in(ex_keys, value_set=keys.combine_chunks()))).as_py()
+    )
     check("products:every_example_product_present", missing_keys == 0, missing_keys)
     del ex
 
@@ -133,8 +160,10 @@ def validate_processed_outputs(config: AppConfig) -> dict[str, Any]:
         pc.cast(ov["product_id"].to_numpy(), "string"),
         pc.cast(ov["product_locale"].to_numpy(), "string"),
     )
-    check("overlap:keys_in_esci_products",
-          bool(pc.all(pc.is_in(ov_keys, value_set=keys.combine_chunks())).as_py()))
+    check(
+        "overlap:keys_in_esci_products",
+        bool(pc.all(pc.is_in(ov_keys, value_set=keys.combine_chunks())).as_py()),
+    )
     check("overlap:jaccard_in_0_1", bool(ov["title_jaccard"].between(0, 1).all()))
 
     if failures:

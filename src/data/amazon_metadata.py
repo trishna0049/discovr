@@ -251,9 +251,7 @@ def process_metadata(
     stats.invalid_rating_number_set_null = counters["invalid_rating_number"]
     stats.brand_placeholders = counters["brand_placeholders"]
     stats.empty_title_after_cleaning = counters["empty_title"]
-    stats.price_status = {
-        s.value: counters.get(f"price_status:{s.value}", 0) for s in PriceStatus
-    }
+    stats.price_status = {s.value: counters.get(f"price_status:{s.value}", 0) for s in PriceStatus}
     stats.brand_source = {
         str(k.split(":", 1)[1]): v for k, v in counters.items() if k.startswith("brand_source:")
     }

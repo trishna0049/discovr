@@ -1,0 +1,3494 @@
+{
+  "generated_at": "2026-12-02T14:39:13+00:00",
+  "vocabulary": {
+    "fingerprint": "0bd40595ddfc4712",
+    "stats": {
+      "brands": {
+        "es": {
+          "catalogue_brands": 56917,
+          "brands_with_min_products": 18266,
+          "accepted_surfaces": 18070,
+          "rejected_common_word": 136,
+          "rejected_low_query_support": 14,
+          "training_queries_used": 10203
+        },
+        "jp": {
+          "catalogue_brands": 57189,
+          "brands_with_min_products": 19044,
+          "accepted_surfaces": 26154,
+          "rejected_common_word": 173,
+          "rejected_low_query_support": 17,
+          "training_queries_used": 12112
+        },
+        "us": {
+          "catalogue_brands": 206172,
+          "brands_with_min_products": 71397,
+          "accepted_surfaces": 70196,
+          "rejected_common_word": 528,
+          "rejected_low_query_support": 400,
+          "training_queries_used": 67398
+        }
+      },
+      "categories": {
+        "us": {
+          "category_nodes": 1381,
+          "phrases": 1642,
+          "excluded_nodes_skipped": 14,
+          "synonyms_applied": [
+            "computer mouse",
+            "earbuds",
+            "earphones",
+            "flash drive",
+            "hard drive",
+            "laptop",
+            "micro sd",
+            "monitor",
+            "notebook computer",
+            "printer",
+            "sd card",
+            "smartwatch",
+            "tablet",
+            "television",
+            "tv",
+            "usb drive",
+            "webcam"
+          ],
+          "synonyms_skipped_missing_target": []
+        }
+      },
+      "query_splits_used": [
+        "train"
+      ]
+    }
+  },
+  "controlled": {
+    "normalisation": [
+      {
+        "query": "  Apple   iPhone  ",
+        "expected": "apple iphone",
+        "observed": "apple iphone",
+        "passed": true
+      },
+      {
+        "query": "ｆｉｔｂｉｔ",
+        "expected": "fitbit",
+        "observed": "fitbit",
+        "passed": true
+      },
+      {
+        "query": "ﾊﾞﾀｰｹｰｽ",
+        "expected": "バターケース",
+        "observed": "バターケース",
+        "passed": true
+      },
+      {
+        "query": "bowers &amp; wilkins",
+        "expected": "bowers & wilkins",
+        "observed": "bowers & wilkins",
+        "passed": true
+      },
+      {
+        "query": "Algodón ORGÁNICO",
+        "expected": "algodón orgánico",
+        "observed": "algodón orgánico",
+        "passed": true
+      },
+      {
+        "query": "iPhone８ ケース",
+        "expected": "iphone8 ケース",
+        "observed": "iphone8 ケース",
+        "passed": true
+      },
+      {
+        "query": "WH-1000XM4",
+        "expected": "wh-1000xm4",
+        "observed": "wh-1000xm4",
+        "passed": true
+      },
+      {
+        "query": "​Sony﻿",
+        "expected": "sony",
+        "observed": "sony",
+        "passed": true
+      },
+      {
+        "query": "Zapatillas Niño",
+        "expected": "zapatillas niño",
+        "observed": "zapatillas niño",
+        "passed": true
+      },
+      {
+        "query": "",
+        "expected": "",
+        "observed": "",
+        "passed": true
+      }
+    ],
+    "price": [
+      {
+        "query": "laptop under 20000",
+        "locale": "us",
+        "expected": [
+          null,
+          20000.0,
+          null,
+          "<"
+        ],
+        "observed": [
+          null,
+          20000.0,
+          null,
+          "<"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "phone below ₹20,000",
+        "locale": "us",
+        "expected": [
+          null,
+          20000.0,
+          "INR",
+          "<"
+        ],
+        "observed": [
+          null,
+          20000.0,
+          "INR",
+          "<"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "headphones less than 500",
+        "locale": "us",
+        "expected": [
+          null,
+          500.0,
+          null,
+          "<"
+        ],
+        "observed": [
+          null,
+          500.0,
+          null,
+          "<"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "watch above $100",
+        "locale": "us",
+        "expected": [
+          100.0,
+          null,
+          "USD",
+          ">"
+        ],
+        "observed": [
+          100.0,
+          null,
+          "USD",
+          ">"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "tv over 1000",
+        "locale": "us",
+        "expected": [
+          1000.0,
+          null,
+          null,
+          ">"
+        ],
+        "observed": [
+          1000.0,
+          null,
+          null,
+          ">"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "speaker between 500 and 1000",
+        "locale": "us",
+        "expected": [
+          500.0,
+          1000.0,
+          null,
+          "between"
+        ],
+        "observed": [
+          500.0,
+          1000.0,
+          null,
+          "between"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "phone ₹15000 to ₹25000",
+        "locale": "us",
+        "expected": [
+          15000.0,
+          25000.0,
+          "INR",
+          "between"
+        ],
+        "observed": [
+          15000.0,
+          25000.0,
+          "INR",
+          "between"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "shoes at least 500",
+        "locale": "us",
+        "expected": [
+          500.0,
+          null,
+          null,
+          ">="
+        ],
+        "observed": [
+          500.0,
+          null,
+          null,
+          ">="
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "bag maximum 3000",
+        "locale": "us",
+        "expected": [
+          null,
+          3000.0,
+          null,
+          "<="
+        ],
+        "observed": [
+          null,
+          3000.0,
+          null,
+          "<="
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "camera minimum 1000",
+        "locale": "us",
+        "expected": [
+          1000.0,
+          null,
+          null,
+          ">="
+        ],
+        "observed": [
+          1000.0,
+          null,
+          null,
+          ">="
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "earbuds under $49.99",
+        "locale": "us",
+        "expected": [
+          null,
+          49.99,
+          "USD",
+          "<"
+        ],
+        "observed": [
+          null,
+          49.99,
+          "USD",
+          "<"
+        ],
+        "passed": true,
+        "note": "decimal"
+      },
+      {
+        "query": "tablet under 1,00,000 rs",
+        "locale": "us",
+        "expected": [
+          null,
+          100000.0,
+          "INR",
+          "<"
+        ],
+        "observed": [
+          null,
+          100000.0,
+          "INR",
+          "<"
+        ],
+        "passed": true,
+        "note": "Indian grouping"
+      },
+      {
+        "query": "gift under 20k",
+        "locale": "us",
+        "expected": [
+          null,
+          20000.0,
+          null,
+          "<"
+        ],
+        "observed": [
+          null,
+          20000.0,
+          null,
+          "<"
+        ],
+        "passed": true,
+        "note": "k suffix"
+      },
+      {
+        "query": "monitor from $150 to $300",
+        "locale": "us",
+        "expected": [
+          150.0,
+          300.0,
+          "USD",
+          "between"
+        ],
+        "observed": [
+          150.0,
+          300.0,
+          "USD",
+          "between"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "chair $50-$100",
+        "locale": "us",
+        "expected": [
+          50.0,
+          100.0,
+          "USD",
+          "between"
+        ],
+        "observed": [
+          50.0,
+          100.0,
+          "USD",
+          "between"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "toys under 10 dollars",
+        "locale": "us",
+        "expected": [
+          null,
+          10.0,
+          "USD",
+          "<"
+        ],
+        "observed": [
+          null,
+          10.0,
+          "USD",
+          "<"
+        ],
+        "passed": true,
+        "note": "currency word"
+      },
+      {
+        "query": "jacket up to 2000 inr",
+        "locale": "us",
+        "expected": [
+          null,
+          2000.0,
+          "INR",
+          "<="
+        ],
+        "observed": [
+          null,
+          2000.0,
+          "INR",
+          "<="
+        ],
+        "passed": true,
+        "note": "currency code"
+      },
+      {
+        "query": "ring under £200",
+        "locale": "us",
+        "expected": [
+          null,
+          200.0,
+          "GBP",
+          "<"
+        ],
+        "observed": [
+          null,
+          200.0,
+          "GBP",
+          "<"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "laptop price 500-800",
+        "locale": "us",
+        "expected": [
+          500.0,
+          800.0,
+          null,
+          "between"
+        ],
+        "observed": [
+          500.0,
+          800.0,
+          null,
+          "between"
+        ],
+        "passed": true,
+        "note": "price cue"
+      },
+      {
+        "query": "bike over €300",
+        "locale": "us",
+        "expected": [
+          300.0,
+          null,
+          "EUR",
+          ">"
+        ],
+        "observed": [
+          300.0,
+          null,
+          "EUR",
+          ">"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "under 500 over 100",
+        "locale": "us",
+        "expected": [
+          100.0,
+          500.0,
+          null,
+          "between"
+        ],
+        "observed": [
+          100.0,
+          500.0,
+          null,
+          "between"
+        ],
+        "passed": true,
+        "note": "two bounds merged"
+      },
+      {
+        "query": "air max 90",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "model name, weak operator"
+      },
+      {
+        "query": "multivitamin for men over 50",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "age context"
+      },
+      {
+        "query": "toys for kids under 5",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "age context"
+      },
+      {
+        "query": "laptop under 5 lbs",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "quantity unit"
+      },
+      {
+        "query": "led bulbs over 100 watts",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "quantity unit"
+      },
+      {
+        "query": "10-20 gauge wire",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "bare range without currency"
+      },
+      {
+        "query": "$25 gift card",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "amount without operator"
+      },
+      {
+        "query": "under armour hoodie",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "brand, no number"
+      },
+      {
+        "query": "between 900 and 500 dollars",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "invalid range min > max"
+      },
+      {
+        "query": "between $10 and €20",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "conflicting currencies"
+      },
+      {
+        "query": "over 50% off",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "percentage"
+      },
+      {
+        "query": "zapatillas menos de 50€",
+        "locale": "es",
+        "expected": [
+          null,
+          50.0,
+          "EUR",
+          "<"
+        ],
+        "observed": [
+          null,
+          50.0,
+          "EUR",
+          "<"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "auriculares por menos de 30 euros",
+        "locale": "es",
+        "expected": [
+          null,
+          30.0,
+          "EUR",
+          "<"
+        ],
+        "observed": [
+          null,
+          30.0,
+          "EUR",
+          "<"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "móvil entre 100 y 200 euros",
+        "locale": "es",
+        "expected": [
+          100.0,
+          200.0,
+          "EUR",
+          "between"
+        ],
+        "observed": [
+          100.0,
+          200.0,
+          "EUR",
+          "between"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "reloj hasta 1.000 €",
+        "locale": "es",
+        "expected": [
+          null,
+          1000.0,
+          "EUR",
+          "<="
+        ],
+        "observed": [
+          null,
+          1000.0,
+          "EUR",
+          "<="
+        ],
+        "passed": true,
+        "note": "Spanish thousands"
+      },
+      {
+        "query": "funda más de 19,99€",
+        "locale": "es",
+        "expected": [
+          19.99,
+          null,
+          "EUR",
+          ">"
+        ],
+        "observed": [
+          19.99,
+          null,
+          "EUR",
+          ">"
+        ],
+        "passed": true,
+        "note": "Spanish decimal comma"
+      },
+      {
+        "query": "mochila desde 20",
+        "locale": "es",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "weak operator without currency"
+      },
+      {
+        "query": "イヤホン 3000円以下",
+        "locale": "jp",
+        "expected": [
+          null,
+          3000.0,
+          "JPY",
+          "<="
+        ],
+        "observed": [
+          null,
+          3000.0,
+          "JPY",
+          "<="
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "ケース 1000円未満",
+        "locale": "jp",
+        "expected": [
+          null,
+          1000.0,
+          "JPY",
+          "<"
+        ],
+        "observed": [
+          null,
+          1000.0,
+          "JPY",
+          "<"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "財布 5000円以上",
+        "locale": "jp",
+        "expected": [
+          5000.0,
+          null,
+          "JPY",
+          ">="
+        ],
+        "observed": [
+          5000.0,
+          null,
+          "JPY",
+          ">="
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "時計 1000円~3000円",
+        "locale": "jp",
+        "expected": [
+          1000.0,
+          3000.0,
+          "JPY",
+          "between"
+        ],
+        "observed": [
+          1000.0,
+          3000.0,
+          "JPY",
+          "between"
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "¥2000以下 充電器",
+        "locale": "jp",
+        "expected": [
+          null,
+          2000.0,
+          "JPY",
+          "<="
+        ],
+        "observed": [
+          null,
+          2000.0,
+          "JPY",
+          "<="
+        ],
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "マウス 2000以下",
+        "locale": "jp",
+        "expected": null,
+        "observed": null,
+        "passed": true,
+        "note": "no yen marker"
+      }
+    ],
+    "attributes": [
+      {
+        "query": "apple iphone 16 black 256gb",
+        "locale": "us",
+        "expected": [
+          [
+            "colour",
+            "black"
+          ],
+          [
+            "model_identifier",
+            "iphone 16"
+          ],
+          [
+            "storage",
+            "256gb"
+          ]
+        ],
+        "observed": [
+          [
+            "colour",
+            "black"
+          ],
+          [
+            "model_identifier",
+            "iphone 16"
+          ],
+          [
+            "storage",
+            "256gb"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "laptop 16gb ram 512gb ssd",
+        "locale": "us",
+        "expected": [
+          [
+            "ram",
+            "16gb"
+          ],
+          [
+            "storage",
+            "512gb"
+          ]
+        ],
+        "observed": [
+          [
+            "ram",
+            "16gb"
+          ],
+          [
+            "storage",
+            "512gb"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "8gb ram",
+        "locale": "us",
+        "expected": [
+          [
+            "ram",
+            "8gb"
+          ]
+        ],
+        "observed": [
+          [
+            "ram",
+            "8gb"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "ram 8gb laptop",
+        "locale": "us",
+        "expected": [
+          [
+            "ram",
+            "8gb"
+          ]
+        ],
+        "observed": [
+          [
+            "ram",
+            "8gb"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "laptop with 8 gb of ram and 256 gb storage",
+        "locale": "us",
+        "expected": [
+          [
+            "ram",
+            "8gb"
+          ],
+          [
+            "storage",
+            "256gb"
+          ]
+        ],
+        "observed": [
+          [
+            "ram",
+            "8gb"
+          ],
+          [
+            "storage",
+            "256gb"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "32gb micro sd card",
+        "locale": "us",
+        "expected": [
+          [
+            "storage",
+            "32gb"
+          ]
+        ],
+        "observed": [
+          [
+            "storage",
+            "32gb"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "1tb external hard drive",
+        "locale": "us",
+        "expected": [
+          [
+            "storage",
+            "1tb"
+          ]
+        ],
+        "observed": [
+          [
+            "storage",
+            "1tb"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "16gb usb flash drive",
+        "locale": "us",
+        "expected": [
+          [
+            "storage",
+            "16gb"
+          ]
+        ],
+        "observed": [
+          [
+            "storage",
+            "16gb"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "8gb",
+        "locale": "us",
+        "expected": [
+          [
+            "capacity",
+            "8gb"
+          ]
+        ],
+        "observed": [
+          [
+            "capacity",
+            "8gb"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "galaxy s25 ultra",
+        "locale": "us",
+        "expected": [
+          [
+            "model_identifier",
+            "galaxy s25 ultra"
+          ]
+        ],
+        "observed": [
+          [
+            "model_identifier",
+            "galaxy s25 ultra"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "rtx 4070 graphics card",
+        "locale": "us",
+        "expected": [
+          [
+            "model_identifier",
+            "rtx 4070"
+          ]
+        ],
+        "observed": [
+          [
+            "model_identifier",
+            "rtx 4070"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "sony wh-1000xm4",
+        "locale": "us",
+        "expected": [
+          [
+            "model_identifier",
+            "wh-1000xm4"
+          ]
+        ],
+        "observed": [
+          [
+            "model_identifier",
+            "wh-1000xm4"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "42 inch tv",
+        "locale": "us",
+        "expected": [
+          [
+            "size",
+            "42inch"
+          ]
+        ],
+        "observed": [
+          [
+            "size",
+            "42inch"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "15.6-inch laptop sleeve",
+        "locale": "us",
+        "expected": [
+          [
+            "size",
+            "15.6-inch"
+          ]
+        ],
+        "observed": [
+          [
+            "size",
+            "15.6-inch"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "5000mah power bank",
+        "locale": "us",
+        "expected": [
+          [
+            "battery_capacity",
+            "5000mah"
+          ]
+        ],
+        "observed": [
+          [
+            "battery_capacity",
+            "5000mah"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "rose gold watch",
+        "locale": "us",
+        "expected": [
+          [
+            "colour",
+            "rose gold"
+          ]
+        ],
+        "observed": [
+          [
+            "colour",
+            "rose gold"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "5 in 1 usb hub",
+        "locale": "us",
+        "expected": [],
+        "observed": [],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "4k tv",
+        "locale": "us",
+        "expected": [],
+        "observed": [],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "mp3 player",
+        "locale": "us",
+        "expected": [],
+        "observed": [],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "black panther figure",
+        "locale": "us",
+        "expected": [],
+        "observed": [],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "white noise machine",
+        "locale": "us",
+        "expected": [],
+        "observed": [],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "white noise",
+        "locale": "us",
+        "expected": [],
+        "observed": [],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "blue yeti microphone",
+        "locale": "us",
+        "expected": [],
+        "observed": [],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "black panther costume black",
+        "locale": "us",
+        "expected": [
+          [
+            "colour",
+            "black"
+          ]
+        ],
+        "observed": [
+          [
+            "colour",
+            "black"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "white noise machine white",
+        "locale": "us",
+        "expected": [
+          [
+            "colour",
+            "white"
+          ]
+        ],
+        "observed": [
+          [
+            "colour",
+            "white"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "black iphone case",
+        "locale": "us",
+        "expected": [
+          [
+            "colour",
+            "black"
+          ]
+        ],
+        "observed": [
+          [
+            "colour",
+            "black"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "pantera negra disfraz",
+        "locale": "es",
+        "expected": [],
+        "observed": [],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "funda negra iphone 12",
+        "locale": "es",
+        "expected": [
+          [
+            "colour",
+            "negra"
+          ],
+          [
+            "model_identifier",
+            "iphone 12"
+          ]
+        ],
+        "observed": [
+          [
+            "colour",
+            "negra"
+          ],
+          [
+            "model_identifier",
+            "iphone 12"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "televisor 55 pulgadas",
+        "locale": "es",
+        "expected": [
+          [
+            "size",
+            "55pulgadas"
+          ]
+        ],
+        "observed": [
+          [
+            "size",
+            "55pulgadas"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "ブラック イヤホン",
+        "locale": "jp",
+        "expected": [
+          [
+            "colour",
+            "ブラック"
+          ]
+        ],
+        "observed": [
+          [
+            "colour",
+            "ブラック"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "テレビ 32インチ",
+        "locale": "jp",
+        "expected": [
+          [
+            "size",
+            "32インチ"
+          ]
+        ],
+        "observed": [
+          [
+            "size",
+            "32インチ"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      },
+      {
+        "query": "iphone8用ケース",
+        "locale": "jp",
+        "expected": [
+          [
+            "model_identifier",
+            "iphone8"
+          ]
+        ],
+        "observed": [
+          [
+            "model_identifier",
+            "iphone8"
+          ]
+        ],
+        "passed": true,
+        "known_limitation": false
+      }
+    ],
+    "typo": [
+      {
+        "query": "bluetoth speaker",
+        "locale": "us",
+        "expected": {
+          "bluetoth": "bluetooth"
+        },
+        "observed": {
+          "bluetoth": "bluetooth"
+        },
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "samsnug tv",
+        "locale": "us",
+        "expected": {
+          "samsnug": "samsung"
+        },
+        "observed": {
+          "samsnug": "samsung"
+        },
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "wireles mouse",
+        "locale": "us",
+        "expected": {
+          "wireles": "wireless"
+        },
+        "observed": {},
+        "passed": false,
+        "note": ""
+      },
+      {
+        "query": "headphnoes",
+        "locale": "us",
+        "expected": {
+          "headphnoes": "headphones"
+        },
+        "observed": {
+          "headphnoes": "headphones"
+        },
+        "passed": true,
+        "note": "transposition"
+      },
+      {
+        "query": "keybaord",
+        "locale": "us",
+        "expected": {
+          "keybaord": "keyboard"
+        },
+        "observed": {
+          "keybaord": "keyboard"
+        },
+        "passed": true,
+        "note": "transposition"
+      },
+      {
+        "query": "backpak",
+        "locale": "us",
+        "expected": {
+          "backpak": "backpack"
+        },
+        "observed": {
+          "backpak": "backpack"
+        },
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "sunglases",
+        "locale": "us",
+        "expected": {
+          "sunglases": "sunglasses"
+        },
+        "observed": {
+          "sunglases": "sunglasses"
+        },
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "microphne",
+        "locale": "us",
+        "expected": {
+          "microphne": "microphone"
+        },
+        "observed": {
+          "microphne": "microphone"
+        },
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "umbrela",
+        "locale": "us",
+        "expected": {
+          "umbrela": "umbrella"
+        },
+        "observed": {
+          "umbrela": "umbrella"
+        },
+        "passed": true,
+        "note": ""
+      },
+      {
+        "query": "jewlery box",
+        "locale": "us",
+        "expected": {
+          "jewlery": "jewelry"
+        },
+        "observed": {},
+        "passed": false,
+        "note": ""
+      },
+      {
+        "query": "iphone 15 pro",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "known product name"
+      },
+      {
+        "query": "sony wh-1000xm4",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "brand and model code"
+      },
+      {
+        "query": "fujifilm x100f",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "brand and model code"
+      },
+      {
+        "query": "kitchenaid mixer",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "brand"
+      },
+      {
+        "query": "skullcandy earbuds",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "brand"
+      },
+      {
+        "query": "oneplus nord",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "brand and series"
+      },
+      {
+        "query": "bose qc45",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "model code"
+      },
+      {
+        "query": "hdmi",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "short token"
+      },
+      {
+        "query": "usb c",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "short query"
+      },
+      {
+        "query": "lenovo thinkpad",
+        "locale": "us",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "brand and series"
+      },
+      {
+        "query": "zapatillas runing",
+        "locale": "es",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "Spanish: typo correction disabled"
+      },
+      {
+        "query": "auriculres inalambricos",
+        "locale": "es",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "Spanish: typo correction disabled"
+      },
+      {
+        "query": "ヘッドホン",
+        "locale": "jp",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "Japanese: typo correction disabled"
+      },
+      {
+        "query": "iphnoe ケース",
+        "locale": "jp",
+        "expected": {},
+        "observed": {},
+        "passed": true,
+        "note": "Japanese locale: disabled"
+      }
+    ],
+    "brand": [
+      {
+        "query": "apple iphone 16",
+        "locale": "us",
+        "expected": "apple",
+        "expected_compatibility": [],
+        "observed": "Apple",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "under armour hoodie",
+        "locale": "us",
+        "expected": "under armour",
+        "expected_compatibility": [],
+        "observed": "Under Armour",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "otterbox case for samsung galaxy s21",
+        "locale": "us",
+        "expected": "otterbox",
+        "expected_compatibility": [
+          "samsung"
+        ],
+        "observed": "OtterBox",
+        "observed_compatibility": [
+          "SAMSUNG"
+        ],
+        "passed": true
+      },
+      {
+        "query": "nike air max",
+        "locale": "us",
+        "expected": "nike",
+        "expected_compatibility": [],
+        "observed": "Nike",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "new balance 574",
+        "locale": "us",
+        "expected": "new balance",
+        "expected_compatibility": [],
+        "observed": "New Balance",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "hp laptop",
+        "locale": "us",
+        "expected": "hp",
+        "expected_compatibility": [],
+        "observed": "HP",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "levi's jeans",
+        "locale": "us",
+        "expected": "levi's",
+        "expected_compatibility": [],
+        "observed": "Levi's",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "amazon basics hdmi cable",
+        "locale": "us",
+        "expected": "amazon basics",
+        "expected_compatibility": [],
+        "observed": "Amazon Basics",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "avengers lego set",
+        "locale": "us",
+        "expected": "lego",
+        "expected_compatibility": [],
+        "observed": "LEGO",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "case for iphone",
+        "locale": "us",
+        "expected": null,
+        "expected_compatibility": [],
+        "observed": null,
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "gap filler foam",
+        "locale": "us",
+        "expected": null,
+        "expected_compatibility": [],
+        "observed": null,
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "batman toys",
+        "locale": "us",
+        "expected": null,
+        "expected_compatibility": [],
+        "observed": null,
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "black dress",
+        "locale": "us",
+        "expected": null,
+        "expected_compatibility": [],
+        "observed": null,
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "zapatillas adidas",
+        "locale": "es",
+        "expected": "adidas",
+        "expected_compatibility": [],
+        "observed": "adidas",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "funda para samsung",
+        "locale": "es",
+        "expected": null,
+        "expected_compatibility": [
+          "samsung"
+        ],
+        "observed": null,
+        "observed_compatibility": [
+          "SAMSUNG"
+        ],
+        "passed": true
+      },
+      {
+        "query": "パナソニック ドライヤー",
+        "locale": "jp",
+        "expected": "パナソニック",
+        "expected_compatibility": [],
+        "observed": "パナソニック(Panasonic)",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "ソニー イヤホン",
+        "locale": "jp",
+        "expected": "ソニー",
+        "expected_compatibility": [],
+        "observed": "ソニー(SONY)",
+        "observed_compatibility": [],
+        "passed": true
+      },
+      {
+        "query": "fitbit バンド",
+        "locale": "jp",
+        "expected": "fitbit",
+        "expected_compatibility": [],
+        "observed": "Fitbit(フィットビット)",
+        "observed_compatibility": [],
+        "passed": true
+      }
+    ],
+    "category": [
+      {
+        "query": "wireless earbuds",
+        "locale": "us",
+        "expected": "Earbud Headphones",
+        "observed": "Earbud Headphones",
+        "passed": true
+      },
+      {
+        "query": "gaming laptop",
+        "locale": "us",
+        "expected": "Laptops",
+        "observed": "Laptops",
+        "passed": true
+      },
+      {
+        "query": "55 inch tv",
+        "locale": "us",
+        "expected": "Televisions",
+        "observed": "Televisions",
+        "passed": true
+      },
+      {
+        "query": "webcam for pc",
+        "locale": "us",
+        "expected": "Webcams",
+        "observed": "Webcams",
+        "passed": true
+      },
+      {
+        "query": "usb flash drive",
+        "locale": "us",
+        "expected": "USB Flash Drives",
+        "observed": "USB Flash Drives",
+        "passed": true
+      },
+      {
+        "query": "computer mouse",
+        "locale": "us",
+        "expected": "Mice",
+        "observed": "Mice",
+        "passed": true
+      },
+      {
+        "query": "monitor arm",
+        "locale": "us",
+        "expected": "Monitor Arms",
+        "observed": "Monitor Arms",
+        "passed": true
+      },
+      {
+        "query": "memory card 64gb",
+        "locale": "us",
+        "expected": "Memory Cards",
+        "observed": "Memory Cards",
+        "passed": true
+      },
+      {
+        "query": "running shoes",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true
+      },
+      {
+        "query": "memory foam pillow",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true
+      },
+      {
+        "query": "memory foam mattress topper",
+        "locale": "us",
+        "expected": null,
+        "observed": null,
+        "passed": true
+      },
+      {
+        "query": "nintendo switch",
+        "locale": "us",
+        "expected": null,
+        "observed": "Switches",
+        "passed": false
+      },
+      {
+        "query": "auriculares bluetooth",
+        "locale": "es",
+        "expected": null,
+        "observed": null,
+        "passed": true
+      },
+      {
+        "query": "ワイヤレスイヤホン",
+        "locale": "jp",
+        "expected": null,
+        "observed": null,
+        "passed": true
+      }
+    ],
+    "summary": {
+      "normalisation": {
+        "cases": 10,
+        "passed": 10,
+        "accuracy": 1.0
+      },
+      "price": {
+        "cases": 44,
+        "passed": 44,
+        "accuracy": 1.0
+      },
+      "attributes": {
+        "cases": 32,
+        "passed": 32,
+        "accuracy": 1.0
+      },
+      "typo": {
+        "cases": 24,
+        "passed": 22,
+        "accuracy": 0.9167
+      },
+      "brand": {
+        "cases": 18,
+        "passed": 18,
+        "accuracy": 1.0
+      },
+      "category": {
+        "cases": 14,
+        "passed": 13,
+        "accuracy": 0.9286
+      }
+    }
+  },
+  "validation_queries": {
+    "total": 9967,
+    "small_version_subset": 3380,
+    "by_locale": {
+      "es": 1133,
+      "jp": 1345,
+      "us": 7489
+    }
+  },
+  "coverage": {
+    "full": {
+      "es": {
+        "queries": 1133,
+        "rates": {
+          "any_attribute": 0.0883,
+          "attribute:battery_capacity": 0.0,
+          "attribute:capacity": 0.0,
+          "attribute:colour": 0.0282,
+          "attribute:model_identifier": 0.0477,
+          "attribute:ram": 0.0009,
+          "attribute:size": 0.0071,
+          "attribute:storage": 0.0053,
+          "brand_compatibility": 0.0009,
+          "brand_product": 0.2339,
+          "category": 0.0,
+          "corrected_query_variant": 0.0,
+          "language_confident": 1.0,
+          "matches_phase1_query_normalized": 1.0,
+          "price": 0.0,
+          "retrieval_differs_from_normalised": 0.0,
+          "typo_corrected": 0.0
+        },
+        "counts": {
+          "any_attribute": 100,
+          "attribute:battery_capacity": 0,
+          "attribute:capacity": 0,
+          "attribute:colour": 32,
+          "attribute:model_identifier": 54,
+          "attribute:ram": 1,
+          "attribute:size": 8,
+          "attribute:storage": 6,
+          "brand_compatibility": 1,
+          "brand_product": 265,
+          "category": 0,
+          "corrected_query_variant": 0,
+          "language_confident": 1133,
+          "matches_phase1_query_normalized": 1133,
+          "price": 0,
+          "retrieval_differs_from_normalised": 0,
+          "typo_corrected": 0
+        },
+        "normalisation_steps": {}
+      },
+      "jp": {
+        "queries": 1345,
+        "rates": {
+          "any_attribute": 0.0669,
+          "attribute:battery_capacity": 0.0,
+          "attribute:capacity": 0.0015,
+          "attribute:colour": 0.0126,
+          "attribute:model_identifier": 0.0506,
+          "attribute:ram": 0.0,
+          "attribute:size": 0.0022,
+          "attribute:storage": 0.0,
+          "brand_compatibility": 0.0,
+          "brand_product": 0.1755,
+          "category": 0.0,
+          "corrected_query_variant": 0.0,
+          "language_confident": 0.9249,
+          "matches_phase1_query_normalized": 1.0,
+          "price": 0.0,
+          "retrieval_differs_from_normalised": 0.0,
+          "typo_corrected": 0.0
+        },
+        "counts": {
+          "any_attribute": 90,
+          "attribute:battery_capacity": 0,
+          "attribute:capacity": 2,
+          "attribute:colour": 17,
+          "attribute:model_identifier": 68,
+          "attribute:ram": 0,
+          "attribute:size": 3,
+          "attribute:storage": 0,
+          "brand_compatibility": 0,
+          "brand_product": 236,
+          "category": 0,
+          "corrected_query_variant": 0,
+          "language_confident": 1244,
+          "matches_phase1_query_normalized": 1345,
+          "price": 0,
+          "retrieval_differs_from_normalised": 0,
+          "typo_corrected": 0
+        },
+        "normalisation_steps": {
+          "unicode_nfkc": 0.0193
+        }
+      },
+      "us": {
+        "queries": 7489,
+        "rates": {
+          "any_attribute": 0.115,
+          "attribute:battery_capacity": 0.0,
+          "attribute:capacity": 0.0001,
+          "attribute:colour": 0.0625,
+          "attribute:model_identifier": 0.0409,
+          "attribute:ram": 0.0004,
+          "attribute:size": 0.0131,
+          "attribute:storage": 0.002,
+          "brand_compatibility": 0.0027,
+          "brand_product": 0.2281,
+          "category": 0.1335,
+          "corrected_query_variant": 0.0228,
+          "language_confident": 1.0,
+          "matches_phase1_query_normalized": 1.0,
+          "price": 0.0011,
+          "retrieval_differs_from_normalised": 0.0011,
+          "typo_corrected": 0.0228
+        },
+        "counts": {
+          "any_attribute": 861,
+          "attribute:battery_capacity": 0,
+          "attribute:capacity": 1,
+          "attribute:colour": 468,
+          "attribute:model_identifier": 306,
+          "attribute:ram": 3,
+          "attribute:size": 98,
+          "attribute:storage": 15,
+          "brand_compatibility": 20,
+          "brand_product": 1708,
+          "category": 1000,
+          "corrected_query_variant": 171,
+          "language_confident": 7489,
+          "matches_phase1_query_normalized": 7489,
+          "price": 8,
+          "retrieval_differs_from_normalised": 8,
+          "typo_corrected": 171
+        },
+        "normalisation_steps": {
+          "case_folding": 0.0017,
+          "whitespace": 0.0003
+        }
+      },
+      "all": {
+        "queries": 9967,
+        "rates": {
+          "any_attribute": 0.1054,
+          "attribute:battery_capacity": 0.0,
+          "attribute:capacity": 0.0003,
+          "attribute:colour": 0.0519,
+          "attribute:model_identifier": 0.0429,
+          "attribute:ram": 0.0004,
+          "attribute:size": 0.0109,
+          "attribute:storage": 0.0021,
+          "brand_compatibility": 0.0021,
+          "brand_product": 0.2216,
+          "category": 0.1003,
+          "corrected_query_variant": 0.0172,
+          "language_confident": 0.9899,
+          "matches_phase1_query_normalized": 1.0,
+          "price": 0.0008,
+          "retrieval_differs_from_normalised": 0.0008,
+          "typo_corrected": 0.0172
+        },
+        "counts": {
+          "any_attribute": 1051,
+          "attribute:battery_capacity": 0,
+          "attribute:capacity": 3,
+          "attribute:colour": 517,
+          "attribute:model_identifier": 428,
+          "attribute:ram": 4,
+          "attribute:size": 109,
+          "attribute:storage": 21,
+          "brand_compatibility": 21,
+          "brand_product": 2209,
+          "category": 1000,
+          "corrected_query_variant": 171,
+          "language_confident": 9866,
+          "matches_phase1_query_normalized": 9967,
+          "price": 8,
+          "retrieval_differs_from_normalised": 8,
+          "typo_corrected": 171
+        },
+        "normalisation_steps": {
+          "case_folding": 0.0013,
+          "unicode_nfkc": 0.0026,
+          "whitespace": 0.0002
+        }
+      }
+    },
+    "small": {
+      "es": {
+        "queries": 563,
+        "rates": {
+          "any_attribute": 0.1314,
+          "attribute:battery_capacity": 0.0,
+          "attribute:capacity": 0.0,
+          "attribute:colour": 0.0462,
+          "attribute:model_identifier": 0.0693,
+          "attribute:ram": 0.0018,
+          "attribute:size": 0.0107,
+          "attribute:storage": 0.0053,
+          "brand_compatibility": 0.0018,
+          "brand_product": 0.2274,
+          "category": 0.0,
+          "corrected_query_variant": 0.0,
+          "language_confident": 1.0,
+          "matches_phase1_query_normalized": 1.0,
+          "price": 0.0,
+          "retrieval_differs_from_normalised": 0.0,
+          "typo_corrected": 0.0
+        },
+        "counts": {
+          "any_attribute": 74,
+          "attribute:battery_capacity": 0,
+          "attribute:capacity": 0,
+          "attribute:colour": 26,
+          "attribute:model_identifier": 39,
+          "attribute:ram": 1,
+          "attribute:size": 6,
+          "attribute:storage": 3,
+          "brand_compatibility": 1,
+          "brand_product": 128,
+          "category": 0,
+          "corrected_query_variant": 0,
+          "language_confident": 563,
+          "matches_phase1_query_normalized": 563,
+          "price": 0,
+          "retrieval_differs_from_normalised": 0,
+          "typo_corrected": 0
+        },
+        "normalisation_steps": {}
+      },
+      "jp": {
+        "queries": 728,
+        "rates": {
+          "any_attribute": 0.0742,
+          "attribute:battery_capacity": 0.0,
+          "attribute:capacity": 0.0014,
+          "attribute:colour": 0.0179,
+          "attribute:model_identifier": 0.0508,
+          "attribute:ram": 0.0,
+          "attribute:size": 0.0041,
+          "attribute:storage": 0.0,
+          "brand_compatibility": 0.0,
+          "brand_product": 0.1662,
+          "category": 0.0,
+          "corrected_query_variant": 0.0,
+          "language_confident": 0.9409,
+          "matches_phase1_query_normalized": 1.0,
+          "price": 0.0,
+          "retrieval_differs_from_normalised": 0.0,
+          "typo_corrected": 0.0
+        },
+        "counts": {
+          "any_attribute": 54,
+          "attribute:battery_capacity": 0,
+          "attribute:capacity": 1,
+          "attribute:colour": 13,
+          "attribute:model_identifier": 37,
+          "attribute:ram": 0,
+          "attribute:size": 3,
+          "attribute:storage": 0,
+          "brand_compatibility": 0,
+          "brand_product": 121,
+          "category": 0,
+          "corrected_query_variant": 0,
+          "language_confident": 685,
+          "matches_phase1_query_normalized": 728,
+          "price": 0,
+          "retrieval_differs_from_normalised": 0,
+          "typo_corrected": 0
+        },
+        "normalisation_steps": {
+          "unicode_nfkc": 0.0192
+        }
+      },
+      "us": {
+        "queries": 2089,
+        "rates": {
+          "any_attribute": 0.1561,
+          "attribute:battery_capacity": 0.0,
+          "attribute:capacity": 0.0,
+          "attribute:colour": 0.0895,
+          "attribute:model_identifier": 0.0503,
+          "attribute:ram": 0.0005,
+          "attribute:size": 0.0182,
+          "attribute:storage": 0.0029,
+          "brand_compatibility": 0.0043,
+          "brand_product": 0.2331,
+          "category": 0.1249,
+          "corrected_query_variant": 0.0282,
+          "language_confident": 1.0,
+          "matches_phase1_query_normalized": 1.0,
+          "price": 0.0014,
+          "retrieval_differs_from_normalised": 0.0014,
+          "typo_corrected": 0.0282
+        },
+        "counts": {
+          "any_attribute": 326,
+          "attribute:battery_capacity": 0,
+          "attribute:capacity": 0,
+          "attribute:colour": 187,
+          "attribute:model_identifier": 105,
+          "attribute:ram": 1,
+          "attribute:size": 38,
+          "attribute:storage": 6,
+          "brand_compatibility": 9,
+          "brand_product": 487,
+          "category": 261,
+          "corrected_query_variant": 59,
+          "language_confident": 2089,
+          "matches_phase1_query_normalized": 2089,
+          "price": 3,
+          "retrieval_differs_from_normalised": 3,
+          "typo_corrected": 59
+        },
+        "normalisation_steps": {
+          "case_folding": 0.0043,
+          "whitespace": 0.001
+        }
+      },
+      "all": {
+        "queries": 3380,
+        "rates": {
+          "any_attribute": 0.1343,
+          "attribute:battery_capacity": 0.0,
+          "attribute:capacity": 0.0003,
+          "attribute:colour": 0.0669,
+          "attribute:model_identifier": 0.0536,
+          "attribute:ram": 0.0006,
+          "attribute:size": 0.0139,
+          "attribute:storage": 0.0027,
+          "brand_compatibility": 0.003,
+          "brand_product": 0.2178,
+          "category": 0.0772,
+          "corrected_query_variant": 0.0175,
+          "language_confident": 0.9873,
+          "matches_phase1_query_normalized": 1.0,
+          "price": 0.0009,
+          "retrieval_differs_from_normalised": 0.0009,
+          "typo_corrected": 0.0175
+        },
+        "counts": {
+          "any_attribute": 454,
+          "attribute:battery_capacity": 0,
+          "attribute:capacity": 1,
+          "attribute:colour": 226,
+          "attribute:model_identifier": 181,
+          "attribute:ram": 2,
+          "attribute:size": 47,
+          "attribute:storage": 9,
+          "brand_compatibility": 10,
+          "brand_product": 736,
+          "category": 261,
+          "corrected_query_variant": 59,
+          "language_confident": 3337,
+          "matches_phase1_query_normalized": 3380,
+          "price": 3,
+          "retrieval_differs_from_normalised": 3,
+          "typo_corrected": 59
+        },
+        "normalisation_steps": {
+          "case_folding": 0.0027,
+          "unicode_nfkc": 0.0041,
+          "whitespace": 0.0006
+        }
+      }
+    }
+  },
+  "brand_silver": {
+    "full": {
+      "es": {
+        "queries_with_exact_brand": 1125,
+        "primary_brand_extracted": 264,
+        "silver_agreement": 0.8182,
+        "explicit_single_brand_queries": 118,
+        "explicit_brand_recall": 0.9661
+      },
+      "jp": {
+        "queries_with_exact_brand": 1247,
+        "primary_brand_extracted": 228,
+        "silver_agreement": 0.7982,
+        "explicit_single_brand_queries": 97,
+        "explicit_brand_recall": 0.9588
+      },
+      "us": {
+        "queries_with_exact_brand": 7337,
+        "primary_brand_extracted": 1678,
+        "silver_agreement": 0.7217,
+        "explicit_single_brand_queries": 670,
+        "explicit_brand_recall": 0.9582
+      }
+    },
+    "small": {
+      "es": {
+        "queries_with_exact_brand": 560,
+        "primary_brand_extracted": 128,
+        "silver_agreement": 0.7656,
+        "explicit_single_brand_queries": 48,
+        "explicit_brand_recall": 0.9583
+      },
+      "jp": {
+        "queries_with_exact_brand": 681,
+        "primary_brand_extracted": 118,
+        "silver_agreement": 0.7712,
+        "explicit_single_brand_queries": 39,
+        "explicit_brand_recall": 0.9744
+      },
+      "us": {
+        "queries_with_exact_brand": 2040,
+        "primary_brand_extracted": 477,
+        "silver_agreement": 0.6331,
+        "explicit_single_brand_queries": 163,
+        "explicit_brand_recall": 0.9693
+      }
+    }
+  },
+  "category_silver": {
+    "us_validation_queries": 7489,
+    "evaluable_queries": 573,
+    "category_extracted": 297,
+    "coverage_on_evaluable": 0.5183,
+    "strict_agreement": 0.5051,
+    "lenient_agreement": 0.5892
+  },
+  "typo_perturbation": {
+    "seed": 42,
+    "words_tested": 1000,
+    "by_edit_type": {
+      "all": {
+        "restored": 903,
+        "wrong_correction": 9,
+        "not_corrected": 88,
+        "restored_rate": 0.903,
+        "wrong_rate": 0.009
+      },
+      "delete": {
+        "restored": 198,
+        "not_corrected": 50,
+        "restored_rate": 0.7984,
+        "wrong_rate": 0.0
+      },
+      "insert": {
+        "restored": 245,
+        "not_corrected": 13,
+        "wrong_correction": 2,
+        "restored_rate": 0.9423,
+        "wrong_rate": 0.0077
+      },
+      "substitute": {
+        "restored": 230,
+        "wrong_correction": 1,
+        "not_corrected": 13,
+        "restored_rate": 0.9426,
+        "wrong_rate": 0.0041
+      },
+      "transpose": {
+        "restored": 230,
+        "not_corrected": 12,
+        "wrong_correction": 6,
+        "restored_rate": 0.9274,
+        "wrong_rate": 0.0242
+      }
+    },
+    "wrong_correction_samples": [
+      {
+        "original": "chopper",
+        "typo": "cdopper",
+        "corrected_to": "copper"
+      },
+      {
+        "original": "sleeves",
+        "typo": "sleevse",
+        "corrected_to": "sleeve"
+      },
+      {
+        "original": "sponges",
+        "typo": "spongse",
+        "corrected_to": "sponge"
+      },
+      {
+        "original": "cleanser",
+        "typo": "cleanesr",
+        "corrected_to": "cleaner"
+      },
+      {
+        "original": "chairs",
+        "typo": "chaisr",
+        "corrected_to": "chair"
+      },
+      {
+        "original": "steering",
+        "typo": "stereing",
+        "corrected_to": "sterling"
+      },
+      {
+        "original": "winding",
+        "typo": "winnding",
+        "corrected_to": "winning"
+      },
+      {
+        "original": "wiring",
+        "typo": "wirting",
+        "corrected_to": "writing"
+      },
+      {
+        "original": "bearded",
+        "typo": "beraded",
+        "corrected_to": "beaded"
+      }
+    ]
+  },
+  "review": {
+    "price_intents": [
+      {
+        "query": "I would choose a reasonably-priced (under $50) short trenchcoat as a replacement.",
+        "locale": "us",
+        "min": null,
+        "max": 50.0,
+        "currency": "USD",
+        "operator": "<",
+        "raw": "under $50"
+      },
+      {
+        "query": "butter slime under 1dollar",
+        "locale": "us",
+        "min": null,
+        "max": 1.0,
+        "currency": "USD",
+        "operator": "<",
+        "raw": "under 1dollar"
+      },
+      {
+        "query": "cheap shell necklaces under 2 dollars",
+        "locale": "us",
+        "min": null,
+        "max": 2.0,
+        "currency": "USD",
+        "operator": "<",
+        "raw": "under 2 dollars"
+      },
+      {
+        "query": "cheap wireless earbuds under 10 dollars",
+        "locale": "us",
+        "min": null,
+        "max": 10.0,
+        "currency": "USD",
+        "operator": "<",
+        "raw": "under 10 dollars"
+      },
+      {
+        "query": "high back chair under 100",
+        "locale": "us",
+        "min": null,
+        "max": 100.0,
+        "currency": null,
+        "operator": "<",
+        "raw": "under 100"
+      },
+      {
+        "query": "incubator for chicks under 50 dollars",
+        "locale": "us",
+        "min": null,
+        "max": 50.0,
+        "currency": "USD",
+        "operator": "<",
+        "raw": "under 50 dollars"
+      },
+      {
+        "query": "magazine file holder under 10",
+        "locale": "us",
+        "min": null,
+        "max": 10.0,
+        "currency": null,
+        "operator": "<",
+        "raw": "under 10"
+      },
+      {
+        "query": "purses under 15 dollars for women",
+        "locale": "us",
+        "min": null,
+        "max": 15.0,
+        "currency": "USD",
+        "operator": "<",
+        "raw": "under 15 dollars"
+      }
+    ],
+    "price_rejections": [
+      {
+        "query": "protector pantalla mi max 2 xiaomi",
+        "locale": "es",
+        "notes": [
+          "price:rejected:weak_operator_without_currency:max 2"
+        ]
+      }
+    ],
+    "correction_pairs_total": 174,
+    "typo_proposal_decisions": {
+      "ambiguous": 49,
+      "applied": 174,
+      "below_min_similarity": 101,
+      "target_looks_misspelled": 9
+    },
+    "abstained_proposals_sample": [
+      {
+        "query": "+proofer for yogourt -brod and not frozen and not automatic",
+        "original": "proofer",
+        "candidate": "proof",
+        "runner_up": "trooper",
+        "confidence": 0.9563,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "A lightweight one with long battery life and quick processor with adequate storage. One that can be transported easily with at least a 13 inch screen and backlit keyboard.",
+        "original": "adequate",
+        "candidate": "equate",
+        "runner_up": null,
+        "confidence": 1.0,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "A lightweight one with long battery life and quick processor with adequate storage. One that can be transported easily with at least a 13 inch screen and backlit keyboard.",
+        "original": "transported",
+        "candidate": "transporter",
+        "runner_up": "transport",
+        "confidence": 0.1435,
+        "decision": "ambiguous"
+      },
+      {
+        "query": "I need to buy a thin, lightweat laptop, with good storage and battery life, it needs to have a webcam and charge using USBC.",
+        "original": "lightweat",
+        "candidate": "nightwear",
+        "runner_up": "lightyear",
+        "confidence": 0.702,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "blacknight stands",
+        "original": "blacknight",
+        "candidate": "blacklight",
+        "runner_up": "backlight",
+        "confidence": 0.277,
+        "decision": "ambiguous"
+      },
+      {
+        "query": "blichmann burner",
+        "original": "blichmann",
+        "candidate": "bachmann",
+        "runner_up": null,
+        "confidence": 1.0,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "borsin cheese",
+        "original": "borsin",
+        "candidate": "torsion",
+        "runner_up": "brain",
+        "confidence": 0.0413,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "brithest led h11",
+        "original": "brithest",
+        "candidate": "brightest",
+        "runner_up": "richest",
+        "confidence": 0.7288,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "cosby show",
+        "original": "cosby",
+        "candidate": "crosby",
+        "runner_up": "cosy",
+        "confidence": 0.2281,
+        "decision": "ambiguous"
+      },
+      {
+        "query": "damian lillard 4",
+        "original": "lillard",
+        "candidate": "billiard",
+        "runner_up": "pillar",
+        "confidence": 0.3682,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "delie fajas colombianas",
+        "original": "delie",
+        "candidate": "deli",
+        "runner_up": "decline",
+        "confidence": 0.6387,
+        "decision": "ambiguous"
+      },
+      {
+        "query": "erogan books",
+        "original": "erogan",
+        "candidate": "roman",
+        "runner_up": "argan",
+        "confidence": 0.5268,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "food grade ductir",
+        "original": "ductir",
+        "candidate": "ducting",
+        "runner_up": "doctor",
+        "confidence": 0.0528,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "forlash",
+        "original": "forlash",
+        "candidate": "flash",
+        "runner_up": "karlash",
+        "confidence": 0.9928,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "fortnite ikonik costume for boys",
+        "original": "ikonik",
+        "candidate": "ionic",
+        "runner_up": "iconic",
+        "confidence": 0.6027,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "fusion pro glode refill",
+        "original": "glode",
+        "candidate": "glove",
+        "runner_up": "globe",
+        "confidence": 0.6432,
+        "decision": "ambiguous"
+      },
+      {
+        "query": "gel kayano 26 men",
+        "original": "kayano",
+        "candidate": "kayak",
+        "runner_up": "katana",
+        "confidence": 0.7577,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "haiwain shirt for men",
+        "original": "haiwain",
+        "candidate": "hawaii",
+        "runner_up": "hairpin",
+        "confidence": 0.6689,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "hand held vacumn cleaners",
+        "original": "vacumn",
+        "candidate": "vacuums",
+        "runner_up": "vaccum",
+        "confidence": 0.7966,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "laser ingravor, cutter",
+        "original": "ingravor",
+        "candidate": "engraver",
+        "runner_up": null,
+        "confidence": 1.0,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "nate berkus curtains",
+        "original": "berkus",
+        "candidate": "versus",
+        "runner_up": "berets",
+        "confidence": 0.618,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "naveen jain",
+        "original": "naveen",
+        "candidate": "sateen",
+        "runner_up": "raven",
+        "confidence": 0.6385,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "polystar embroidery thread",
+        "original": "polystar",
+        "candidate": "polyester",
+        "runner_up": "joystar",
+        "confidence": 0.974,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "she's not there by jennifer finney boylan",
+        "original": "boylan",
+        "candidate": "poulan",
+        "runner_up": "dylan",
+        "confidence": 0.7328,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "snaple",
+        "original": "snaple",
+        "candidate": "snapple",
+        "runner_up": "staple",
+        "confidence": 0.0785,
+        "decision": "ambiguous"
+      },
+      {
+        "query": "squirell cage",
+        "original": "squirell",
+        "candidate": "squirrels",
+        "runner_up": "squirtle",
+        "confidence": 0.6735,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "trainnimg wheels for adults",
+        "original": "trainnimg",
+        "candidate": "trainning",
+        "runner_up": null,
+        "confidence": 1.0,
+        "decision": "target_looks_misspelled"
+      },
+      {
+        "query": "wahoo tickrx",
+        "original": "tickrx",
+        "candidate": "tick",
+        "runner_up": "ticket",
+        "confidence": 0.6163,
+        "decision": "below_min_similarity"
+      },
+      {
+        "query": "water glass stainer",
+        "original": "stainer",
+        "candidate": "strainer",
+        "runner_up": "stained",
+        "confidence": 0.701,
+        "decision": "ambiguous"
+      },
+      {
+        "query": "zaterans seasoning",
+        "original": "zaterans",
+        "candidate": "veterans",
+        "runner_up": null,
+        "confidence": 1.0,
+        "decision": "below_min_similarity"
+      }
+    ],
+    "most_common_corrections": [
+      {
+        "original": "furrino",
+        "corrected": "furrion",
+        "count": 2
+      },
+      {
+        "original": "yogourt",
+        "corrected": "yogurt",
+        "count": 1
+      },
+      {
+        "original": "headloght",
+        "corrected": "headlight",
+        "count": 1
+      },
+      {
+        "original": "acreen",
+        "corrected": "screen",
+        "count": 1
+      },
+      {
+        "original": "costime",
+        "corrected": "costume",
+        "count": 1
+      },
+      {
+        "original": "bildge",
+        "corrected": "bilge",
+        "count": 1
+      },
+      {
+        "original": "aprings",
+        "corrected": "springs",
+        "count": 1
+      },
+      {
+        "original": "aethetic",
+        "corrected": "aesthetic",
+        "count": 1
+      },
+      {
+        "original": "loxon",
+        "corrected": "loxton",
+        "count": 1
+      },
+      {
+        "original": "anaversary",
+        "corrected": "anniversary",
+        "count": 1
+      },
+      {
+        "original": "appareil",
+        "corrected": "apparel",
+        "count": 1
+      },
+      {
+        "original": "recodring",
+        "corrected": "recording",
+        "count": 1
+      },
+      {
+        "original": "protuction",
+        "corrected": "protection",
+        "count": 1
+      },
+      {
+        "original": "antipesperant",
+        "corrected": "antiperspirant",
+        "count": 1
+      },
+      {
+        "original": "outfirs",
+        "corrected": "outfits",
+        "count": 1
+      },
+      {
+        "original": "chagers",
+        "corrected": "chargers",
+        "count": 1
+      },
+      {
+        "original": "bagdley",
+        "corrected": "badgley",
+        "count": 1
+      },
+      {
+        "original": "basbeall",
+        "corrected": "baseball",
+        "count": 1
+      },
+      {
+        "original": "nichole",
+        "corrected": "nicole",
+        "count": 1
+      },
+      {
+        "original": "becomming",
+        "corrected": "becoming",
+        "count": 1
+      },
+      {
+        "original": "decorsted",
+        "corrected": "decorated",
+        "count": 1
+      },
+      {
+        "original": "bloves",
+        "corrected": "gloves",
+        "count": 1
+      },
+      {
+        "original": "bouys",
+        "corrected": "boys",
+        "count": 1
+      },
+      {
+        "original": "embrodery",
+        "corrected": "embroidery",
+        "count": 1
+      },
+      {
+        "original": "breastfeedinf",
+        "corrected": "breastfeeding",
+        "count": 1
+      },
+      {
+        "original": "atickers",
+        "corrected": "stickers",
+        "count": 1
+      },
+      {
+        "original": "buddah",
+        "corrected": "buddha",
+        "count": 1
+      },
+      {
+        "original": "statute",
+        "corrected": "statue",
+        "count": 1
+      },
+      {
+        "original": "candlrs",
+        "corrected": "candles",
+        "count": 1
+      },
+      {
+        "original": "carabine",
+        "corrected": "carabiner",
+        "count": 1
+      },
+      {
+        "original": "carpio",
+        "corrected": "cardio",
+        "count": 1
+      },
+      {
+        "original": "catherdral",
+        "corrected": "cathedral",
+        "count": 1
+      },
+      {
+        "original": "capsul",
+        "corrected": "capsule",
+        "count": 1
+      },
+      {
+        "original": "ceilinh",
+        "corrected": "ceiling",
+        "count": 1
+      },
+      {
+        "original": "chikdrens",
+        "corrected": "childrens",
+        "count": 1
+      },
+      {
+        "original": "chipewa",
+        "corrected": "chippewa",
+        "count": 1
+      },
+      {
+        "original": "chtting",
+        "corrected": "cutting",
+        "count": 1
+      },
+      {
+        "original": "chuckie",
+        "corrected": "chuckit",
+        "count": 1
+      },
+      {
+        "original": "coble",
+        "corrected": "cable",
+        "count": 1
+      },
+      {
+        "original": "colemen",
+        "corrected": "coleman",
+        "count": 1
+      }
+    ],
+    "corrected_query_sample": [
+      {
+        "query": "08 silverado headloght bulb",
+        "corrections": [
+          "headloght->headlight (0.8889)"
+        ]
+      },
+      {
+        "query": "aethetic rings",
+        "corrections": [
+          "aethetic->aesthetic (0.8889)"
+        ]
+      },
+      {
+        "query": "aladdin loxon mantle",
+        "corrections": [
+          "loxon->loxton (0.8333)"
+        ]
+      },
+      {
+        "query": "anaversary gift for her",
+        "corrections": [
+          "anaversary->anniversary (0.8182)"
+        ]
+      },
+      {
+        "query": "breastfeedinf shirts",
+        "corrections": [
+          "breastfeedinf->breastfeeding (0.9231)"
+        ]
+      },
+      {
+        "query": "bts atickers",
+        "corrections": [
+          "atickers->stickers (0.875)"
+        ]
+      },
+      {
+        "query": "buddah statute",
+        "corrections": [
+          "buddah->buddha (0.8333)",
+          "statute->statue (0.8571)"
+        ]
+      },
+      {
+        "query": "carabine",
+        "corrections": [
+          "carabine->carabiner (0.8889)"
+        ]
+      },
+      {
+        "query": "catherdral veil",
+        "corrections": [
+          "catherdral->cathedral (0.9)"
+        ]
+      },
+      {
+        "query": "coble, colleen",
+        "corrections": [
+          "coble->cable (0.8)"
+        ]
+      },
+      {
+        "query": "cottenlle toilet paper",
+        "corrections": [
+          "cottenlle->cottonelle (0.8)"
+        ]
+      },
+      {
+        "query": "crystal bracelet bkack quartz",
+        "corrections": [
+          "bkack->black (0.8)"
+        ]
+      },
+      {
+        "query": "ecovac",
+        "corrections": [
+          "ecovac->ecovacs (0.8571)"
+        ]
+      },
+      {
+        "query": "everthing an argument reading 8th edition",
+        "corrections": [
+          "everthing->everything (0.9)"
+        ]
+      },
+      {
+        "query": "exteranl dvd case",
+        "corrections": [
+          "exteranl->external (0.875)"
+        ]
+      },
+      {
+        "query": "eye showdow palettes",
+        "corrections": [
+          "showdow->showdown (0.875)"
+        ]
+      },
+      {
+        "query": "fathes",
+        "corrections": [
+          "fathes->fathers (0.8571)"
+        ]
+      },
+      {
+        "query": "ford ranger tailgate emblem adheisive",
+        "corrections": [
+          "adheisive->adhesive (0.8889)"
+        ]
+      },
+      {
+        "query": "grinking glasses",
+        "corrections": [
+          "grinking->drinking (0.875)"
+        ]
+      },
+      {
+        "query": "halo mythus book",
+        "corrections": [
+          "mythus->myths (0.8333)"
+        ]
+      },
+      {
+        "query": "large candel",
+        "corrections": [
+          "candel->candle (0.8333)"
+        ]
+      },
+      {
+        "query": "laudry room sign",
+        "corrections": [
+          "laudry->laundry (0.8571)"
+        ]
+      },
+      {
+        "query": "laundrey sorter",
+        "corrections": [
+          "laundrey->laundry (0.875)"
+        ]
+      },
+      {
+        "query": "lionel rackng 1:24",
+        "corrections": [
+          "rackng->racing (0.8333)"
+        ]
+      },
+      {
+        "query": "mocus relief",
+        "corrections": [
+          "mocus->focus (0.8)"
+        ]
+      },
+      {
+        "query": "plain beenie",
+        "corrections": [
+          "beenie->beanie (0.8333)"
+        ]
+      },
+      {
+        "query": "plantar fasciatis brace",
+        "corrections": [
+          "fasciatis->fasciitis (0.8889)"
+        ]
+      },
+      {
+        "query": "posturpedic king mattresses",
+        "corrections": [
+          "posturpedic->posturepedic (0.9167)"
+        ]
+      },
+      {
+        "query": "sanrio pirse",
+        "corrections": [
+          "pirse->purse (0.8)"
+        ]
+      },
+      {
+        "query": "small cancvas",
+        "corrections": [
+          "cancvas->canvas (0.8571)"
+        ]
+      },
+      {
+        "query": "staium chairs",
+        "corrections": [
+          "staium->stadium (0.8571)"
+        ]
+      },
+      {
+        "query": "steevia",
+        "corrections": [
+          "steevia->stevia (0.8571)"
+        ]
+      },
+      {
+        "query": "thredripper",
+        "corrections": [
+          "thredripper->threadripper (0.9167)"
+        ]
+      },
+      {
+        "query": "twitting jigs",
+        "corrections": [
+          "twitting->twisting (0.875)"
+        ]
+      },
+      {
+        "query": "underpents gril",
+        "corrections": [
+          "underpents->underpants (0.9)"
+        ]
+      },
+      {
+        "query": "vakentines decor",
+        "corrections": [
+          "vakentines->valentines (0.9)"
+        ]
+      },
+      {
+        "query": "wakboard life jacket",
+        "corrections": [
+          "wakboard->wakeboard (0.8889)"
+        ]
+      },
+      {
+        "query": "wax stris",
+        "corrections": [
+          "stris->strips (0.8333)"
+        ]
+      },
+      {
+        "query": "youga suit",
+        "corrections": [
+          "youga->yoga (0.8)"
+        ]
+      },
+      {
+        "query": "“patho made incredibly easy”",
+        "corrections": [
+          "patho->patio (0.8)"
+        ]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "locale": "es",
+      "original_query": "abrigo azul marino mujer invierno rebajas",
+      "normalised_query": "abrigo azul marino mujer invierno rebajas",
+      "retrieval_query": "abrigo azul marino mujer invierno rebajas",
+      "corrected_query_variant": null,
+      "language": "es",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": null,
+      "price": null,
+      "attributes": [
+        "colour=azul marino"
+      ],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "es",
+      "original_query": "carcasa apple watch 44mm serie 4",
+      "normalised_query": "carcasa apple watch 44mm serie 4",
+      "retrieval_query": "carcasa apple watch 44mm serie 4",
+      "corrected_query_variant": null,
+      "language": "es",
+      "corrected_terms": [],
+      "brand": "Apple",
+      "brands": [
+        "Apple (product)"
+      ],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "es",
+      "original_query": "funda ipad air",
+      "normalised_query": "funda ipad air",
+      "retrieval_query": "funda ipad air",
+      "corrected_query_variant": null,
+      "language": "es",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "es",
+      "original_query": "hand lettering",
+      "normalised_query": "hand lettering",
+      "retrieval_query": "hand lettering",
+      "corrected_query_variant": null,
+      "language": "es",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "es",
+      "original_query": "hp ips",
+      "normalised_query": "hp ips",
+      "retrieval_query": "hp ips",
+      "corrected_query_variant": null,
+      "language": "es",
+      "corrected_terms": [],
+      "brand": "HP",
+      "brands": [
+        "HP (product)"
+      ],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "es",
+      "original_query": "zapatilla adidas niño",
+      "normalised_query": "zapatilla adidas niño",
+      "retrieval_query": "zapatilla adidas niño",
+      "corrected_query_variant": null,
+      "language": "es",
+      "corrected_terms": [],
+      "brand": "adidas",
+      "brands": [
+        "adidas (product)"
+      ],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "jp",
+      "original_query": "galaxy note3 バッテリー",
+      "normalised_query": "galaxy note3 バッテリー",
+      "retrieval_query": "galaxy note3 バッテリー",
+      "corrected_query_variant": null,
+      "language": "ja",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": null,
+      "price": null,
+      "attributes": [
+        "model_identifier=galaxy note3"
+      ],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "jp",
+      "original_query": "i7 16gb ノート",
+      "normalised_query": "i7 16gb ノート",
+      "retrieval_query": "i7 16gb ノート",
+      "corrected_query_variant": null,
+      "language": "ja",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": null,
+      "price": null,
+      "attributes": [
+        "capacity=16gb"
+      ],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "jp",
+      "original_query": "leeko",
+      "normalised_query": "leeko",
+      "retrieval_query": "leeko",
+      "corrected_query_variant": null,
+      "language": "ja",
+      "corrected_terms": [],
+      "brand": "Leeko",
+      "brands": [
+        "Leeko (product)"
+      ],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "jp",
+      "original_query": "リュック 40l",
+      "normalised_query": "リュック 40l",
+      "retrieval_query": "リュック 40l",
+      "corrected_query_variant": null,
+      "language": "ja",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "jp",
+      "original_query": "咲-saki-",
+      "normalised_query": "咲-saki-",
+      "retrieval_query": "咲-saki-",
+      "corrected_query_variant": null,
+      "language": "ja",
+      "corrected_terms": [],
+      "brand": "サキ(Saki)",
+      "brands": [
+        "サキ(Saki) (product)"
+      ],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "jp",
+      "original_query": "肘 なし そふぁーカバー",
+      "normalised_query": "肘 なし そふぁーカバー",
+      "retrieval_query": "肘 なし そふぁーカバー",
+      "corrected_query_variant": null,
+      "language": "ja",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {
+        "typo": "disabled_for_locale",
+        "category": "disabled_for_locale"
+      }
+    },
+    {
+      "locale": "us",
+      "original_query": "3d chess set star trek",
+      "normalised_query": "3d chess set star trek",
+      "retrieval_query": "3d chess set star trek",
+      "corrected_query_variant": null,
+      "language": "en",
+      "corrected_terms": [],
+      "brand": "Star Trek",
+      "brands": [
+        "Star Trek (product)"
+      ],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {}
+    },
+    {
+      "locale": "us",
+      "original_query": "3x5 flags",
+      "normalised_query": "3x5 flags",
+      "retrieval_query": "3x5 flags",
+      "corrected_query_variant": null,
+      "language": "en",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": null,
+      "price": null,
+      "attributes": [
+        "model_identifier=3x5"
+      ],
+      "skipped": {}
+    },
+    {
+      "locale": "us",
+      "original_query": "baxter of california",
+      "normalised_query": "baxter of california",
+      "retrieval_query": "baxter of california",
+      "corrected_query_variant": null,
+      "language": "en",
+      "corrected_terms": [],
+      "brand": "Baxter of California",
+      "brands": [
+        "Baxter of California (product)"
+      ],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {}
+    },
+    {
+      "locale": "us",
+      "original_query": "cubcoats",
+      "normalised_query": "cubcoats",
+      "retrieval_query": "cubcoats",
+      "corrected_query_variant": null,
+      "language": "en",
+      "corrected_terms": [],
+      "brand": "Cubcoats",
+      "brands": [
+        "Cubcoats (product)"
+      ],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {}
+    },
+    {
+      "locale": "us",
+      "original_query": "dog food bowls with stand",
+      "normalised_query": "dog food bowls with stand",
+      "retrieval_query": "dog food bowls with stand",
+      "corrected_query_variant": null,
+      "language": "en",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": "Stands",
+      "price": null,
+      "attributes": [],
+      "skipped": {}
+    },
+    {
+      "locale": "us",
+      "original_query": "low profileadjustable bed frame",
+      "normalised_query": "low profileadjustable bed frame",
+      "retrieval_query": "low profileadjustable bed frame",
+      "corrected_query_variant": null,
+      "language": "en",
+      "corrected_terms": [],
+      "brand": null,
+      "brands": [],
+      "category": null,
+      "price": null,
+      "attributes": [],
+      "skipped": {}
+    }
+  ],
+  "runtime": {
+    "vocabulary_load_or_build_seconds": 1.03,
+    "controlled_cases_seconds": 0.75,
+    "validation_processing_seconds": 2.93,
+    "mean_ms_per_query": 0.294,
+    "peak_memory_mb": 1101
+  }
+}

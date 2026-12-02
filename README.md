@@ -3,13 +3,13 @@
 **AI-Powered Personalized Marketplace Discovery & Ranking Engine**
 
 ![Python](https://img.shields.io/badge/python-3.12-blue)
-![Status](https://img.shields.io/badge/status-Phase%200%3A%20foundation-orange)
+![Status](https://img.shields.io/badge/status-Phase%202%3A%20query%20understanding-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Current status:** Phase 0 (project foundation) is complete. **No machine-learning
-> model, retrieval method or API has been implemented yet.** Everything under
-> "Core ML capabilities" describes the planned system. See
-> [Implementation status](#13-current-implementation-status).
+> **Current status:** Phases 0–2 are complete (foundation, data engineering, rule-based
+> query understanding). **No retrieval method, trained ML model or API has been
+> implemented yet.** Except for query understanding, "Core ML capabilities" describes the
+> planned system. See [Implementation status](#13-current-implementation-status).
 
 ---
 
@@ -45,11 +45,11 @@ dataset.
 6. Track every experiment in MLflow.
 7. Serve the ranking pipeline through a FastAPI service, monitor it with a Streamlit dashboard, and package everything with Docker.
 
-## 4. Core ML capabilities (planned)
+## 4. Core ML capabilities
 
-| Stage | Capability | Planned technique |
+| Stage | Capability | Technique (✅ implemented, otherwise planned) |
 |---|---|---|
-| Query understanding | Normalisation, spelling tolerance, intent signals | Text normalisation, RapidFuzz fuzzy matching |
+| Query understanding ✅ | Normalisation, typo correction, brand / category / price / attribute intent | Unicode normalisation, RapidFuzz edit distance, catalogue-derived vocabularies, rules |
 | Lexical retrieval | Exact keyword and attribute matching | BM25 (`rank-bm25`) |
 | Semantic retrieval | Meaning-based matching across us / es / jp | Multilingual E5 embeddings (`intfloat/multilingual-e5-small`, `query:` / `passage:` prefixes) + FAISS ANN index |
 | Hybrid retrieval | Merge lexical and semantic candidates | Reciprocal Rank Fusion (RRF) |
@@ -160,7 +160,7 @@ Discovr/
 │   └── synthetic/           # Simulated user behaviour (later phase)
 ├── src/
 │   ├── data/                # Data engineering (inventory.py: file checks)
-│   ├── query/               # Query understanding            (planned)
+│   ├── query/               # Query understanding (Phase 2)
 │   ├── retrieval/           # BM25, dense, FAISS, fusion     (planned)
 │   ├── personalization/     # User features, cold start      (planned)
 │   ├── ranking/             # Learning-to-rank               (planned)
@@ -173,7 +173,11 @@ Discovr/
 ├── notebooks/               # Exploratory analysis
 ├── reports/                 # Evaluation reports & figures
 ├── scripts/
-│   └── verify_setup.py      # Environment + dataset verification
+│   ├── verify_setup.py      # Environment + dataset verification
+│   ├── profile_raw_data.py  # Phase 1 raw-data profiling
+│   ├── preprocess_data.py   # Phase 1 preprocessing pipeline
+│   ├── build_query_vocabulary.py        # Phase 2 vocabulary cache
+│   └── evaluate_query_understanding.py  # Phase 2 evaluation
 ├── tests/                   # Pytest suite
 ├── logs/                    # Runtime logs (git-ignored)
 ├── .env.example             # Optional environment overrides
@@ -231,6 +235,7 @@ pip install -e ".[dev]"
 
 # Later phases — install groups as they are needed
 pip install -e ".[data]"        # Phase 1: pandas, numpy, pyarrow
+pip install -e ".[query]"       # Phase 2: rapidfuzz, pydantic
 pip install -e ".[ml]"          # retrieval & ranking: torch, faiss-cpu, xgboost, ...
 pip install -e ".[tracking]"    # mlflow
 pip install -e ".[serving]"     # fastapi, uvicorn, pydantic, sqlalchemy
@@ -311,14 +316,161 @@ Reports: [`reports/data/data_profile.md`](reports/data/data_profile.md) (raw-dat
 
 All of these are set in `configs/config.yaml` (`embedding`, `experiments`, `preprocessing`).
 
+## 11b. Phase 2 query understanding
+
+Raw marketplace queries are turned into a validated, structured representation
+that later retrieval and ranking phases consume. One call does everything:
+
+```python
+from src.query import process_query
+
+q = process_query("Apple iPhone 16 black 256GB under ₹80,000", locale="us")
+q.brand  # "Apple"
+q.attribute_values("model_identifier")  # ["iphone 16"]
+q.attribute_values("colour")  # ["black"]
+q.attribute_values("storage")  # ["256gb"]
+q.max_price, q.currency, q.price_operator  # 80000.0, "INR", "<"
+q.retrieval_query  # "apple iphone 16 black 256gb"  (primary query; price became a filter)
+q.corrected_query_variant  # None here; set only when a confident typo correction exists
+q.filters  # {"brand": ["Apple"], "price": {...}, "colour": ["black"], ...}
+q.hints  # soft ranking signals only, e.g. {"category": {...}} (never a filter)
+```
+
+*(Illustrative: the output is produced by the rules and vocabularies below, not hard-coded.)*
+
+### Processing flow
+
+```mermaid
+flowchart LR
+    Q([raw query + locale]) --> N[Normalise<br/>HTML · NFKC width · case · whitespace]
+    N --> L[Language<br/>locale + script check]
+    L --> P[Price intent]
+    L --> A[Attributes<br/>colour · RAM/storage · size · model id]
+    L --> B[Brands<br/>catalogue vocabulary]
+    L --> C[Categories<br/>Amazon metadata tree · US]
+    L --> T[Typo proposals<br/>confident English only]
+    P & A & B & C --> S([StructuredQuery<br/>primary retrieval_query + filters + hints])
+    T -.confident corrections only.-> V([corrected_query_variant<br/>optional extra query])
+```
+
+| Module (`src/query/`) | Responsibility |
+|---|---|
+| `normalize.py`, `tokenize.py`, `language.py` | Normalisation identical to Phase 1 `query_normalized`; script-aware tokens (Latin / katakana / hiragana / kanji); locale-based language with a script consistency check |
+| `typo.py` | Edit-distance correction (RapidFuzz, OSA) against the locale's product-title vocabulary, with protection rules |
+| `brands.py`, `categories.py`, `matching.py` | Token-bounded, leftmost-longest phrase matching; compatibility roles ("case **for samsung**") |
+| `price.py` | Rule-based price intent (en/es/ja surface forms) with explicit rejection reasons |
+| `attributes.py` | Colour, RAM / storage / capacity, size (inch), battery, model identifiers, custom regexes |
+| `vocabulary.py` | Builds and caches brand, category and word vocabularies from processed data (training queries only) |
+| `schema.py` | Pydantic `StructuredQuery` and its parts |
+| `processor.py` | `QueryProcessor` / `process_query()` |
+| `evaluation.py`, `evaluation_cases.py`, `report.py` | Evaluation and report |
+
+### Structured query schema (`StructuredQuery`)
+
+| Field | Meaning |
+|---|---|
+| `original_query` | exactly as typed — never modified |
+| `normalised_query` | normalised text (same as Phase 1 `query_normalized`) |
+| `retrieval_query` | **primary** retrieval query: normalised text − price expression; typo corrections never change it |
+| `corrected_query_variant` | optional **additional** query: `retrieval_query` with every confident correction applied (left to right); `None` if no correction qualifies |
+| `language`, `locale` | `en`/`es`/`ja`/`und`; marketplace locale |
+| `corrected_terms` | *applied* corrections with similarity, edit distance, candidate frequency and confidence |
+| `brand`, `brands` | primary product brand; all mentions with role (`product` / `compatibility`) and catalogue evidence |
+| `category`, `category_phrase`, `category_path`, `categories` | Amazon-metadata category node, the phrase that matched, its path, all mentions with `confidence` and `evidence` |
+| `min_price`, `max_price`, `currency`, `price_operator`, `raw_price_expression` | price intent (`<`, `<=`, `>`, `>=`, `between`) |
+| `attributes` | name, exact value, normalised value, unit, evidence |
+| `filters` | candidate hard constraints (brand, price, attributes) built only from extracted values |
+| `hints` | soft ranking signals only — the category (with confidence and evidence) lives here, never in `filters` |
+| `query_tokens` | tokens of the normalised query |
+| `processing_metadata` | language source/confidence, normalisation steps, components run/skipped (with reason), warnings, **all typo proposals** (applied and abstained, with scores), vocabulary fingerprint, `extensions` for later phases |
+
+Every extracted field is optional; uncertain extractions stay empty.
+
+### Typo correction: additional query variant (not replacement)
+
+| Representation | Source | Changed by typo correction? |
+|---|---|---|
+| `original_query` | exactly as typed | never |
+| `normalised_query` | normalisation only | never |
+| `retrieval_query` | **primary** query: normalised − price | never |
+| `corrected_query_variant` | optional extra query | yes — only confident corrections |
+
+* Brands, categories, price and attributes are extracted from the *uncorrected* text, so
+  the original query is always the primary interpretation.
+* A proposal becomes a correction only if it passes the protection, similarity,
+  confidence-margin and misspelled-target rules; every proposal (applied or abstained,
+  with scores) is kept in `processing_metadata.typo_proposals`.
+* With several confident corrections, one deterministic variant applies all of them in
+  query order — no combinations are generated. No qualifying correction → no variant.
+* Phase 2 does **not** retrieve or fuse results. Later phases may query with
+  `retrieval_query` and, when present, `corrected_query_variant`, and decide how to
+  combine them.
+
+### Multilingual handling
+
+* **No translation, no accent stripping, no stemming.** NFKC only folds width
+  (`ｆｉｔｂｉｔ` → `fitbit`, `ﾊﾞﾀｰｹｰｽ` → `バターケース`).
+* **Language** comes from the locale (us → en, es → es, jp → ja) and is marked
+  *confident* only when the script agrees; no language-ID model is used.
+* **Typo correction runs only for confident English** (US). Spanish and Japanese are
+  never corrected; Spanish words inside US queries are protected.
+* **Brands** use a per-locale vocabulary (e.g. `パナソニック(Panasonic)` matches both
+  `パナソニック` and `panasonic`); Japanese suffix `用` marks compatibility.
+* **Categories** exist only for US (the metadata tree is US/English Electronics); es/jp
+  get no category rather than an invented or translated one.
+* **Prices** support `menos de 50€`, `entre 100 y 200 euros`, `1.000 €`, `19,99€`,
+  `3000円以下`, `1000円~3000円`.
+
+### Configuration (`configs/config.yaml` → `query`)
+
+| Key | Controls |
+|---|---|
+| `locales.<loc>` | language and per-locale switches for typo / brand / category |
+| `typo.*` | enabled, `min_similarity`, `min_token_length`, `min_query_length`, `max_edit_distance`, known-word and candidate frequency thresholds, confidence margin (`similarity_margin`, `min_confidence`), `misspelled_target_ratio` |
+| `brand.*` | enabled, minimum products, ordinary-word ratio, training-query validation thresholds, blocklist, compatibility cues / suffixes |
+| `category.*` | enabled, vocabulary locales, minimum items, `min_confidence`, function words, generic terms, excluded node patterns, **synonyms** |
+| `price.*` | enabled, currency symbols / words → ISO codes, quantity units, age-context words |
+| `attributes.*` | enabled extractors, RAM / storage cues, storage threshold, model series, non-model codes, **colour dictionaries per language**, non-colour phrases (`black panther`), **custom regex patterns** |
+| `retrieval_query.*` | `build_corrected_variant` (create the additional corrected query), remove price expressions |
+
+Invalid values (e.g. `vocabulary_query_splits: [test]`, thresholds outside [0, 1],
+bad regexes, non-ISO currency codes, unknown extractors) raise `ConfigError`.
+
+### Vocabulary and evaluation
+
+```powershell
+pip install -e ".[query]"
+python scripts/build_query_vocabulary.py          # ~90 s; cached in models/query/
+python scripts/evaluate_query_understanding.py    # writes reports/query/
+```
+
+Vocabularies use the product catalogue, the metadata category tree and
+**official-train queries only**; the evaluation uses the validation split; the
+official test split is not read in Phase 2. Results, methodology and limitations:
+[`reports/query/query_understanding_report.md`](reports/query/query_understanding_report.md)
+the subjective typo review [`reports/query/manual_review.md`](reports/query/manual_review.md)
+(an AI-assistant review, not a human annotation) and the review corrections
+[`reports/query/phase2_review_corrections.md`](reports/query/phase2_review_corrections.md).
+All validation numbers are **development-set results**; silver agreement is not precision.
+
+### Known limitations (summary)
+
+Typo correction abstains on ambiguous candidates, but a rare word or name with a single
+unrelated close candidate is still "corrected" (~80% of reviewed applied corrections were
+right); colour words in unlisted names still yield colours; category phrases are not
+query-validated (`nintendo switch` → *Switches*) and exist only for US Electronics; no
+Japanese word segmentation (`ソニーテレビ` is not matched — a dictionary split was measured
+and rejected as unreliable); RAM vs storage without a cue is decided only for ≥ 64 GB.
+Details in the report.
+
 ## 12. Development roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Project foundation: structure, configuration, logging, seeding, tests | ✅ Complete |
 | 1 | Data engineering: profiling, streamed cleaning, leakage-safe query splits, ID-overlap analysis | ✅ Complete |
-| 2 | Query understanding and BM25 lexical retrieval | ⏳ Planned |
-| 3 | Semantic retrieval: multilingual E5 + FAISS, evaluated per locale; hybrid RRF fusion | ⏳ Planned |
+| 2 | Query understanding: normalisation, typo correction, brand / category / price / attribute extraction | ✅ Complete |
+| 3 | Retrieval: BM25 lexical, multilingual E5 + FAISS semantic (evaluated per locale), hybrid RRF fusion | ⏳ Planned |
 | 4 | Learning-to-rank with XGBoost; ranking metrics | ⏳ Planned |
 | 5 | Personalisation: simulated user behaviour, behavioural features, cold start | ⏳ Planned |
 | 6 | Offline evaluation, A/B simulation, MLflow experiment tracking | ⏳ Planned |
@@ -346,9 +498,17 @@ All of these are set in `configs/config.yaml` (`embedding`, `experiments`, `prep
 - Empirical ESCI ↔ metadata product-ID overlap analysis; datasets kept separate (`src/data/overlap.py`).
 - Atomic Parquet writing with raw-data write protection and output validation (`src/data/parquet_io.py`, `src/data/validation.py`).
 
+**Implemented (Phase 2 — query understanding)**
+
+- `process_query()` / `QueryProcessor` producing a validated Pydantic `StructuredQuery` (`src/query/`).
+- Normalisation consistent with Phase 1, script-aware tokenisation, locale-based language resolution.
+- Typo correction (English), brand, category (US), price and attribute extraction, all configurable.
+- Vocabularies built from processed data and training queries only, cached under `models/query/`.
+- Evaluation with controlled cases, silver-standard agreement and coverage (`reports/query/`).
+
 **Not yet implemented**
 
-Query understanding, BM25, embeddings, FAISS, hybrid fusion, learning-to-rank,
+BM25, embeddings, FAISS, hybrid fusion, learning-to-rank,
 personalisation, cold-start handling, evaluation metrics, A/B simulation, MLflow
 tracking, the API, the dashboard and Docker packaging. No model has been trained.
 

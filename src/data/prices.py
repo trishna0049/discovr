@@ -29,7 +29,7 @@ class PriceStatus(StrEnum):
 
 
 _MISSING_TOKENS = frozenset({"", "none", "null", "nan", "n/a", "na"})
-_PLACEHOLDER_TOKENS = frozenset({"—", "–", "-", "--", "?"})
+_PLACEHOLDER_TOKENS = frozenset({"\u2014", "\u2013", "-", "--", "?"})  # em dash, en dash
 _NUMBER_RE = re.compile(r"^\$?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)$")
 _LOWER_BOUND_RE = re.compile(r"^from\s+\$?\s*[\d,]+(?:\.\d+)?$", re.IGNORECASE)
 

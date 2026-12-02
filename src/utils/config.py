@@ -15,6 +15,7 @@ Typical use::
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from functools import lru_cache
@@ -176,6 +177,118 @@ class ExperimentsConfig:
     metadata_enrichment: MetadataEnrichmentConfig
 
 
+# --------------------------------------------------------------------------- #
+# Query understanding (Phase 2)
+# --------------------------------------------------------------------------- #
+VALID_LANGUAGES: frozenset[str] = frozenset({"en", "es", "ja", "und"})
+ATTRIBUTE_EXTRACTORS: frozenset[str] = frozenset(
+    {"colour", "ram", "storage", "capacity", "size", "battery_capacity", "model_identifier"}
+)
+_CURRENCY_CODE_RE = re.compile(r"^[A-Z]{3}$")
+
+
+@dataclass(frozen=True)
+class LocaleQueryConfig:
+    """Per-locale switches for language-sensitive processing."""
+
+    language: str
+    typo_correction: bool
+    brand_extraction: bool
+    category_extraction: bool
+
+
+@dataclass(frozen=True)
+class TypoConfig:
+    """Typo-correction thresholds (see ``src/query/typo.py``)."""
+
+    enabled: bool
+    min_similarity: float
+    min_token_length: int
+    min_query_length: int
+    max_edit_distance: int
+    known_word_min_count: int
+    candidate_min_count: int
+    similarity_margin: float
+    min_confidence: float
+    misspelled_target_ratio: float
+
+
+@dataclass(frozen=True)
+class BrandConfig:
+    """Brand-vocabulary construction and matching settings."""
+
+    enabled: bool
+    min_products: int
+    min_surface_chars: int
+    max_tokens: int
+    min_brand_word_ratio: float
+    validation_min_mentions: int
+    validation_min_support: float
+    blocklist: frozenset[str]
+    compatibility_cues: dict[str, tuple[str, ...]]
+    compatibility_suffixes: dict[str, tuple[str, ...]]
+
+
+@dataclass(frozen=True)
+class CategoryConfig:
+    """Category-vocabulary construction and matching settings."""
+
+    enabled: bool
+    vocabulary_locales: tuple[str, ...]
+    min_items: int
+    max_tokens: int
+    generic_terms: frozenset[str]
+    synonyms: dict[str, str]
+    excluded_node_patterns: tuple[re.Pattern[str], ...]
+    min_confidence: float
+    function_words: frozenset[str]
+
+
+@dataclass(frozen=True)
+class PriceConfig:
+    """Price-intent extraction settings."""
+
+    enabled: bool
+    currency_symbols: dict[str, str]
+    currency_words: dict[str, str]
+    non_price_units: frozenset[str]
+    age_context_words: frozenset[str]
+
+
+@dataclass(frozen=True)
+class AttributeConfig:
+    """Product-attribute extraction settings."""
+
+    enabled: bool
+    extractors: tuple[str, ...]
+    storage_min_gb: int
+    ram_cues: frozenset[str]
+    storage_cues: frozenset[str]
+    model_series: tuple[str, ...]
+    non_model_codes: frozenset[str]
+    non_colour_phrases: dict[str, tuple[str, ...]]
+    custom_patterns: dict[str, re.Pattern[str]]
+    colours: dict[str, dict[str, str]]
+
+
+@dataclass(frozen=True)
+class QueryConfig:
+    """Settings for the Phase 2 query-understanding engine."""
+
+    vocabulary_cache: Path
+    build_vocabulary_if_missing: bool
+    vocabulary_query_splits: tuple[str, ...]
+    default_language: str
+    locales: dict[str, LocaleQueryConfig]
+    build_corrected_variant: bool
+    remove_price_from_retrieval_query: bool
+    typo: TypoConfig
+    brand: BrandConfig
+    category: CategoryConfig
+    price: PriceConfig
+    attributes: AttributeConfig
+
+
 @dataclass(frozen=True)
 class EmbeddingConfig:
     """Sentence-embedding model settings.
@@ -246,6 +359,7 @@ class AppConfig:
     data: DataConfig
     preprocessing: PreprocessingConfig
     experiments: ExperimentsConfig
+    query: QueryConfig
     embedding: EmbeddingConfig
     faiss: FaissConfig
     mlflow: MLflowConfig
@@ -433,6 +547,217 @@ def _build_experiments(section: Mapping[str, Any]) -> ExperimentsConfig:
     return cfg
 
 
+def _str_map(value: Any) -> dict[str, str]:
+    """Convert a YAML mapping to ``dict[str, str]`` (keys and values as strings)."""
+    if not isinstance(value, Mapping):
+        raise ValueError("expected a mapping")
+    return {str(k): str(v) for k, v in value.items()}
+
+
+def _lower_set(value: Any) -> frozenset[str]:
+    """Convert a YAML list to a frozenset of case-folded strings."""
+    return frozenset(item.casefold() for item in _str_tuple(value))
+
+
+def _unit_interval(value: Any) -> float:
+    """Parse a float in [0, 1]."""
+    number = float(value)
+    if not 0.0 <= number <= 1.0:
+        raise ValueError("must be between 0 and 1")
+    return number
+
+
+def _positive_int(value: Any) -> int:
+    """Parse an integer >= 1 (booleans rejected)."""
+    if isinstance(value, bool):
+        raise ValueError("expected an integer")
+    number = int(value)
+    if number < 1:
+        raise ValueError("must be >= 1")
+    return number
+
+
+def _regex_tuple(value: Any) -> tuple[re.Pattern[str], ...]:
+    """Compile a YAML list of case-insensitive regular expressions."""
+    try:
+        return tuple(re.compile(p, re.IGNORECASE) for p in _str_tuple(value))
+    except re.error as exc:
+        raise ValueError(f"invalid regular expression: {exc}") from exc
+
+
+def _currency_map(value: Any) -> dict[str, str]:
+    """Parse a mapping of symbols/words to ISO 4217-style currency codes."""
+    mapping = {k.casefold(): v for k, v in _str_map(value).items()}
+    bad = sorted(v for v in mapping.values() if not _CURRENCY_CODE_RE.match(v))
+    if bad:
+        raise ValueError(f"currency codes must be three upper-case letters: {bad}")
+    return mapping
+
+
+def _build_query(section: Mapping[str, Any], models_dir: Path) -> QueryConfig:
+    """Validate the ``query`` section."""
+    w = "query"
+    splits = _require(section, "vocabulary_query_splits", w, _str_tuple)
+    forbidden = sorted(set(splits) & {"test", "validation", "excluded"})
+    if forbidden or not splits:
+        raise ConfigError(
+            f"'{w}.vocabulary_query_splits' must be non-empty and may not include {forbidden}: "
+            "vocabularies are built from training queries only"
+        )
+    default_language = _require(section, "default_language", w, str)
+    if default_language not in VALID_LANGUAGES:
+        raise ConfigError(f"'{w}.default_language' must be one of {sorted(VALID_LANGUAGES)}")
+
+    locales_s = _section(section, "locales")
+    locales: dict[str, LocaleQueryConfig] = {}
+    for locale, raw in locales_s.items():
+        lw = f"{w}.locales.{locale}"
+        if not isinstance(raw, Mapping):
+            raise ConfigError(f"'{lw}' must be a mapping")
+        locales[str(locale)] = LocaleQueryConfig(
+            language=_require(raw, "language", lw, str),
+            typo_correction=_require(raw, "typo_correction", lw, _to_bool),
+            brand_extraction=_require(raw, "brand_extraction", lw, _to_bool),
+            category_extraction=_require(raw, "category_extraction", lw, _to_bool),
+        )
+        if locales[str(locale)].language not in VALID_LANGUAGES:
+            raise ConfigError(f"'{lw}.language' must be one of {sorted(VALID_LANGUAGES)}")
+    if not locales:
+        raise ConfigError(f"'{w}.locales' must define at least one locale")
+    retrieval_s = _section(section, "retrieval_query")
+
+    tw = f"{w}.typo"
+    typo_s = _section(section, "typo")
+    typo = TypoConfig(
+        enabled=_require(typo_s, "enabled", tw, _to_bool),
+        min_similarity=_require(typo_s, "min_similarity", tw, _unit_interval),
+        min_token_length=_require(typo_s, "min_token_length", tw, _positive_int),
+        min_query_length=_require(typo_s, "min_query_length", tw, _positive_int),
+        max_edit_distance=_require(typo_s, "max_edit_distance", tw, _positive_int),
+        known_word_min_count=_require(typo_s, "known_word_min_count", tw, _positive_int),
+        candidate_min_count=_require(typo_s, "candidate_min_count", tw, _positive_int),
+        similarity_margin=_require(typo_s, "similarity_margin", tw, _unit_interval),
+        min_confidence=_require(typo_s, "min_confidence", tw, _unit_interval),
+        misspelled_target_ratio=_require(typo_s, "misspelled_target_ratio", tw, float),
+    )
+    if typo.min_confidence <= 0.5:
+        raise ConfigError(f"'{tw}.min_confidence' must be > 0.5 (the best must beat the runner-up)")
+    if typo.misspelled_target_ratio <= 1.0:
+        raise ConfigError(f"'{tw}.misspelled_target_ratio' must be > 1")
+
+    bw = f"{w}.brand"
+    brand_s = _section(section, "brand")
+    cues_s = _section(brand_s, "compatibility_cues")
+    suffix_s = _section(brand_s, "compatibility_suffixes")
+    brand = BrandConfig(
+        enabled=_require(brand_s, "enabled", bw, _to_bool),
+        min_products=_require(brand_s, "min_products", bw, _positive_int),
+        min_surface_chars=_require(brand_s, "min_surface_chars", bw, _positive_int),
+        max_tokens=_require(brand_s, "max_tokens", bw, _positive_int),
+        min_brand_word_ratio=_require(brand_s, "min_brand_word_ratio", bw, _unit_interval),
+        validation_min_mentions=_require(brand_s, "validation_min_mentions", bw, _positive_int),
+        validation_min_support=_require(brand_s, "validation_min_support", bw, _unit_interval),
+        blocklist=_require(brand_s, "blocklist", bw, _lower_set),
+        compatibility_cues={
+            str(lang): _require(cues_s, lang, f"{bw}.compatibility_cues", _str_tuple)
+            for lang in cues_s
+        },
+        compatibility_suffixes={
+            str(lang): _require(suffix_s, lang, f"{bw}.compatibility_suffixes", _str_tuple)
+            for lang in suffix_s
+        },
+    )
+
+    cw = f"{w}.category"
+    cat_s = _section(section, "category")
+    category = CategoryConfig(
+        enabled=_require(cat_s, "enabled", cw, _to_bool),
+        vocabulary_locales=_require(cat_s, "vocabulary_locales", cw, _str_tuple),
+        min_items=_require(cat_s, "min_items", cw, _positive_int),
+        max_tokens=_require(cat_s, "max_tokens", cw, _positive_int),
+        generic_terms=_require(cat_s, "generic_terms", cw, _lower_set),
+        excluded_node_patterns=_require(cat_s, "excluded_node_patterns", cw, _regex_tuple),
+        min_confidence=_require(cat_s, "min_confidence", cw, _unit_interval),
+        function_words=_require(cat_s, "function_words", cw, _lower_set),
+        synonyms={
+            k.casefold(): v.casefold() for k, v in _require(cat_s, "synonyms", cw, _str_map).items()
+        },
+    )
+
+    pw = f"{w}.price"
+    price_s = _section(section, "price")
+    price = PriceConfig(
+        enabled=_require(price_s, "enabled", pw, _to_bool),
+        currency_symbols=_require(price_s, "currency_symbols", pw, _currency_map),
+        currency_words=_require(price_s, "currency_words", pw, _currency_map),
+        non_price_units=_require(price_s, "non_price_units", pw, _lower_set),
+        age_context_words=_require(price_s, "age_context_words", pw, _lower_set),
+    )
+
+    aw = f"{w}.attributes"
+    attr_s = _section(section, "attributes")
+    extractors = _require(attr_s, "extractors", aw, _str_tuple)
+    unknown = sorted(set(extractors) - ATTRIBUTE_EXTRACTORS)
+    if unknown:
+        raise ConfigError(f"'{aw}.extractors' has unknown extractors {unknown}")
+    patterns: dict[str, re.Pattern[str]] = {}
+    for name, pattern in _require(attr_s, "custom_patterns", aw, _str_map).items():
+        if name in ATTRIBUTE_EXTRACTORS:
+            raise ConfigError(f"'{aw}.custom_patterns.{name}' clashes with a built-in extractor")
+        try:
+            patterns[name] = re.compile(pattern)
+        except re.error as exc:
+            raise ConfigError(f"'{aw}.custom_patterns.{name}' is not a valid regex: {exc}") from exc
+    colours_s = _section(attr_s, "colours")
+    ncp_s = _section(attr_s, "non_colour_phrases")
+    for lang in ncp_s:
+        if lang not in VALID_LANGUAGES:
+            raise ConfigError(f"'{aw}.non_colour_phrases.{lang}' is not a known language")
+    colours: dict[str, dict[str, str]] = {}
+    for lang in colours_s:
+        if lang not in VALID_LANGUAGES:
+            raise ConfigError(f"'{aw}.colours.{lang}' is not a known language")
+        colours[str(lang)] = {
+            k.casefold(): v for k, v in _require(colours_s, lang, f"{aw}.colours", _str_map).items()
+        }
+    attributes = AttributeConfig(
+        enabled=_require(attr_s, "enabled", aw, _to_bool),
+        extractors=extractors,
+        storage_min_gb=_require(attr_s, "storage_min_gb", aw, _positive_int),
+        ram_cues=_require(attr_s, "ram_cues", aw, _lower_set),
+        storage_cues=_require(attr_s, "storage_cues", aw, _lower_set),
+        model_series=tuple(s.casefold() for s in _require(attr_s, "model_series", aw, _str_tuple)),
+        non_model_codes=_require(attr_s, "non_model_codes", aw, _lower_set),
+        non_colour_phrases={
+            str(lang): tuple(
+                p.casefold() for p in _require(ncp_s, lang, f"{aw}.non_colour_phrases", _str_tuple)
+            )
+            for lang in ncp_s
+        },
+        custom_patterns=patterns,
+        colours=colours,
+    )
+
+    return QueryConfig(
+        vocabulary_cache=_resolve_path(models_dir, _require(section, "vocabulary_cache", w, str)),
+        build_vocabulary_if_missing=_require(section, "build_vocabulary_if_missing", w, _to_bool),
+        vocabulary_query_splits=splits,
+        default_language=default_language,
+        locales=locales,
+        build_corrected_variant=_require(
+            retrieval_s, "build_corrected_variant", f"{w}.retrieval_query", _to_bool
+        ),
+        remove_price_from_retrieval_query=_require(
+            retrieval_s, "remove_price_expressions", f"{w}.retrieval_query", _to_bool
+        ),
+        typo=typo,
+        brand=brand,
+        category=category,
+        price=price,
+        attributes=attributes,
+    )
+
+
 def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) -> AppConfig:
     """Validate the merged document and build an :class:`AppConfig`."""
     project_s = _section(document, "project")
@@ -568,6 +893,7 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
         data=data,
         preprocessing=preprocessing,
         experiments=experiments,
+        query=_build_query(_section(document, "query"), paths.models_dir),
         embedding=embedding,
         faiss=faiss,
         mlflow=mlflow,

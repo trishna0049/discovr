@@ -106,7 +106,5 @@ def summarize_overlap(
         hit = pd.Series([k in matched_keys for k in keys], index=examples.index)
         summary["examples_with_matched_product"] = int(hit.sum())
         summary["examples_with_matched_product_rate"] = round(float(hit.mean()), 6)
-        summary["queries_with_any_matched_product"] = int(
-            examples.loc[hit, "query_id"].nunique()
-        )
+        summary["queries_with_any_matched_product"] = int(examples.loc[hit, "query_id"].nunique())
     return summary

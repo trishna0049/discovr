@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -40,7 +39,7 @@ def write_json(data: dict[str, Any], path: Path) -> None:
     tmp.write_text(
         json.dumps(to_jsonable(data), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    os.replace(tmp, path)
+    tmp.replace(path)
 
 
 def write_text(text: str, path: Path) -> None:
@@ -48,7 +47,7 @@ def write_text(text: str, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
+    tmp.replace(path)
 
 
 def utc_timestamp() -> str:
@@ -97,7 +96,9 @@ def _schema_table(profile: dict[str, Any]) -> str:
 
 
 def _top_table(entries: list[dict[str, Any]], label: str = "value") -> str:
-    return md_table([label, "count", "% of rows"], [(e["value"], e["count"], e["pct"]) for e in entries])
+    return md_table(
+        [label, "count", "% of rows"], [(e["value"], e["count"], e["pct"]) for e in entries]
+    )
 
 
 def _dist_row(name: str, d: dict[str, Any]) -> tuple[Any, ...]:
@@ -119,7 +120,7 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
         "## 1. Amazon ESCI — examples",
         "",
         f"`{ex['file']['file']}` — {format_bytes(ex['file']['size_bytes'])}, "
-        f"{ex['file']['rows']:,} rows × {ex['file']['columns']} columns, "
+        f"{ex['file']['rows']:,} rows \u00d7 {ex['file']['columns']} columns, "
         f"{ex['file']['row_groups']} row group(s).",
         "",
         _schema_table(ex),
@@ -143,7 +144,13 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
         md_table(
             ["subset", "E", "S", "C", "I"],
             [
-                ("overall", *(f"{v['count']:,} ({v['pct']}%)" for v in ex["label_distribution"]["overall"].values())),
+                (
+                    "overall",
+                    *(
+                        f"{v['count']:,} ({v['pct']}%)"
+                        for v in ex["label_distribution"]["overall"].values()
+                    ),
+                ),
                 *(
                     (f"split={k}", *(f"{v['count']:,} ({v['pct']}%)" for v in d.values()))
                     for k, d in ex["label_distribution"]["by_split"].items()
@@ -208,7 +215,7 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
         "## 2. Amazon ESCI — products",
         "",
         f"`{pr['file']['file']}` — {format_bytes(pr['file']['size_bytes'])}, "
-        f"{pr['file']['rows']:,} rows × {pr['file']['columns']} columns, "
+        f"{pr['file']['rows']:,} rows \u00d7 {pr['file']['columns']} columns, "
         f"{pr['file']['row_groups']} row group(s) (streamed in batches).",
         "",
         _schema_table(pr),
@@ -235,7 +242,12 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
         md_table(
             ["column", "HTML tags", "HTML entities", "U+FFFD replacement char"],
             [
-                (c, v.get("html_tag_rows", 0), v.get("html_entity_rows", 0), v.get("replacement_char_rows", 0))
+                (
+                    c,
+                    v.get("html_tag_rows", 0),
+                    v.get("html_entity_rows", 0),
+                    v.get("replacement_char_rows", 0),
+                )
                 for c, v in pr["markup_and_encoding"].items()
             ],
         ),
@@ -262,14 +274,18 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
         "",
         "## 3. Amazon Reviews 2023 — Electronics metadata",
         "",
-        f"{len(md['shards'])} shards, {format_bytes(md['size_bytes'])}, {md['rows']:,} rows × "
+        f"{len(md['shards'])} shards, {format_bytes(md['size_bytes'])}, {md['rows']:,} rows \u00d7 "
         f"{len(md['schema'])} top-level columns ({md['shards'][0]['columns']} physical Parquet "
-        "leaf columns, because `images` and `videos` are structs). Schemas identical across shards: "
+        "leaf columns, because `images` and `videos` are structs). "
+        "Schemas identical across shards: "
         f"**{md['schemas_identical_across_shards']}**.",
         "",
         md_table(
             ["shard", "size", "rows", "row groups"],
-            [(s["file"], format_bytes(s["size_bytes"]), s["rows"], s["row_groups"]) for s in md["shards"]],
+            [
+                (s["file"], format_bytes(s["size_bytes"]), s["rows"], s["row_groups"])
+                for s in md["shards"]
+            ],
         ),
         "",
         _schema_table(md),
@@ -279,7 +295,10 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
             [
                 ("distinct parent_asin", md["unique"]["parent_asin"]),
                 *md["duplicates"].items(),
-                *((f"parent_asin length={k}", v) for k, v in md["id_format"]["length_counts"].items()),
+                *(
+                    (f"parent_asin length={k}", v)
+                    for k, v in md["id_format"]["length_counts"].items()
+                ),
                 ("parent_asin starting with B0", md["id_format"]["starts_with_B0"]),
                 ("rows with no large images", md["images_large_empty_rows"]),
             ],
@@ -342,9 +361,7 @@ def render_profile_markdown(profile: dict[str, Any]) -> str:
         "",
         _top_table(md["category"]["main_category_top"], "main_category"),
         "",
-        md_table(
-            ["categories depth", "rows"], md["category"]["categories_depth_counts"].items()
-        ),
+        md_table(["categories depth", "rows"], md["category"]["categories_depth_counts"].items()),
         "",
         "Top second-level categories:",
         "",

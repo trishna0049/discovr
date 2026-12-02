@@ -88,7 +88,9 @@ def normalize_for_search(value: Any) -> str | None:
     return _WS_RE.sub(" ", text).strip() or None
 
 
-def normalize_brand(value: Any, placeholders: frozenset[str]) -> tuple[str | None, str | None, bool]:
+def normalize_brand(
+    value: Any, placeholders: frozenset[str]
+) -> tuple[str | None, str | None, bool]:
     """Clean a brand value and detect "no brand" placeholders.
 
     Args:

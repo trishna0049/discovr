@@ -6,7 +6,7 @@ Rules (see ``reports/data/preprocessing_decisions.md``):
    ``test`` and no other row is.
 2. The splitting unit is the *query group*: ``(product_locale, query_normalized)``.
    Different query_ids whose text differs only by Unicode width, case, HTML
-   entities or whitespace (e.g. ``"ｆｉｔｂｉｔ"`` / ``"fitbit"``) are the same
+   entities or whitespace (e.g. full-width vs ASCII ``"fitbit"``) are the same
    search intent and always share a split.
 3. Validation groups are sampled from official-train groups only, stratified by
    ``(product_locale, in_small_version)`` with a seeded RNG.
