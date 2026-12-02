@@ -1,0 +1,56 @@
+# =============================================================================
+# DISCovr — planned dependency manifest (full stack)
+# =============================================================================
+# Python: 3.12 (3.13 also supported). Python 3.11 is NOT supported because
+# XGBoost 3.x requires Python >= 3.12.
+#
+# Phase 0 installs only the "Core" and "Testing & quality" groups:
+#     pip install -e ".[dev]"
+# Install the full stack only when a phase needs it:
+#     pip install -r requirements.txt
+#
+# Version policy: lower bound = a recent, tested release line;
+# upper bound = next major version (to avoid unreviewed breaking changes).
+# Keep in sync with [project.optional-dependencies] in pyproject.toml.
+# See README.md -> "Windows compatibility notes" for PyTorch / FAISS details.
+# =============================================================================
+
+# --- Core configuration (installed in Phase 0) --------------------------------
+PyYAML>=6.0.2,<7
+python-dotenv>=1.1,<2
+
+# --- Testing & quality (installed in Phase 0) ---------------------------------
+pytest>=9.0,<10
+pytest-cov>=7.0,<8
+ruff>=0.17,<0.18
+
+# --- Core data stack (Phase 1: data engineering) ------------------------------
+pandas>=3.0,<4
+numpy>=2.3,<3
+pyarrow>=21
+
+# --- Machine learning & NLP (Phases 2-5) --------------------------------------
+scikit-learn>=1.7,<2
+rapidfuzz>=3.13,<4
+rank-bm25>=0.2.2,<0.3
+# PyTorch: on Windows the default PyPI wheel is CPU-only. On Linux/Docker the
+# default wheel bundles CUDA (several GB); install from the CPU index instead:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.8,<3
+sentence-transformers>=5.0,<7
+faiss-cpu>=1.12,<2
+xgboost>=3.0,<4
+
+# --- Experiment tracking (Phase 6) --------------------------------------------
+mlflow>=3.0,<4
+
+# --- Serving & storage (Phase 7) ----------------------------------------------
+fastapi>=0.115,<1
+uvicorn[standard]>=0.35,<1
+pydantic>=2.11,<3
+SQLAlchemy>=2.0,<3
+httpx>=0.28,<1
+
+# --- Dashboard & visualisation (Phase 8) --------------------------------------
+streamlit>=1.48,<2
+plotly>=6.0,<8

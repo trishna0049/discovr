@@ -1,0 +1,94 @@
+# =============================================================================
+# DISCovr .gitignore
+# =============================================================================
+
+# --- Datasets (never commit) -------------------------------------------------
+data/raw/
+data/processed/*
+!data/processed/.gitkeep
+data/synthetic/*
+!data/synthetic/.gitkeep
+
+# --- Models & large generated artefacts --------------------------------------
+models/*
+!models/.gitkeep
+*.index
+*.faiss
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.bin
+*.pkl
+*.pickle
+*.joblib
+*.npy
+*.npz
+*.ubj
+*.parquet
+*.feather
+*.arrow
+*.h5
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Experiment tracking & logs ----------------------------------------------
+mlruns/
+mlartifacts/
+logs/*
+!logs/.gitkeep
+*.log
+
+# --- Secrets & local configuration --------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+
+# --- Virtual environments ----------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+
+# --- Testing, linting & coverage ---------------------------------------------
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# --- Jupyter -----------------------------------------------------------------
+.ipynb_checkpoints/
+
+# --- Hugging Face / model caches ---------------------------------------------
+.cache/
+hf_cache/
+
+# --- Streamlit local secrets ---------------------------------------------------
+.streamlit/secrets.toml
+
+# --- IDEs & editors ----------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.code-workspace
+
+# --- OS files ----------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini

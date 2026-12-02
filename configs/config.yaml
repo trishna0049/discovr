@@ -1,0 +1,75 @@
+# =============================================================================
+# DISCovr — central application configuration
+# =============================================================================
+# Path rules:
+#   * Relative paths are resolved against a base directory (noted per section),
+#     never against the current working directory. Absolute paths are used as-is.
+#   * No machine-specific absolute paths belong in this file.
+#
+# Environment variable overrides (see .env.example for the full list):
+#   DISCOVR_CONFIG_PATH, DISCOVR_PROJECT_ROOT, DISCOVR_SEED, DISCOVR_DATA_DIR,
+#   DISCOVR_MODELS_DIR, DISCOVR_EMBEDDING_MODEL, DISCOVR_API_HOST,
+#   DISCOVR_API_PORT, DISCOVR_LOG_LEVEL, DISCOVR_LOG_FORMAT, MLFLOW_TRACKING_URI
+# =============================================================================
+
+project:
+  name: DISCovr
+  version: 0.1.0
+  description: AI-Powered Personalized Marketplace Discovery & Ranking Engine
+  random_seed: 42
+
+# Top-level directories — relative to the project root.
+paths:
+  data_dir: data
+  models_dir: models
+  reports_dir: reports
+  logs_dir: logs
+
+# Dataset locations — relative to paths.data_dir.
+data:
+  raw_dir: raw
+  processed_dir: processed
+  synthetic_dir: synthetic
+
+  esci:
+    dir: raw/esci
+    examples_file: shopping_queries_dataset_examples.parquet
+    products_file: shopping_queries_dataset_products.parquet
+    sources_file: shopping_queries_dataset_sources.csv
+
+  amazon_reviews:
+    category: electronics
+    metadata_dir: raw/amazon_reviews/electronics/metadata
+    reviews_dir: raw/amazon_reviews/electronics/reviews
+    metadata_shard_count: 10
+    metadata_shard_template: "full-{index:05d}-of-{total:05d}.parquet"
+
+# Semantic embeddings — cache_dir is relative to paths.models_dir.
+embedding:
+  model_name: sentence-transformers/all-MiniLM-L6-v2
+  cache_dir: embeddings
+
+# Vector index — relative to paths.models_dir.
+faiss:
+  index_path: faiss/products.index
+
+# Experiment tracking — tracking_dir is relative to the project root.
+# MLFLOW_TRACKING_URI, when set, takes precedence over tracking_dir.
+mlflow:
+  tracking_dir: mlruns
+  experiment_name: discovr
+
+# Model serving (FastAPI / Uvicorn) — used from the serving phase onwards.
+api:
+  host: 127.0.0.1
+  port: 8000
+  reload: false
+
+# Logging — log_file is relative to paths.logs_dir.
+logging:
+  level: INFO          # DEBUG | INFO | WARNING | ERROR | CRITICAL
+  format: text         # text | json
+  console: true
+  log_file: discovr.log
+  max_bytes: 10485760  # 10 MiB per file before rotation
+  backup_count: 5
