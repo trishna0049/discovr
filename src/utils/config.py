@@ -369,6 +369,44 @@ class RetrievalConfig:
     search: SearchConfig
 
 
+# --------------------------------------------------------------------------- #
+# Semantic retrieval and hybrid fusion (Phase 4)
+# --------------------------------------------------------------------------- #
+SEMANTIC_INDEX_TYPES: frozenset[str] = frozenset({"flat", "sq_fp16"})
+FUSION_SOURCES: frozenset[str] = frozenset(
+    {"bm25_original", "bm25_corrected", "semantic_original", "semantic_corrected"}
+)
+
+
+@dataclass(frozen=True)
+class SemanticConfig:
+    """Phase 4 semantic index and search settings."""
+
+    model_revision: str
+    max_seq_length: int
+    encode_batch_size: int
+    torch_threads: int
+    build_workers: int
+    chunk_size: int
+    index_dir: Path
+    index_types: dict[str, str]
+    max_cached_indexes: int
+    verify_checksums_on_load: bool
+    candidate_depth: int
+    use_corrected_variant: bool
+    apply_brand_filter: bool
+
+
+@dataclass(frozen=True)
+class HybridConfig:
+    """Reciprocal Rank Fusion settings."""
+
+    rrf_k: float
+    candidate_depth: int
+    output_depth: int
+    source_weights: dict[str, float]
+
+
 @dataclass(frozen=True)
 class EmbeddingConfig:
     """Sentence-embedding model settings.
@@ -441,6 +479,8 @@ class AppConfig:
     experiments: ExperimentsConfig
     query: QueryConfig
     retrieval: RetrievalConfig
+    semantic: SemanticConfig
+    hybrid: HybridConfig
     embedding: EmbeddingConfig
     faiss: FaissConfig
     mlflow: MLflowConfig
@@ -915,6 +955,66 @@ def _build_retrieval(
     return cfg
 
 
+def _build_semantic(
+    section: Mapping[str, Any], models_dir: Path, locales: tuple[str, ...]
+) -> SemanticConfig:
+    """Validate the ``semantic`` section."""
+    w = "semantic"
+    index_s, search_s = _section(section, "index"), _section(section, "search")
+    types = _require(index_s, "types", f"{w}.index", _str_map)
+    missing = sorted(set(locales) - set(types))
+    bad = sorted(set(types.values()) - SEMANTIC_INDEX_TYPES)
+    if missing or bad:
+        raise ConfigError(
+            f"'{w}.index.types' must give one of {sorted(SEMANTIC_INDEX_TYPES)} for every "
+            f"retrieval locale; missing {missing}, invalid {bad}"
+        )
+    cfg = SemanticConfig(
+        model_revision=_require(section, "model_revision", w, str),
+        max_seq_length=_require(section, "max_seq_length", w, _positive_int),
+        encode_batch_size=_require(section, "encode_batch_size", w, _positive_int),
+        torch_threads=_require(section, "torch_threads", w, _positive_int),
+        build_workers=_require(section, "build_workers", w, _positive_int),
+        chunk_size=_require(section, "chunk_size", w, _positive_int),
+        index_dir=_resolve_path(models_dir, _require(index_s, "dir", f"{w}.index", str)),
+        index_types=types,
+        max_cached_indexes=_require(index_s, "max_cached_indexes", f"{w}.index", _positive_int),
+        verify_checksums_on_load=_require(
+            index_s, "verify_checksums_on_load", f"{w}.index", _to_bool
+        ),
+        candidate_depth=_require(search_s, "candidate_depth", f"{w}.search", _positive_int),
+        use_corrected_variant=_require(search_s, "use_corrected_variant", f"{w}.search", _to_bool),
+        apply_brand_filter=_require(search_s, "apply_brand_filter", f"{w}.search", _to_bool),
+    )
+    if cfg.max_seq_length > 512:
+        raise ConfigError(f"'{w}.max_seq_length' must be <= 512 (model limit)")
+    return cfg
+
+
+def _build_hybrid(section: Mapping[str, Any]) -> HybridConfig:
+    """Validate the ``hybrid`` section."""
+    w = "hybrid"
+    raw = _require(section, "source_weights", w, _str_map)
+    try:
+        weights = {k: float(v) for k, v in raw.items()}
+    except ValueError as exc:
+        raise ConfigError(f"'{w}.source_weights' must be numbers: {exc}") from exc
+    if set(weights) != FUSION_SOURCES or any(v < 0 for v in weights.values()):
+        raise ConfigError(
+            f"'{w}.source_weights' must give a non-negative weight for each of "
+            f"{sorted(FUSION_SOURCES)}"
+        )
+    cfg = HybridConfig(
+        rrf_k=_require(section, "rrf_k", w, float),
+        candidate_depth=_require(section, "candidate_depth", w, _positive_int),
+        output_depth=_require(section, "output_depth", w, _positive_int),
+        source_weights=weights,
+    )
+    if cfg.rrf_k < 0:
+        raise ConfigError(f"'{w}.rrf_k' must be >= 0")
+    return cfg
+
+
 def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) -> AppConfig:
     """Validate the merged document and build an :class:`AppConfig`."""
     project_s = _section(document, "project")
@@ -1043,6 +1143,11 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
         backup_count=_require(logging_s, "backup_count", "logging", int),
     )
 
+    retrieval = _build_retrieval(
+        _section(document, "retrieval"),
+        paths.models_dir,
+        set(_section(_section(document, "query"), "locales")),
+    )
     return AppConfig(
         config_path=config_path,
         project=project,
@@ -1051,11 +1156,11 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
         preprocessing=preprocessing,
         experiments=experiments,
         query=_build_query(_section(document, "query"), paths.models_dir),
-        retrieval=_build_retrieval(
-            _section(document, "retrieval"),
-            paths.models_dir,
-            set(_section(_section(document, "query"), "locales")),
+        retrieval=retrieval,
+        semantic=_build_semantic(
+            _section(document, "semantic"), paths.models_dir, retrieval.locales
         ),
+        hybrid=_build_hybrid(_section(document, "hybrid")),
         embedding=embedding,
         faiss=faiss,
         mlflow=mlflow,

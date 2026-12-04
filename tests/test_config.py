@@ -271,3 +271,41 @@ def test_invalid_retrieval_settings_raise(
     broken.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
     with pytest.raises(ConfigError, match=message):
         load_config(broken)
+
+
+def test_semantic_and_hybrid_settings_load(config: AppConfig) -> None:
+    s, h = config.semantic, config.hybrid
+    assert config.embedding.format_query("x") == "query: x"
+    assert config.embedding.format_passage("x") == "passage: x"
+    assert len(s.model_revision) == 40 and s.max_seq_length == 64
+    assert s.index_dir == config.paths.models_dir / "semantic"
+    assert set(s.index_types) == set(config.retrieval.locales)
+    assert s.use_corrected_variant and not s.apply_brand_filter
+    assert h.rrf_k == 60 and h.candidate_depth == 100
+    assert set(h.source_weights.values()) == {1.0}  # plain, unweighted RRF baseline
+
+
+@pytest.mark.parametrize(
+    ("section", "mutate", "message"),
+    [
+        ("semantic", lambda s: s["index"]["types"].pop("jp"), "types"),
+        ("semantic", lambda s: s["index"]["types"].update(us="hnsw"), "types"),
+        ("semantic", lambda s: s.update(max_seq_length=1024), "max_seq_length"),
+        ("semantic", lambda s: s.update(encode_batch_size=0), "encode_batch_size"),
+        ("semantic", lambda s: s["search"].update(candidate_depth=0), "candidate_depth"),
+        ("hybrid", lambda h: h.update(rrf_k=-1), "rrf_k"),
+        ("hybrid", lambda h: h["source_weights"].pop("bm25_corrected"), "source_weights"),
+        ("hybrid", lambda h: h["source_weights"].update(bm25_original=-0.5), "source_weights"),
+        ("hybrid", lambda h: h["source_weights"].update(other=1.0), "source_weights"),
+        ("hybrid", lambda h: h.update(output_depth=0), "output_depth"),
+    ],
+)
+def test_invalid_semantic_and_hybrid_settings_raise(
+    config: AppConfig, tmp_path: Path, section: str, mutate, message: str
+) -> None:
+    document = yaml.safe_load(config.config_path.read_text(encoding="utf-8"))
+    mutate(document[section])
+    broken = tmp_path / "broken.yaml"
+    broken.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ConfigError, match=message):
+        load_config(broken)

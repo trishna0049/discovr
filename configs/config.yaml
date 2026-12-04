@@ -326,6 +326,39 @@ retrieval:
     apply_brand_filter: false    # restrict to Phase 2 product-role brands (off by default)
     snippet_chars: 200
 
+# Phase 4 semantic retrieval (multilingual E5 + FAISS) and hybrid fusion.
+semantic:
+  # Pinned Hugging Face revision of embedding.model_name (recorded in every manifest).
+  model_revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+  # Passages use the Phase 3 BM25 document fields, truncated to this many tokens.
+  # Measured on this CPU: 64 tokens ~50 docs/s/process (cosine 0.975 vs the full
+  # 512-token document); 128 tokens ~26 docs/s. See reports/retrieval/semantic_report.md.
+  max_seq_length: 64
+  encode_batch_size: 32
+  torch_threads: 4              # per encoding process (more threads did not help here)
+  build_workers: 2              # parallel encoding processes (each loads the model)
+  chunk_size: 20000             # products per resumable embedding chunk
+  index:
+    dir: semantic               # relative to paths.models_dir; one sub-directory per locale
+    # "flat": exact inner product (float32). "sq_fp16": float16 scalar quantisation
+    # (half the memory, near-exact). US uses sq_fp16 because a float32 flat index
+    # (1.87 GB) does not fit the available RAM next to the BM25 index.
+    types: {us: sq_fp16, es: flat, jp: flat}
+    max_cached_indexes: 1
+    verify_checksums_on_load: false
+  search:
+    candidate_depth: 100        # neighbours retrieved per query variant
+    use_corrected_variant: true
+    apply_brand_filter: false
+
+hybrid:
+  rrf_k: 60                     # RRF(d) = sum_i w_i / (k + rank_i(d)); standard default
+  candidate_depth: 100          # ranks taken from each source list
+  output_depth: 100             # fused candidates kept (the pool for later re-ranking)
+  # Equal weights are the baseline; they are not tuned on validation data.
+  source_weights: {bm25_original: 1.0, bm25_corrected: 1.0, semantic_original: 1.0,
+                   semantic_corrected: 1.0}
+
 # Vector index — relative to paths.models_dir.
 faiss:
   index_path: faiss/products.index

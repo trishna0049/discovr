@@ -46,6 +46,15 @@ query = [
 retrieval = [
     "rank-bm25>=0.2.2,<0.3",  # reference implementation for tests; serving uses src/retrieval/bm25.py
 ]
+# Phase 4 semantic retrieval (CPU). transformers / huggingface-hub are bounded because
+# sentence-transformers 6 needs transformers 5 (an older stack breaks its import).
+semantic = [
+    "torch>=2.8,<3",
+    "sentence-transformers>=6.0,<7",
+    "transformers>=5.0,<6",
+    "huggingface-hub>=1.3,<3",
+    "faiss-cpu>=1.12,<2",
+]
 ml = [
     "scikit-learn>=1.7,<2",
     "rapidfuzz>=3.13,<4",
@@ -69,7 +78,7 @@ dashboard = [
     "streamlit>=1.48,<2",
     "plotly>=6.0,<8",
 ]
-all = ["discovr[data,query,retrieval,ml,tracking,serving,dashboard]"]
+all = ["discovr[data,query,retrieval,semantic,ml,tracking,serving,dashboard]"]
 
 [tool.setuptools.dynamic]
 version = { attr = "src.__version__" }

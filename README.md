@@ -3,13 +3,15 @@
 **AI-Powered Personalized Marketplace Discovery & Ranking Engine**
 
 ![Python](https://img.shields.io/badge/python-3.12-blue)
-![Status](https://img.shields.io/badge/status-Phase%202%3A%20query%20understanding-orange)
+![Status](https://img.shields.io/badge/status-Phase%204%3A%20hybrid%20retrieval-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Current status:** Phases 0–2 are complete (foundation, data engineering, rule-based
-> query understanding). **No retrieval method, trained ML model or API has been
-> implemented yet.** Except for query understanding, "Core ML capabilities" describes the
-> planned system. See [Implementation status](#13-current-implementation-status).
+> **Current status:** Phases 0–4 are complete (foundation, data engineering, rule-based
+> query understanding, BM25 retrieval, and semantic E5 + FAISS retrieval fused with BM25
+> by Reciprocal Rank Fusion). **No model has been trained and no ranking stage or API
+> exists yet**; the embedding model is used off the shelf. Rows of "Core ML capabilities"
+> without ✅ describe the planned system. See
+> [Implementation status](#13-current-implementation-status).
 
 ---
 
@@ -50,9 +52,9 @@ dataset.
 | Stage | Capability | Technique (✅ implemented, otherwise planned) |
 |---|---|---|
 | Query understanding ✅ | Normalisation, typo correction, brand / category / price / attribute intent | Unicode normalisation, RapidFuzz edit distance, catalogue-derived vocabularies, rules |
-| Lexical retrieval | Exact keyword and attribute matching | BM25 (`rank-bm25`) |
-| Semantic retrieval | Meaning-based matching across us / es / jp | Multilingual E5 embeddings (`intfloat/multilingual-e5-small`, `query:` / `passage:` prefixes) + FAISS ANN index |
-| Hybrid retrieval | Merge lexical and semantic candidates | Reciprocal Rank Fusion (RRF) |
+| Lexical retrieval ✅ | Exact keyword and attribute matching | BM25 (own NumPy CSR implementation; `rank-bm25` as test reference) |
+| Semantic retrieval ✅ | Meaning-based matching across us / es / jp | Multilingual E5 embeddings (`intfloat/multilingual-e5-small`, `query:` / `passage:` prefixes) + FAISS inner-product index per locale (exact flat; fp16 scalar quantisation for us) |
+| Hybrid retrieval ✅ | Merge lexical and semantic candidates | Reciprocal Rank Fusion (RRF, k = 60, equal weights) |
 | Ranking | Learn relevance from labelled data | XGBoost learning-to-rank (pairwise / LambdaMART) |
 | Personalisation | Adapt to user behaviour | Behavioural feature engineering (simulated users) |
 | Cold start | New users / new products | Popularity and content-based fallbacks |
@@ -144,7 +146,8 @@ flowchart LR
     DK -. packages .-> DASH
 ```
 
-*All components in this diagram are planned; none are implemented yet.*
+*Implemented: query understanding and hybrid retrieval (BM25, semantic E5 + FAISS, RRF),
+which produce the candidate pool. Everything from learning-to-rank onwards is planned.*
 
 ## 8. Project structure
 
@@ -161,7 +164,7 @@ Discovr/
 ├── src/
 │   ├── data/                # Data engineering (inventory.py: file checks)
 │   ├── query/               # Query understanding (Phase 2)
-│   ├── retrieval/           # BM25, dense, FAISS, fusion     (planned)
+│   ├── retrieval/           # BM25 (Phase 3), E5 + FAISS, RRF fusion (Phase 4)
 │   ├── personalization/     # User features, cold start      (planned)
 │   ├── ranking/             # Learning-to-rank               (planned)
 │   ├── evaluation/          # Ranking metrics, A/B sim       (planned)
@@ -177,7 +180,11 @@ Discovr/
 │   ├── profile_raw_data.py  # Phase 1 raw-data profiling
 │   ├── preprocess_data.py   # Phase 1 preprocessing pipeline
 │   ├── build_query_vocabulary.py        # Phase 2 vocabulary cache
-│   └── evaluate_query_understanding.py  # Phase 2 evaluation
+│   ├── evaluate_query_understanding.py  # Phase 2 evaluation
+│   ├── build_bm25_index.py              # Phase 3 BM25 indexes
+│   ├── evaluate_bm25.py                 # Phase 3 evaluation
+│   ├── build_semantic_index.py          # Phase 4 E5 + FAISS indexes
+│   └── evaluate_hybrid_retrieval.py     # Phase 4 BM25 vs semantic vs hybrid
 ├── tests/                   # Pytest suite
 ├── logs/                    # Runtime logs (git-ignored)
 ├── .env.example             # Optional environment overrides
@@ -237,7 +244,8 @@ pip install -e ".[dev]"
 pip install -e ".[data]"        # Phase 1: pandas, numpy, pyarrow
 pip install -e ".[query]"       # Phase 2: rapidfuzz, pydantic
 pip install -e ".[retrieval]"   # Phase 3: rank-bm25 (reference implementation in tests)
-pip install -e ".[ml]"          # retrieval & ranking: torch, faiss-cpu, xgboost, ...
+pip install -e ".[semantic]"    # Phase 4: torch (CPU), sentence-transformers, faiss-cpu
+pip install -e ".[ml]"          # ranking: scikit-learn, xgboost, ...
 pip install -e ".[tracking]"    # mlflow
 pip install -e ".[serving]"     # fastapi, uvicorn, pydantic, sqlalchemy
 pip install -e ".[dashboard]"   # streamlit, plotly
@@ -260,8 +268,12 @@ pip install -e . --no-deps
 - **Docker / Linux:** on Linux the default PyTorch wheel bundles CUDA (multiple GB).
   The Dockerfile (later phase) will install from
   `https://download.pytorch.org/whl/cpu` to keep images small.
-- **Hugging Face cache:** Sentence Transformer models download to
-  `%USERPROFILE%\.cache\huggingface` by default. Set `HF_HOME` to keep them on another drive.
+- **Hugging Face cache:** the embedding model is cached in `models/embeddings/`
+  (`embedding.cache_dir`, git-ignored) at the revision pinned in `semantic.model_revision`;
+  it is downloaded only if it is not cached yet.
+- **transformers version:** `sentence-transformers` 6 needs `transformers` 5. Installing
+  packages that pin an older `transformers` (e.g. `optimum`) breaks its import; run
+  `pip check` after adding ML packages.
 - **Long paths:** if installs fail with path-length errors, enable Windows long-path support.
 
 ## 11. Testing
@@ -570,6 +582,152 @@ Lexical only (no synonyms, stemming or semantics); Japanese bigrams are a baseli
 segmentation; no price filter (no catalogue price); category not used; brand filter off by
 default; metrics are lower bounds because ESCI judges ~20 products per query.
 
+## 11d. Phase 4 semantic and hybrid retrieval
+
+Dense retrieval with a multilingual E5 encoder and one FAISS index per locale, fused with
+the Phase 3 BM25 results by Reciprocal Rank Fusion (RRF). The fused list is the candidate
+pool for the later learning-to-rank stage. The Phase 2 query processing and Phase 3 BM25
+scoring are reused unchanged.
+
+```python
+from src.retrieval import search_hybrid, search_semantic
+
+dense = search_semantic("wireless earbuds for running", locale="us", top_k=10)
+hybrid = search_hybrid("wireless earbuds for running", locale="us", top_k=10)
+for hit in hybrid.results:
+    print(hit.rank, hit.product_id, round(hit.rrf_score, 4), sorted(hit.sources), hit.title)
+```
+
+### Architecture (`src/retrieval/`)
+
+```mermaid
+flowchart LR
+    Q([Query]) --> P2[Phase 2<br/>StructuredQuery]
+    P2 -- retrieval_query --> B1[BM25 top 100]
+    P2 -- corrected variant --> B2[BM25 top 100]
+    P2 -- retrieval_query --> S1[E5 + FAISS top 100]
+    P2 -- corrected variant --> S2[E5 + FAISS top 100]
+    B1 & B2 & S1 & S2 --> RRF[RRF<br/>k = 60, equal weights]
+    RRF --> C([Fused candidates<br/>top 100, per-source provenance])
+```
+
+| Module | Responsibility |
+|---|---|
+| `embedding.py` | `TextEmbedder`: loads the pinned E5 model, adds `query: ` / `passage: ` prefixes, L2-normalises and checks unit norm |
+| `semantic_index.py` | Resumable chunked encoding with parallel worker processes, FAISS index build, atomic publish, manifest with model signature and SHA-256 checksums, validated loading |
+| `semantic.py` | `SemanticSearchEngine` / `search_semantic()`: original + corrected variants searched separately, merged by best cosine |
+| `fusion.py` | `reciprocal_rank_fusion()`: pure function, no I/O; deterministic tie-breaking; keeps every source's rank and raw score |
+| `hybrid.py` | `HybridSearchEngine` / `search_hybrid()`: builds the four source lists and fuses them; `candidate_lists()` exposes them for later re-ranking |
+| `hybrid_results.py` | Pydantic `SemanticSearchResponse`, `HybridSearchResponse`, `HybridProduct` (`rrf_score` plus `sources` with rank and score per list) |
+| `hybrid_evaluation.py`, `hybrid_report.py` | Validation evaluation of BM25 vs semantic vs hybrid, paired bootstrap intervals, ablations, latency, Markdown report |
+
+### Embeddings and indexes
+
+* **Model:** `intfloat/multilingual-e5-small` (384 dimensions), Hugging Face revision pinned
+  in `semantic.model_revision`, CPU only. Passages are cut to 64 tokens
+  (`semantic.max_seq_length`). This was a speed choice: 64 tokens kept a cosine of 0.975 to
+  the full 512-token embedding at about twice the throughput of 128 tokens. No fine-tuning.
+* **Documents:** exactly the Phase 3 BM25 documents (title, brand without placeholders,
+  colour, bullet points; one per product and locale). No labels or query text are used.
+* **Similarity:** inner product on unit vectors (= cosine).
+* **Index types:** `semantic.index.types`. es and jp use exact `IndexFlatIP`. us uses
+  float16 scalar quantisation (`sq_fp16`) because a float32 flat index (1.87 GB) did not fit
+  in RAM next to the BM25 index.
+
+| Locale | Vectors | Index | Files on disk (index + embeddings + ids) | Load time | Checksums |
+|---|---|---|---|---|---|
+| us | 1,215,854 | `sq_fp16` | 2,872 MB | 1.6 s | ✅ verified |
+| es | 260,011 | `flat` | 815 MB | 0.4 s | ✅ verified |
+| jp | 339,059 | `flat` | 1,063 MB | 1.2 s | ✅ verified |
+
+Indexes live in `models/semantic/<locale>/`, and the model cache in `models/embeddings/`.
+Both are git-ignored. Encoding at 64 tokens ran at about 38 products/s per worker
+process (2 workers × 4 threads). A build is resumable: finished chunks are kept in
+`models/semantic/.work/` and reused after an interruption.
+
+```powershell
+python scripts/build_semantic_index.py build                  # all locales (skips valid ones)
+python scripts/build_semantic_index.py build --locale jp      # one locale; resumes finished chunks
+python scripts/build_semantic_index.py stop --locale jp       # controlled stop of a running build
+python scripts/build_semantic_index.py inspect --verify       # manifests + SHA-256 checksums
+python scripts/build_semantic_index.py load --locale es --query "zapatillas nike"
+python scripts/evaluate_hybrid_retrieval.py                   # validation evaluation -> reports/retrieval/
+```
+
+On Windows, set `PYTHONIOENCODING=utf-8` before `load` with a Japanese query. Otherwise
+the console's cp1252 encoding cannot print the results.
+
+### Hybrid fusion (RRF)
+
+`RRF(d) = Σ_i w_i / (k + rank_i(d))` over the source lists that contain `d`, with
+`hybrid.rrf_k = 60` and all `hybrid.source_weights = 1.0`. Up to four lists of 100
+candidates each are used: BM25 and semantic, each for the original Phase 2
+`retrieval_query` and, when Phase 2 produced one, the `corrected_query_variant`. Only
+ranks are fused, because BM25 scores and cosines are on unrelated scales. Raw scores are
+kept as provenance. The top 100 fused candidates are kept (`hybrid.output_depth`). These
+settings are the standard defaults, fixed before evaluation and not tuned on validation
+results.
+
+### Evaluation results (validation split)
+
+`scripts/evaluate_hybrid_retrieval.py` reads only the Phase 1 **validation** split. The
+code refuses `test`, and the official test split was not read. Metrics and the relevance
+definition are the same as Phase 3 (relevant = E; graded NDCG gains E 1.0, S 0.1,
+C 0.01, I 0.0). Unjudged products count as non-relevant, so absolute values are lower
+bounds. This affects dense retrieval most, because it surfaces more products that ESCI
+never judged. `bm25` is the unchanged Phase 3 system.
+
+| Locale | Queries | System | NDCG@10 | Recall@10 | Recall@100 | MRR@10 | HitRate@10 |
+|---|---|---|---|---|---|---|---|
+| us | 7,489 | BM25 | 0.3281 | 0.2611 | 0.5524 | 0.4784 | 0.6986 |
+| | | Semantic | 0.3542 | 0.2780 | 0.5987 | 0.5244 | 0.7547 |
+| | | **Hybrid RRF** | **0.3801** | **0.3016** | **0.6312** | **0.5456** | **0.7777** |
+| es | 1,133 | BM25 | 0.3537 | 0.2609 | 0.5551 | 0.5094 | 0.7343 |
+| | | Semantic | 0.3877 | 0.2809 | 0.6016 | 0.5677 | 0.8005 |
+| | | **Hybrid RRF** | **0.4163** | **0.3062** | **0.6496** | **0.5889** | **0.8332** |
+| jp | 1,345 | BM25 | 0.4141 | 0.3085 | 0.6078 | 0.5579 | 0.7710 |
+| | | Semantic | 0.4123 | 0.3022 | 0.6095 | 0.5747 | 0.7866 |
+| | | **Hybrid RRF** | **0.4643** | **0.3401** | **0.6597** | **0.6278** | **0.8305** |
+
+Hybrid minus BM25 (paired bootstrap, 1,000 resamples, 95% interval):
+
+| Locale | NDCG@10 | Recall@100 |
+|---|---|---|
+| us | +0.0520 [+0.0487, +0.0553] | +0.0788 [+0.0749, +0.0828] |
+| es | +0.0626 [+0.0523, +0.0724] | +0.0946 [+0.0839, +0.1071] |
+| jp | +0.0502 [+0.0403, +0.0584] | +0.0519 [+0.0434, +0.0601] |
+
+What the measurements show:
+
+* Hybrid RRF scores above both single systems on every metric shown, in all three
+  locales. None of the intervals above includes zero.
+* Semantic-only beats BM25 in us and es. In jp they are indistinguishable (NDCG@10
+  difference −0.0018 [−0.0165, +0.0110]). Even so, fusing them gains +0.05 NDCG@10,
+  because the two systems find different products: only about 28–29% of their top-100
+  lists overlap.
+* Semantic search returned results for every query. BM25 returned nothing for 23 us,
+  14 es and 3 jp queries.
+* Hybrid end-to-end latency, single query, warm indexes, p50 / p95: es 58 / 76 ms,
+  jp 77 / 106 ms, **us 671 / 708 ms**. On us, FAISS search alone takes 588 ms p50. The
+  `sq_fp16` index decodes vectors at search time. In the batched ablation it took
+  96.5 ms per query against 12.2 ms for exact float32 search over the same embeddings,
+  with 99.9% top-100 overlap. Index settings were kept as configured. The fp16 index
+  trades speed for memory on this machine.
+* Ablations (RRF k ∈ {10, 30, 60, 100}, semantic depth ∈ {20, 50, 100, 200}, exact vs
+  quantised index) are reported side by side. No setting was selected from them.
+
+Full tables (small-version subset, original vs corrected query, ablations, coverage,
+latency, memory) are in
+[`reports/retrieval/semantic_report.md`](reports/retrieval/semantic_report.md). Raw
+numbers are in [`reports/retrieval/hybrid_evaluation.json`](reports/retrieval/hybrid_evaluation.json).
+
+### Known limitations
+
+Off-the-shelf encoder (no ESCI fine-tuning); passages truncated to 64 tokens, so bullet
+points are cut most. us uses quantised search, which is slower on this CPU (see above).
+Unjudged products depress the absolute metrics, dense retrieval's most of all. Same filter
+limits as Phase 3: no price, category unused, brand filter off by default.
+
 ## 12. Development roadmap
 
 | Phase | Scope | Status |
@@ -578,7 +736,7 @@ default; metrics are lower bounds because ESCI judges ~20 products per query.
 | 1 | Data engineering: profiling, streamed cleaning, leakage-safe query splits, ID-overlap analysis | ✅ Complete |
 | 2 | Query understanding: normalisation, typo correction, brand / category / price / attribute extraction | ✅ Complete |
 | 3 | BM25 keyword retrieval: locale indexes, query variants, validation evaluation | ✅ Complete |
-| 4 | Semantic retrieval (multilingual E5 + FAISS, evaluated per locale) and hybrid RRF fusion with BM25 | ⏳ Planned |
+| 4 | Semantic retrieval (multilingual E5 + FAISS, evaluated per locale) and hybrid RRF fusion with BM25 | ✅ Complete |
 | 5 | Learning-to-rank with XGBoost; ranking metrics | ⏳ Planned |
 | 6 | Personalisation: simulated user behaviour, behavioural features, cold start | ⏳ Planned |
 | 7 | Offline evaluation, A/B simulation, MLflow experiment tracking | ⏳ Planned |
@@ -620,11 +778,18 @@ default; metrics are lower bounds because ESCI judges ~20 products per query.
 - `search_products()` / `BM25SearchEngine` on top of the Phase 2 structured query, with original + corrected query variants and deterministic merging.
 - Validation-split evaluation per locale and for the small version (`reports/retrieval/`).
 
+**Implemented (Phase 4 — semantic and hybrid retrieval)**
+
+- Multilingual E5 embeddings (pinned revision, `query:` / `passage:` prefixes, L2-normalised) over the Phase 3 BM25 documents (`src/retrieval/embedding.py`).
+- One FAISS index per locale (exact flat for es / jp, fp16 scalar quantisation for us), built with resumable chunked encoding and parallel workers, published atomically with checksummed manifests (`src/retrieval/semantic_index.py`, `scripts/build_semantic_index.py`). All three indexes are built and verified.
+- `search_semantic()` and `search_hybrid()`: Reciprocal Rank Fusion of BM25 and semantic lists for the original and corrected query variants, with per-source provenance (`src/retrieval/semantic.py`, `fusion.py`, `hybrid.py`).
+- Validation-split comparison of BM25, semantic and hybrid per locale, with bootstrap intervals, ablations and latency (`scripts/evaluate_hybrid_retrieval.py`, `reports/retrieval/semantic_report.md`). Hybrid improves NDCG@10 over BM25 by +0.050 to +0.063 in every locale.
+
 **Not yet implemented**
 
-Embeddings, FAISS, hybrid fusion, learning-to-rank,
-personalisation, cold-start handling, evaluation metrics, A/B simulation, MLflow
-tracking, the API, the dashboard and Docker packaging. No model has been trained.
+Learning-to-rank, personalisation, cold-start handling, A/B simulation, MLflow
+tracking, the API, the dashboard and Docker packaging. No model has been trained (the
+embedding model is used off the shelf).
 
 ## License
 
