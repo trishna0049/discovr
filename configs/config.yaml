@@ -436,11 +436,19 @@ mlflow:
   tracking_dir: mlruns
   experiment_name: discovr
 
-# Model serving (FastAPI / Uvicorn) — used from the serving phase onwards.
+# Phase 6 application: FastAPI backend (src/api) + Streamlit frontend (dashboard/app.py).
+# The API serves the existing Phase 5 PersonalizedRanker; it never builds indexes,
+# vocabularies or models (missing artefacts are reported by GET /health instead).
 api:
   host: 127.0.0.1
   port: 8000
   reload: false
+  # Indexes loaded once at startup. All three need roughly 3-4 GB of RAM (FAISS indexes
+  # are held in memory; BM25 arrays are memory-mapped). A locale left out here is
+  # loaded on its first request. Env override: DISCOVR_API_PRELOAD_LOCALES=us,es
+  preload_locales: [us, es, jp]
+  results_per_query: 10
+  max_query_chars: 200        # longer queries are rejected with HTTP 422
 
 # Logging — log_file is relative to paths.logs_dir.
 logging:

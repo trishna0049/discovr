@@ -3,14 +3,16 @@
 **AI-Powered Personalized Marketplace Discovery & Ranking Engine**
 
 ![Python](https://img.shields.io/badge/python-3.12-blue)
-![Status](https://img.shields.io/badge/status-Phase%205%3A%20learning--to--rank-orange)
+![Status](https://img.shields.io/badge/status-Phase%206%3A%20API%20%26%20UI-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Current status:** Phases 0–5 are complete (foundation, data engineering, rule-based
+> **Current status:** Phases 0–6 are implemented: foundation, data engineering, rule-based
 > query understanding, BM25 retrieval, semantic E5 + FAISS retrieval fused with BM25 by
-> Reciprocal Rank Fusion, and an XGBoost learning-to-rank stage with personalisation on
-> **simulated** users and cold-start fallback). There is no API or dashboard yet. Rows of
-> "Core ML capabilities" without ✅ describe the planned system. See
+> Reciprocal Rank Fusion, an XGBoost learning-to-rank stage with personalisation on
+> **simulated** users and cold-start fallback, and (Phase 6) a FastAPI search API, a
+> Streamlit search UI and a Docker Compose setup for **local** use. The application is
+> not publicly deployed. Rows of "Core ML capabilities" without ✅ describe the planned
+> system. See [Phase 6](#11f-phase-6-api-user-interface-and-local-deployment) and
 > [Implementation status](#13-current-implementation-status).
 
 ---
@@ -60,7 +62,7 @@ dataset.
 | Cold start ✅ | New users / new products | Non-personalised ranker (then RRF) for users without history; missing (not zero) popularity for new products |
 | Evaluation ✅ (offline; A/B planned) | Offline quality measurement | NDCG@10, MRR@10, Recall@10, Hit rate@10 with paired bootstrap intervals; A/B simulation planned |
 | Experimentation | Reproducible comparisons | MLflow tracking |
-| Serving | Online inference | FastAPI + Uvicorn |
+| Serving ✅ (local) | Online inference | FastAPI + Uvicorn search API; Streamlit search UI; Docker Compose |
 | Monitoring | Operational visibility | Streamlit + Plotly dashboard |
 
 ## 5. Technology stack
@@ -70,8 +72,8 @@ dataset.
 | Core | Python 3.12, Pandas, NumPy, PyArrow |
 | ML / NLP | Scikit-learn, RapidFuzz, rank-bm25, Sentence Transformers, PyTorch (CPU), FAISS (CPU), XGBoost |
 | Experimentation | MLflow, custom ranking metrics |
-| Backend | FastAPI, Uvicorn, Pydantic, SQLite, SQLAlchemy |
-| Dashboard | Streamlit, Plotly |
+| Backend | FastAPI, Uvicorn, Pydantic (SQLite / SQLAlchemy planned) |
+| Frontend / dashboard | Streamlit, httpx (Plotly planned for monitoring) |
 | Engineering | Pytest, Ruff, Docker, Docker Compose, Git |
 
 ## 6. Dataset sources and attribution
@@ -147,8 +149,11 @@ flowchart LR
 ```
 
 *Implemented: query understanding, hybrid retrieval (BM25, semantic E5 + FAISS, RRF),
-candidate generation and XGBoost learning-to-rank with simulated-user features and
-cold-start fallbacks. MLflow, the API, the dashboard and Docker are planned.*
+candidate generation, XGBoost learning-to-rank with simulated-user features and
+cold-start fallbacks, a FastAPI search API serving that pipeline, a Streamlit search UI
+and Docker Compose for local use. MLflow, the monitoring dashboard and any hosted
+deployment are planned. The Phase 6 request flow is shown in
+[section 11f](#11f-phase-6-api-user-interface-and-local-deployment).*
 
 ## 8. Project structure
 
@@ -170,9 +175,10 @@ Discovr/
 │   ├── ranking/             # Features, XGBRanker, cold start, evaluation (Phase 5)
 │   ├── evaluation/          # A/B simulation                 (planned)
 │   ├── experiments/         # MLflow tracking                (planned)
-│   ├── api/                 # FastAPI serving                (planned)
+│   ├── api/                 # FastAPI app, schemas, service, HTTP client (Phase 6)
 │   └── utils/               # config.py · logger.py · seed.py
-├── dashboard/               # Streamlit app                  (planned)
+├── dashboard/
+│   └── app.py               # Streamlit search UI (Phase 6)
 ├── models/                  # Trained models & indexes (git-ignored)
 ├── notebooks/               # Exploratory analysis
 ├── reports/                 # Evaluation reports & figures
@@ -191,6 +197,8 @@ Discovr/
 │   └── evaluate_personalized_ranking.py # Phase 5 RRF vs model A vs model B
 ├── tests/                   # Pytest suite
 ├── logs/                    # Runtime logs (git-ignored)
+├── Dockerfile               # api + frontend image targets (Phase 6)
+├── docker-compose.yml       # local backend + frontend (Phase 6)
 ├── .env.example             # Optional environment overrides
 ├── pyproject.toml           # Packaging, pytest and ruff config
 ├── requirements.txt         # Full planned dependency manifest
@@ -251,8 +259,8 @@ pip install -e ".[retrieval]"   # Phase 3: rank-bm25 (reference implementation i
 pip install -e ".[semantic]"    # Phase 4: torch (CPU), sentence-transformers, faiss-cpu
 pip install -e ".[ml]"          # Phase 5 ranking: xgboost (plus scikit-learn, ...)
 pip install -e ".[tracking]"    # mlflow
-pip install -e ".[serving]"     # fastapi, uvicorn, pydantic, sqlalchemy
-pip install -e ".[dashboard]"   # streamlit, plotly
+pip install -e ".[serving]"     # Phase 6: fastapi, uvicorn, httpx (+ sqlalchemy, unused yet)
+pip install -e ".[dashboard]"   # Phase 6: streamlit (+ plotly, unused yet)
 
 # Or everything at once
 pip install -r requirements.txt
@@ -270,8 +278,8 @@ pip install -e . --no-deps
 - **FAISS:** `faiss-cpu` publishes Windows wheels for Python 3.10–3.14 on PyPI, so
   conda is not required. GPU FAISS is not available on Windows via pip and is not needed.
 - **Docker / Linux:** on Linux the default PyTorch wheel bundles CUDA (multiple GB).
-  The Dockerfile (later phase) will install from
-  `https://download.pytorch.org/whl/cpu` to keep images small.
+  The [`Dockerfile`](Dockerfile) installs from `https://download.pytorch.org/whl/cpu`
+  to keep the image smaller.
 - **Hugging Face cache:** the embedding model is cached in `models/embeddings/`
   (`embedding.cache_dir`, git-ignored) at the revision pinned in `semantic.model_revision`;
   it is downloaded only if it is not cached yet.
@@ -925,6 +933,218 @@ and raw numbers in [`reports/ranking/ranking_evaluation.json`](reports/ranking/r
   3,000-query sample.
 - The offline A/B simulation and MLflow tracking are deferred.
 
+## 11f. Phase 6 API, user interface and local deployment
+
+Phase 6 connects the existing pipeline to a small application. It adds **no new search
+or ranking logic**: the API calls the Phase 2 `process_query()` and the Phase 5
+`PersonalizedRanker`, which runs the Phase 4 hybrid retrieval and the XGBoost models.
+Everything runs **locally** (virtual environment or Docker Compose). Nothing is
+publicly deployed.
+
+### Architecture and request flow
+
+```mermaid
+flowchart LR
+    UI[Streamlit UI<br/>dashboard/app.py] -- HTTP JSON --> API[FastAPI<br/>src/api]
+    API --> QP["process_query()<br/>Phase 2"]
+    QP --> PR["PersonalizedRanker.search()<br/>Phase 5"]
+    PR --> HY[Hybrid retrieval<br/>BM25 + E5/FAISS + RRF, Phase 4]
+    HY --> PR
+    PR --> ST{Strategy}
+    ST -->|>= 3 interactions| B[Model B<br/>personalised]
+    ST -->|anonymous / cold / sparse| A[Model A<br/>non-personalised]
+    ST -->|no model, or scoring error| R[Hybrid RRF order]
+    B & A & R --> API
+```
+
+1. `POST /search` validates the request (query, `us`/`es`/`jp` locale, optional simulated user id).
+2. The service resolves the user. An unknown id, or a simulated user of another locale, is searched anonymously and the response says why.
+3. `process_query()` builds the `StructuredQuery`: normalised query, typo-corrected variant, brand, category and price.
+4. `PersonalizedRanker.search()` retrieves the hybrid top 100 (BM25 and semantic lists for the original and corrected variants, fused with RRF). It then picks the ranking strategy and re-ranks.
+5. The API returns the top 10 with scores, retrieval provenance, the ranking method, any fallback reason and timings.
+
+| Module | Role |
+|---|---|
+| `src/api/main.py` | Application factory, startup (lifespan) loading, error handlers, `python -m src.api.main` |
+| `src/api/routes.py` | `GET /health`, `GET /users`, `POST /search` |
+| `src/api/dependencies.py` | `SearchService`: loads components once, records their verified state, wraps the pipeline |
+| `src/api/schemas.py` | Pydantic request / response models |
+| `src/api/client.py` | Small `httpx` client used by the UI (no FastAPI / ML imports) |
+| `dashboard/app.py` | Streamlit search UI |
+
+**Loading.** Everything is loaded once at startup, before the server accepts requests:
+- the cached query vocabulary;
+- the E5 encoder;
+- the BM25 and FAISS indexes of every locale in `api.preload_locales`;
+- both XGBoost models;
+- the simulated users and interactions;
+- the us category lookup.
+
+This takes about 35 s on the development laptop. Each preloaded locale then runs one warm-up search through the whole pipeline. Nothing is ever built or trained at startup: the vocabulary build is disabled for serving, and a missing or corrupted artefact is *reported* by `/health`, never replaced. With all three locales the API process uses about **4 GB of RAM**. Set `DISCOVR_API_PRELOAD_LOCALES=us` to preload fewer locales; the others then load on their first request. Requests are served one at a time (a lock around the pipeline), which is enough for a local demo.
+
+### Endpoints
+
+| Endpoint | Description |
+|---|---|
+| `GET /health` | Status of each component and locale, as verified while loading (`ok` / `degraded` / `unavailable` / `not_loaded`). Overall `ok`, or `degraded` when a fallback is in use (HTTP 200); `unavailable` when nothing can search (HTTP 503). |
+| `GET /users?locale=us` | Selectable simulated users: id, locale, segment, observable interaction count and whether they qualify for personalisation. Latent (ground-truth) preferences are never exposed. |
+| `POST /search` | The search. `422` for invalid input (empty or over 200 characters, unknown locale, malformed user id, extra fields); `503` if the locale or the query processor is unavailable; `500` with a generic message for unexpected errors (details only in the server log). |
+| `GET /docs` | Interactive OpenAPI documentation (FastAPI). |
+
+### Example request and response
+
+```powershell
+curl.exe -s -X POST http://127.0.0.1:8000/search -H "Content-Type: application/json" `
+  -d '{\"query\": \"wireless earbuds\", \"locale\": \"us\", \"user_id\": \"sim-us-00299\"}'
+```
+
+Real response from the local API (abbreviated to 1 of the 10 results):
+
+```json
+{
+  "query": {
+    "original_query": "wireless earbuds",
+    "normalised_query": "wireless earbuds",
+    "retrieval_query": "wireless earbuds",
+    "corrected_query_variant": null,
+    "corrections": [],
+    "language": "en",
+    "brand": null,
+    "category": "Earbud Headphones",
+    "price_filter": null
+  },
+  "locale": "us",
+  "user": {"requested_user_id": "sim-us-00299", "recognised": true, "user_locale": "us",
+           "segment": "established", "history_interactions": 70},
+  "candidates_retrieved": 100,
+  "ranking_method": "personalized",
+  "personalization_applied": true,
+  "fallback_reason": null,
+  "results": [
+    {
+      "rank": 1,
+      "product_id": "B087243CPK",
+      "title": "Wireless Earbuds for iPhone Android Bluetooth 5.0 Earbuds wi...",
+      "brand": "EARTEANA",
+      "score": 0.43463,
+      "score_type": "xgboost",
+      "rrf_rank": 1,
+      "rrf_score": 0.0267094,
+      "retrieval_sources": {
+        "bm25_original": {"rank": 18, "score": 18.207547},
+        "semantic_original": {"rank": 12, "score": 0.906307}
+      }
+    }
+  ],
+  "timing_ms": {"query_processing": 0.922, "retrieval": 1358.897, "ranking": 350.634,
+                "lookup": 50.583, "total": 1761.449},
+  "processing_time_ms": 1761.449,
+  "notice": "User IDs, interaction histories and personalisation refer to SIMULATED users (Phase 5); they are not real customer behaviour."
+}
+```
+
+Each result's fields:
+- **Product fields** come from the processed ESCI catalogue: id, title and brand.
+- **`score`** is the final ranking score. It is the XGBoost score, or the RRF score when the hybrid order is used; `score_type` says which.
+- **`rrf_rank`** is the product's position in the Phase 4 hybrid order.
+- **`retrieval_sources`** gives the rank and raw score in each BM25 / semantic list.
+- **No price, image or URL:** the catalogue has none. A price phrase in a query (e.g. `laptop under $500`) is reported in `query.price_filter` with `"applied": false`.
+
+Typical latency on the development laptop (CPU) is about 0.1 to 0.4 s for es / jp and 0.7 to 1.8 s for us. Most of the us time is BM25 over 1.2 million products.
+
+### Supported locales
+
+| Locale | UI label | Query language | Typo correction | Category extraction |
+|---|---|---|---|---|
+| `us` | English (US) | en | yes | yes (Amazon Electronics categories) |
+| `es` | Spanish (ES) | es | no | no |
+| `jp` | Japanese (JP) | ja | no | no |
+
+These capabilities are those of Phase 2 (`query.locales` in the config).
+
+### Personalisation and cold start
+
+The strategy is chosen by the unchanged Phase 5 `PersonalizedRanker`. The API adds only the user-id rules (rows 5 and 6 below).
+
+| Situation | Ranking used | `fallback_reason` (example) |
+|---|---|---|
+| Simulated user of the request's locale with ≥ 3 interactions (`personalization.min_history_interactions`) | Model B (personalised) | none |
+| Anonymous request (no user id) | Model A (non-personalised) | `anonymous user (no history)` |
+| Simulated user with no interactions (cold) | Model A | `cold-start user (no history)` |
+| Simulated user with 1–2 interactions (sparse) | Model A | `sparse history (2 < 3 interactions)` |
+| Id that is not a simulated user | Model A, as anonymous | `user_id 'x' is not a known simulated user, so the search ran anonymously; ...` |
+| Simulated user of another locale | Model A, as anonymous | `sim-us-00299 is a simulated us user; personalisation is only used in the user's own locale, ...` |
+| A model file missing or corrupted | The next fallback (B → A → RRF) | e.g. `...; no ranking model available` |
+| Model scoring fails at request time | Hybrid RRF order | `ranking error: <ExceptionType>` |
+
+- **Read-only data:** searches never write interactions. The simulated data under `data/synthetic/` is only read.
+- **Simulated users only:** every user id refers to a *simulated* user.
+- **No claim of better relevance:** in the Phase 5 evaluation, model B and model A were broadly comparable overall (no detectable NDCG@10 difference in any locale). The application shows personalisation working mechanically. It does not claim that personalisation improves real-world relevance.
+
+### Running locally (virtual environment)
+
+Prerequisites:
+- the Phase 1–5 artefacts: the query vocabulary under `models/query/`, the BM25 and FAISS indexes under `models/bm25/` and `models/semantic/`, the E5 model in `models/embeddings/`, the ranking models under `models/ranking/`, and the simulated data under `data/synthetic/interactions/`;
+- the Phase 1 processed files under `data/processed/`, which the indexes check by size and modification time;
+- about 4 GB of free RAM.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[data,query,semantic,ml,serving,dashboard]"
+
+# Terminal 1 - backend (host / port from configs/config.yaml -> api)
+python -m src.api.main            # or: uvicorn src.api.main:app --port 8000
+# wait for "Application startup complete", then check:
+curl.exe http://127.0.0.1:8000/health
+
+# Terminal 2 - frontend
+streamlit run dashboard/app.py    # opens http://localhost:8501
+```
+
+The UI calls `http://127.0.0.1:8000` by default. Set `DISCOVR_API_URL` to use another backend.
+
+### Running with Docker
+
+Requires Docker Desktop with about 6 GB of memory available to its VM.
+
+```powershell
+docker compose up --build         # first build downloads PyTorch CPU etc. (10-20 minutes)
+# the API loads for about 45 s; the UI starts once its health check passes
+# UI:  http://localhost:8501      API: http://localhost:8000/docs
+docker compose down
+```
+
+- **`Dockerfile` targets:** `api` (Python 3.12 slim with CPU PyTorch, FAISS, XGBoost and FastAPI) and `frontend` (Streamlit and httpx only).
+- **Read-only mounts:** `docker-compose.yml` bind-mounts `models/`, `data/processed/` and `data/synthetic/` read-only, so the containers cannot change them. `data/processed` is mounted only because the saved indexes check the size and modification time of the files they were built from; their contents are not read.
+- **No downloads at run time:** the E5 model is used from the mounted cache (`HF_HUB_OFFLINE=1`).
+- **Startup order:** the frontend waits until the API health check passes (`GET /health` → HTTP 200). Both ports bind to `127.0.0.1` only.
+- **Fewer locales:** `$env:DISCOVR_API_PRELOAD_LOCALES = "us"; docker compose up` preloads only us.
+
+### Tests
+
+`tests/test_api.py`, `tests/test_frontend.py` and `tests/api_fixtures.py` cover:
+- health states;
+- valid searches in every locale;
+- the response schema;
+- validation errors;
+- anonymous, established, sparse, cold, unknown and other-locale users;
+- missing or corrupted models and scoring failures (fallback to hybrid RRF);
+- an unavailable locale index, lazy locale loading and missing simulated users;
+- empty results and hidden internal errors;
+- the UI (rendering, user selection, empty state, unreachable backend).
+
+The unit tests use a fake ranker. The integration tests run the real Phase 4/5 code over tiny temporary indexes with a hashing encoder and toy models, so no large index or model is loaded.
+
+### Known limitations
+
+- **Personalisation:** simulated users only. Personalisation is not shown to improve real relevance (see Phase 5).
+- **Catalogue fields:** no prices, images or product URLs exist in the catalogue, so none are shown. Price expressions are parsed but not applied.
+- **Concurrency:** requests are processed one at a time. This is a local demo service, not tuned for concurrency or throughput.
+- **Startup:** about 35 s and about 4 GB of RAM with all locales preloaded.
+- **Health:** `/health` reflects what was verified at startup (and at lazy locale loads). It is not continuous monitoring.
+- **Typo correction:** inherits the Phase 2 limits, e.g. `wireles mouse` is not corrected, while `wireless keybaord` is.
+- **Not implemented:** no authentication, persistence, request logging dashboard or hosted deployment. These are future possibilities, not features of this phase.
+
 ## 12. Development roadmap
 
 | Phase | Scope | Status |
@@ -935,11 +1155,10 @@ and raw numbers in [`reports/ranking/ranking_evaluation.json`](reports/ranking/r
 | 3 | BM25 keyword retrieval: locale indexes, query variants, validation evaluation | ✅ Complete |
 | 4 | Semantic retrieval (multilingual E5 + FAISS, evaluated per locale) and hybrid RRF fusion with BM25 | ✅ Complete |
 | 5 | Personalisation and learning-to-rank (lean): simulated users and interactions, user / product / query-product features, XGBRanker A and B, cold start, validation evaluation | ✅ Complete |
-| 6 | Personalisation: simulated user behaviour, behavioural features, cold start | ✅ Folded into Phase 5 |
-| 7 | Offline A/B simulation, MLflow experiment tracking | ⏳ Planned |
-| 8 | FastAPI serving with SQLite / SQLAlchemy persistence | ⏳ Planned |
-| 9 | Streamlit monitoring dashboard | ⏳ Planned |
-| 10 | Docker and Docker Compose deployment | ⏳ Planned |
+| 6 | Application integration: FastAPI search API, Streamlit search UI, Docker Compose for local use (personalisation itself was folded into Phase 5) | ✅ Complete (local only) |
+| 7 | Offline A/B simulation, MLflow experiment tracking, Phase 1 A3 metadata ablation | ⏳ Planned |
+| 8 | Request persistence (SQLite / SQLAlchemy) and a Streamlit + Plotly monitoring dashboard | ⏳ Planned |
+| — | Hosted / cloud deployment | Possible future work; not planned in detail |
 
 ## 13. Current implementation status
 
@@ -991,10 +1210,18 @@ and raw numbers in [`reports/ranking/ranking_evaluation.json`](reports/ranking/r
 - `PersonalizedRanker` with cold-start fallback (personalised → non-personalised → RRF) and full retrieval provenance (`src/ranking/ranker.py`).
 - Full-validation comparison of RRF, model A and model B per locale and user segment (`scripts/evaluate_personalized_ranking.py`, `reports/ranking/`). Model A improves NDCG@10 over RRF by +0.013 to +0.027; model B shows no detectable difference from model A.
 
+**Implemented (Phase 6 — API, user interface and local deployment)**
+
+- FastAPI application with `GET /health`, `GET /users` and `POST /search` over the existing `process_query()` and `PersonalizedRanker`; components loaded once at startup and their verified state reported by `/health` (`src/api/`).
+- Application rules for user ids: unknown ids and users of another locale are searched anonymously with an explanation; requests never write interactions.
+- Streamlit search UI with locale and simulated-user selection, search summary, ranked results, empty and error states (`dashboard/app.py`).
+- `Dockerfile` (api and frontend targets) and `docker-compose.yml` with read-only artefact mounts and a health check, for local use.
+
 **Not yet implemented**
 
-A/B simulation, MLflow tracking, the API, the dashboard and Docker packaging. Real-user
-personalisation is untested: all users and interactions are simulated.
+A/B simulation, MLflow tracking, request persistence, the monitoring dashboard and any
+hosted deployment. Real-user personalisation is untested: all users and interactions are
+simulated.
 
 ## License
 

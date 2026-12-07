@@ -39,6 +39,7 @@ ENV_OVERRIDES: dict[str, tuple[str, str]] = {
     "DISCOVR_EMBEDDING_MODEL": ("embedding", "model_name"),
     "DISCOVR_API_HOST": ("api", "host"),
     "DISCOVR_API_PORT": ("api", "port"),
+    "DISCOVR_API_PRELOAD_LOCALES": ("api", "preload_locales"),
     "DISCOVR_LOG_LEVEL": ("logging", "level"),
     "DISCOVR_LOG_FORMAT": ("logging", "format"),
 }
@@ -497,11 +498,15 @@ class MLflowConfig:
 
 @dataclass(frozen=True)
 class APIConfig:
-    """Model-serving settings."""
+    """Model-serving settings (Phase 6 FastAPI application)."""
 
     host: str
     port: int
     reload: bool
+    # Locales whose BM25 + semantic indexes are loaded at startup (others load lazily).
+    preload_locales: tuple[str, ...] = ()
+    results_per_query: int = 10
+    max_query_chars: int = 200
 
 
 @dataclass(frozen=True)
@@ -1323,14 +1328,6 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
         experiment_name=_require(mlflow_s, "experiment_name", "mlflow", str),
     )
 
-    api = APIConfig(
-        host=_require(api_s, "host", "api", str),
-        port=_require(api_s, "port", "api", int),
-        reload=_require(api_s, "reload", "api", _to_bool),
-    )
-    if not 1 <= api.port <= 65535:
-        raise ConfigError(f"'api.port' must be between 1 and 65535, got {api.port}")
-
     level = _require(logging_s, "level", "logging", str).upper()
     if level not in VALID_LOG_LEVELS:
         raise ConfigError(f"'logging.level' must be one of {sorted(VALID_LOG_LEVELS)}")
@@ -1371,9 +1368,37 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
         embedding=embedding,
         faiss=faiss,
         mlflow=mlflow,
-        api=api,
+        api=_build_api(api_s, retrieval.locales),
         logging=logging_cfg,
     )
+
+
+def _build_api(section: Mapping[str, Any], locales: tuple[str, ...]) -> APIConfig:
+    """Serving settings; ``preload_locales`` may be a list or a comma-separated string."""
+    preload: Any = section.get("preload_locales", list(locales))
+    if isinstance(preload, str):  # DISCOVR_API_PRELOAD_LOCALES="us,es"
+        preload = [part.strip() for part in preload.split(",") if part.strip()]
+    try:
+        preload_locales = _str_tuple(preload)
+    except ValueError as exc:
+        raise ConfigError(f"'api.preload_locales': {exc}") from exc
+    unknown = sorted(set(preload_locales) - set(locales))
+    if unknown:
+        raise ConfigError(f"'api.preload_locales' has locales not in retrieval.locales: {unknown}")
+    api = APIConfig(
+        host=_require(section, "host", "api", str),
+        port=_require(section, "port", "api", int),
+        reload=_require(section, "reload", "api", _to_bool),
+        preload_locales=tuple(dict.fromkeys(preload_locales)),
+        results_per_query=int(section.get("results_per_query", 10)),
+        max_query_chars=int(section.get("max_query_chars", 200)),
+    )
+    if not 1 <= api.port <= 65535:
+        raise ConfigError(f"'api.port' must be between 1 and 65535, got {api.port}")
+    for name in ("results_per_query", "max_query_chars"):
+        if getattr(api, name) < 1:
+            raise ConfigError(f"'api.{name}' must be >= 1")
+    return api
 
 
 # --------------------------------------------------------------------------- #

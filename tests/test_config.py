@@ -103,6 +103,16 @@ def test_invalid_overrides_raise_config_error(
         load_config()
 
 
+def test_api_serving_settings(config: AppConfig, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert config.api.preload_locales == ("us", "es", "jp")
+    assert config.api.results_per_query == 10 and config.api.max_query_chars == 200
+    monkeypatch.setenv("DISCOVR_API_PRELOAD_LOCALES", " es , us,es ")
+    assert load_config().api.preload_locales == ("es", "us")
+    monkeypatch.setenv("DISCOVR_API_PRELOAD_LOCALES", "us,fr")
+    with pytest.raises(ConfigError, match="preload_locales"):
+        load_config()
+
+
 def test_missing_config_file_raises(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="not found"):
         load_config(tmp_path / "missing.yaml")

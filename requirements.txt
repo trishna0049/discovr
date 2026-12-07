@@ -57,12 +57,12 @@ xgboost>=3.0,<4
 # --- Experiment tracking (Phase 6) --------------------------------------------
 mlflow>=3.0,<4
 
-# --- Serving & storage (Phase 7) ----------------------------------------------
+# --- Serving (Phase 6: FastAPI, Uvicorn, httpx; SQLAlchemy not used yet) -------
 fastapi>=0.115,<1
 uvicorn[standard]>=0.35,<1
 SQLAlchemy>=2.0,<3
 httpx>=0.28,<1
 
-# --- Dashboard & visualisation (Phase 8) --------------------------------------
+# --- Frontend (Phase 6: Streamlit search UI; Plotly not used yet) --------------
 streamlit>=1.48,<2
 plotly>=6.0,<8

@@ -1,0 +1,22 @@
+# Keep the build context small: data and models are mounted at run time, never copied.
+data/
+models/
+mlruns/
+logs/
+notebooks/
+reports/
+tests/
+scripts/
+.venv/
+venv/
+.git/
+.github/
+.vscode/
+.idea/
+**/__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+*.log

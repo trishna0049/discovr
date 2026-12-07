@@ -1,0 +1,48 @@
+# DISCOVR Phase 6: local backend + frontend.  docker compose up --build
+# UI: http://localhost:8501   API: http://localhost:8000/docs
+#
+# The API reads the existing artefacts through read-only bind mounts; nothing is built
+# or modified inside the containers. data/processed is mounted only because the saved
+# BM25 / FAISS indexes and the query vocabulary verify the size and modification time
+# of the Phase 1 files they were built from (the files themselves are not read).
+name: discovr
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+    image: discovr-api:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Fewer preloaded locales need less RAM (all three: about 4 GB).
+      DISCOVR_API_PRELOAD_LOCALES: ${DISCOVR_API_PRELOAD_LOCALES:-us,es,jp}
+    volumes:
+      - ./models:/app/models:ro
+      - ./data/processed:/app/data/processed:ro
+      - ./data/synthetic:/app/data/synthetic:ro
+    healthcheck:
+      # healthy only when GET /health answers 200 (status ok or degraded)
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 240s
+
+  frontend:
+    build:
+      context: .
+      target: frontend
+    image: discovr-frontend:local
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      DISCOVR_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
