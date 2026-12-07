@@ -309,3 +309,67 @@ def test_invalid_semantic_and_hybrid_settings_raise(
     broken.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
     with pytest.raises(ConfigError, match=message):
         load_config(broken)
+
+
+def test_personalization_and_ranking_settings_load(config: AppConfig) -> None:
+    p = config.personalization
+    assert p.interactions_dir == config.data.synthetic_dir / "interactions"
+    assert set(p.users_per_locale) == set(config.retrieval.locales)
+    assert sum(p.user_mix.values()) == pytest.approx(1.0)
+    assert p.sparse_interactions[1] < p.established_interactions["min"]
+    assert p.min_history_interactions >= 1 and p.preference_gain_multiplier >= 1
+    r = config.ranking
+    assert r.dir == config.paths.models_dir / "ranking"
+    assert r.xgboost["objective"] == "rank:ndcg" and r.xgboost["ndcg_exp_gain"] is False
+    assert 0 < r.early_stopping_fraction < 0.5
+    assert r.candidate_chunk_queries >= 1 and r.evaluation.latency_queries >= 0
+    # Phase 1 decision A3: project default off, Phase 5 experiment opts in explicitly
+    assert config.experiments.metadata_enrichment.enabled is False
+    assert r.use_metadata_categories is True
+
+
+@pytest.mark.parametrize(
+    ("section", "mutate", "message"),
+    [
+        ("personalization", lambda p: p["user_mix"].update(cold=0.5), "user_mix"),
+        ("personalization", lambda p: p["users_per_locale"].pop("jp"), "users_per_locale"),
+        ("personalization", lambda p: p.update(sparse_interactions=[1, 9]), "sparse_interactions"),
+        ("personalization", lambda p: p["funnel_other"].update(view=0.9), "funnel_other"),
+        (
+            "personalization",
+            lambda p: p["interaction_weights"].pop("purchase"),
+            "interaction_weights",
+        ),
+        (
+            "personalization",
+            lambda p: p.update(preference_strength=[0.9, 0.5]),
+            "preference_strength",
+        ),
+        ("personalization", lambda p: p.update(preference_gain_multiplier=0.5), "multiplier"),
+        ("ranking", lambda r: r["xgboost"].update(objective="reg:squarederror"), "objective"),
+        ("ranking", lambda r: r["xgboost"].pop("n_estimators"), "xgboost"),
+        ("ranking", lambda r: r.update(early_stopping_fraction=0.7), "early_stopping_fraction"),
+        ("ranking", lambda r: r.update(candidate_chunk_queries=0), "candidate_chunk_queries"),
+        ("ranking", lambda r: r.update(use_metadata_categories="maybe"), "use_metadata"),
+        ("ranking", lambda r: r.pop("use_metadata_categories"), "use_metadata_categories"),
+    ],
+)
+def test_invalid_personalization_and_ranking_settings_raise(
+    config: AppConfig, tmp_path: Path, section: str, mutate, message: str
+) -> None:
+    document = yaml.safe_load(config.config_path.read_text(encoding="utf-8"))
+    mutate(document[section])
+    broken = tmp_path / "broken.yaml"
+    broken.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ConfigError, match=message):
+        load_config(broken)
+
+
+def test_ranking_metadata_categories_may_inherit_the_project_default(
+    config: AppConfig, tmp_path: Path
+) -> None:
+    document = yaml.safe_load(config.config_path.read_text(encoding="utf-8"))
+    document["ranking"]["use_metadata_categories"] = None
+    path = tmp_path / "inherit.yaml"
+    path.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
+    assert load_config(path).ranking.use_metadata_categories is None

@@ -3,14 +3,14 @@
 **AI-Powered Personalized Marketplace Discovery & Ranking Engine**
 
 ![Python](https://img.shields.io/badge/python-3.12-blue)
-![Status](https://img.shields.io/badge/status-Phase%204%3A%20hybrid%20retrieval-orange)
+![Status](https://img.shields.io/badge/status-Phase%205%3A%20learning--to--rank-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Current status:** Phases 0–4 are complete (foundation, data engineering, rule-based
-> query understanding, BM25 retrieval, and semantic E5 + FAISS retrieval fused with BM25
-> by Reciprocal Rank Fusion). **No model has been trained and no ranking stage or API
-> exists yet**; the embedding model is used off the shelf. Rows of "Core ML capabilities"
-> without ✅ describe the planned system. See
+> **Current status:** Phases 0–5 are complete (foundation, data engineering, rule-based
+> query understanding, BM25 retrieval, semantic E5 + FAISS retrieval fused with BM25 by
+> Reciprocal Rank Fusion, and an XGBoost learning-to-rank stage with personalisation on
+> **simulated** users and cold-start fallback). There is no API or dashboard yet. Rows of
+> "Core ML capabilities" without ✅ describe the planned system. See
 > [Implementation status](#13-current-implementation-status).
 
 ---
@@ -55,10 +55,10 @@ dataset.
 | Lexical retrieval ✅ | Exact keyword and attribute matching | BM25 (own NumPy CSR implementation; `rank-bm25` as test reference) |
 | Semantic retrieval ✅ | Meaning-based matching across us / es / jp | Multilingual E5 embeddings (`intfloat/multilingual-e5-small`, `query:` / `passage:` prefixes) + FAISS inner-product index per locale (exact flat; fp16 scalar quantisation for us) |
 | Hybrid retrieval ✅ | Merge lexical and semantic candidates | Reciprocal Rank Fusion (RRF, k = 60, equal weights) |
-| Ranking | Learn relevance from labelled data | XGBoost learning-to-rank (pairwise / LambdaMART) |
-| Personalisation | Adapt to user behaviour | Behavioural feature engineering (simulated users) |
-| Cold start | New users / new products | Popularity and content-based fallbacks |
-| Evaluation | Offline quality measurement | NDCG@k, MRR, Recall@k, MAP; A/B simulation |
+| Ranking ✅ | Learn relevance from labelled data | XGBoost `XGBRanker` (`rank:ndcg`) re-ranking the hybrid top 100 |
+| Personalisation ✅ (simulated users) | Adapt to user behaviour | User / brand / category affinity features from a synthetic interaction log |
+| Cold start ✅ | New users / new products | Non-personalised ranker (then RRF) for users without history; missing (not zero) popularity for new products |
+| Evaluation ✅ (offline; A/B planned) | Offline quality measurement | NDCG@10, MRR@10, Recall@10, Hit rate@10 with paired bootstrap intervals; A/B simulation planned |
 | Experimentation | Reproducible comparisons | MLflow tracking |
 | Serving | Online inference | FastAPI + Uvicorn |
 | Monitoring | Operational visibility | Streamlit + Plotly dashboard |
@@ -146,8 +146,9 @@ flowchart LR
     DK -. packages .-> DASH
 ```
 
-*Implemented: query understanding and hybrid retrieval (BM25, semantic E5 + FAISS, RRF),
-which produce the candidate pool. Everything from learning-to-rank onwards is planned.*
+*Implemented: query understanding, hybrid retrieval (BM25, semantic E5 + FAISS, RRF),
+candidate generation and XGBoost learning-to-rank with simulated-user features and
+cold-start fallbacks. MLflow, the API, the dashboard and Docker are planned.*
 
 ## 8. Project structure
 
@@ -160,14 +161,14 @@ Discovr/
 │   │   ├── esci/
 │   │   └── amazon_reviews/electronics/{metadata,reviews}/
 │   ├── processed/           # Cleaned / feature data (Phase 1+)
-│   └── synthetic/           # Simulated user behaviour (later phase)
+│   └── synthetic/           # SIMULATED users / interactions (Phase 5)
 ├── src/
 │   ├── data/                # Data engineering (inventory.py: file checks)
 │   ├── query/               # Query understanding (Phase 2)
 │   ├── retrieval/           # BM25 (Phase 3), E5 + FAISS, RRF fusion (Phase 4)
-│   ├── personalization/     # User features, cold start      (planned)
-│   ├── ranking/             # Learning-to-rank               (planned)
-│   ├── evaluation/          # Ranking metrics, A/B sim       (planned)
+│   ├── personalization/     # Simulated users, interaction profiles (Phase 5)
+│   ├── ranking/             # Features, XGBRanker, cold start, evaluation (Phase 5)
+│   ├── evaluation/          # A/B simulation                 (planned)
 │   ├── experiments/         # MLflow tracking                (planned)
 │   ├── api/                 # FastAPI serving                (planned)
 │   └── utils/               # config.py · logger.py · seed.py
@@ -184,7 +185,10 @@ Discovr/
 │   ├── build_bm25_index.py              # Phase 3 BM25 indexes
 │   ├── evaluate_bm25.py                 # Phase 3 evaluation
 │   ├── build_semantic_index.py          # Phase 4 E5 + FAISS indexes
-│   └── evaluate_hybrid_retrieval.py     # Phase 4 BM25 vs semantic vs hybrid
+│   ├── evaluate_hybrid_retrieval.py     # Phase 4 BM25 vs semantic vs hybrid
+│   ├── generate_interactions.py         # Phase 5 training candidates + simulated users
+│   ├── train_ranker.py                  # Phase 5 XGBRanker models A and B
+│   └── evaluate_personalized_ranking.py # Phase 5 RRF vs model A vs model B
 ├── tests/                   # Pytest suite
 ├── logs/                    # Runtime logs (git-ignored)
 ├── .env.example             # Optional environment overrides
@@ -245,7 +249,7 @@ pip install -e ".[data]"        # Phase 1: pandas, numpy, pyarrow
 pip install -e ".[query]"       # Phase 2: rapidfuzz, pydantic
 pip install -e ".[retrieval]"   # Phase 3: rank-bm25 (reference implementation in tests)
 pip install -e ".[semantic]"    # Phase 4: torch (CPU), sentence-transformers, faiss-cpu
-pip install -e ".[ml]"          # ranking: scikit-learn, xgboost, ...
+pip install -e ".[ml]"          # Phase 5 ranking: xgboost (plus scikit-learn, ...)
 pip install -e ".[tracking]"    # mlflow
 pip install -e ".[serving]"     # fastapi, uvicorn, pydantic, sqlalchemy
 pip install -e ".[dashboard]"   # streamlit, plotly
@@ -728,6 +732,199 @@ points are cut most. us uses quantised search, which is slower on this CPU (see 
 Unjudged products depress the absolute metrics, dense retrieval's most of all. Same filter
 limits as Phase 3: no price, category unused, brand filter off by default.
 
+## 11e. Phase 5 personalisation and learning-to-rank (lean)
+
+An XGBoost `XGBRanker` re-ranks the **unchanged** Phase 4 hybrid candidates. A second
+model adds user-preference features built from a **simulated** interaction log. The
+Phase 4 RRF order stays available as the baseline and the last fallback.
+
+> **Real vs simulated.** ESCI provides real queries, products and relevance labels, but
+> no user histories. Every user, interaction and preference in this phase is
+> **synthetic**. It is generated by DISCovr, stored apart from ESCI under
+> `data/synthetic/`, and is **not** real customer behaviour.
+
+```python
+from src.ranking import PersonalizedRanker
+from src.utils.config import get_config
+
+ranker = PersonalizedRanker.load(get_config())
+resp = ranker.search("wireless earbuds for running", locale="us", user_id="sim-us-00200")
+print(resp.strategy, resp.user_segment, resp.fallback_reason)  # personalized established None
+for p in resp.results:
+    print(p.rank, p.product_id, p.ranking_score, p.rrf_rank, sorted(p.sources))
+```
+
+### Architecture and workflow
+
+```mermaid
+flowchart LR
+    Q([query, locale, user]) --> P2[Phase 2<br/>StructuredQuery]
+    P2 --> H[Phase 4 hybrid<br/>RRF top 100]
+    H --> F[Features<br/>query-product + product]
+    U[(SIMULATED<br/>interaction profiles)] --> F
+    F --> S{user history ≥ 3?}
+    S -- yes --> B[Model B<br/>personalised XGBRanker]
+    S -- no --> A[Model A<br/>non-personalised XGBRanker]
+    A -. no model .-> R[RRF order]
+    B --> O([ranked products + provenance])
+    A --> O
+    R --> O
+```
+
+```powershell
+python scripts/generate_interactions.py          # training candidates (cached) + simulated users
+python scripts/train_ranker.py                   # models A and B -> models/ranking/{base,personalized}
+python scripts/evaluate_personalized_ranking.py  # validation evaluation -> reports/ranking/
+```
+
+| Module | Responsibility |
+|---|---|
+| `personalization/simulation.py` | Deterministic simulated users, latent brand preferences, interactions, query → user sessions, simulated preference target |
+| `personalization/profiles.py` | User, brand, category and product aggregates from the observable interaction log (never the latent preferences) |
+| `ranking/candidates.py` | Stratified query sampling, Phase 4 candidate pools cached in resumable chunks, query / product records, us categories |
+| `ranking/features.py` | `RankingFeatureBuilder`: fixed feature order, explicit `NaN` for missing values |
+| `ranking/model.py` | `train_ranker()`, query-group construction and checks, checksummed save / load, feature importance |
+| `ranking/ranker.py` | `PersonalizedRanker` / `rank_candidates()`: strategy choice, re-ranking, fallback, provenance |
+| `ranking/evaluation.py`, `report.py` | Validation metrics, segments, bootstrap intervals, new-product check, latency, Markdown report |
+
+### Data used
+
+| | Size | Source |
+|---|---|---|
+| Training queries | 3,000: us 1,500, es 750, jp 750 | Fixed-seed sample of the Phase 1 **train** split, stratified by query-length tercile |
+| Candidate depth | 100 per query (300,000 training rows) | Phase 4 hybrid RRF output, unchanged; 250-query chunks, resumable |
+| Validation queries | **All** 9,967: us 7,489, es 1,133, jp 1,345 | Phase 1 validation split; the official test split is never read |
+| Simulated users | 500: us 300, es 100, jp 100 | 20% cold (no history), 20% sparse (1–4 interactions), 60% established |
+| Simulated interactions | 15,250 (view 6,891 / click 4,243 / wishlist 1,380 / cart 1,551 / purchase 1,185) | Generated with seed 42 |
+| Product categories | 28,497 us products (~2.3% of the us catalogue) | Amazon metadata, title-consistent exact-ID matches only (Phase 1 decision A3) |
+
+**Simulation assumptions** (`personalization` in `configs/config.yaml`):
+
+- Each user gets 1–3 latent preferred brands, drawn from the brands of the training
+  candidate pool. That pool is retrieval output only: no labels, no validation or test queries.
+- A user's preference strength is drawn from U(0.5, 0.9). It is the share of their
+  interactions that go to preferred brands; the rest are spread uniformly over the pool.
+- The funnel is deeper for preferred brands: purchase is 10% of their interactions,
+  against 3% for other brands. Interaction weights are view 1, click 2, wishlist 3,
+  cart 4, purchase 5.
+- Timestamps are synthetic.
+- Each query is paired with one simulated user, deterministically. With probability 0.7
+  the user is one whose latent brands appear in the query's top-20 candidates.
+- Latent preferences are stored in a separate file and are never used as features.
+
+### Features
+
+| Group | Features |
+|---|---|
+| Retrieval (query–product) | `rrf_score`, `rrf_rank`, `n_sources`, `bm25_score`, `bm25_rank`, `bm25_score_ratio`, `sem_score`, `sem_rank`, `sem_score_gap` |
+| Query–product matches | `brand_match`, `category_match` (us), `attribute_match`, `title_term_overlap`, `query_n_terms` |
+| Product | `product_has_brand`, `product_has_category`, `title_n_terms`, `doc_len`, `locale_es`, `locale_jp` |
+| User / interaction (**model B only**, simulated) | `user_log_interactions`, `user_conversion_share`, `user_brand_affinity`, `user_top_brand_match`, `user_category_affinity`, `user_product_log_weight`, `product_log_popularity`, `brand_log_popularity` |
+
+Missing values are `NaN`, never 0. A product nobody interacted with has *unknown*
+popularity, not zero popularity. There is no price feature, because the catalogue has no price.
+
+### Models
+
+Both models use `XGBRanker(objective="rank:ndcg", ndcg_exp_gain=False)`. The parameters
+are fixed a priori (`learning_rate=0.05`, `max_depth=6`, up to 500 trees). Training uses
+one query group per query. Groups with no relevant candidate are dropped (145). Early
+stopping uses 10% of the **training** queries.
+
+| Model | Features | Training target | Best iteration |
+|---|---|---|---|
+| A — non-personalised | 20 base features | ESCI gains (E 1.0, S 0.1, C 0.01, I 0.0; unjudged 0) | 44 |
+| B — personalised | 20 base + 8 user features | **Simulated preference target**: ESCI gain × 2 when the product's brand is a latent brand of the session's simulated user | 37 |
+
+### Cold start
+
+| Situation | Behaviour |
+|---|---|
+| New user (no history) or anonymous user | Model A (query–product features only); no preference is invented |
+| Sparse history (fewer than 3 interactions) | Model A |
+| Established user (3 or more interactions) | Model B |
+| No model available, or scoring fails | Phase 4 RRF order (`strategy = "hybrid_rrf"` with a reason) |
+| New product (no interactions) | Keeps its retrieval and content features; popularity is `NaN`, not 0 |
+
+### Results (validation, identical candidate sets, real ESCI labels)
+
+| Locale | System | NDCG@10 | MRR@10 | Recall@10 | Hit rate@10 |
+|---|---|---|---|---|---|
+| us | Phase 4 hybrid RRF | 0.3801 | 0.5457 | 0.3016 | 0.7777 |
+| | Model A (non-personalised) | **0.3973** | 0.5594 | **0.3170** | **0.7910** |
+| | Model B (personalised policy) | 0.3972 | **0.5598** | 0.3168 | 0.7898 |
+| es | Phase 4 hybrid RRF | 0.4163 | 0.5889 | 0.3062 | 0.8332 |
+| | Model A | **0.4438** | **0.6217** | **0.3264** | **0.8561** |
+| | Model B | 0.4420 | 0.6187 | 0.3251 | 0.8526 |
+| jp | Phase 4 hybrid RRF | 0.4643 | 0.6278 | 0.3401 | 0.8305 |
+| | Model A | 0.4770 | 0.6320 | 0.3501 | **0.8379** |
+| | Model B | **0.4775** | **0.6346** | **0.3508** | **0.8379** |
+
+NDCG@10 differences (paired bootstrap, 95% interval):
+
+| Locale | Model A − RRF | Model B − Model A (real labels) | Model B − Model A (simulated target) |
+|---|---|---|---|
+| us | +0.0172 [+0.0152, +0.0192] | −0.0000 [−0.0007, +0.0006] | −0.0000 [−0.0007, +0.0006] |
+| es | +0.0274 [+0.0221, +0.0329] | −0.0018 [−0.0037, +0.0001] | −0.0017 [−0.0036, +0.0002] |
+| jp | +0.0127 [+0.0090, +0.0166] | +0.0005 [−0.0012, +0.0021] | +0.0006 [−0.0010, +0.0023] |
+
+**Where learning-to-rank helps.** Model A beats the Phase 4 RRF order in every locale,
+on all four metrics. None of the NDCG@10 intervals includes zero. It mostly learns
+how to weight the RRF score, query–title term overlap and the cosine gap. Users of
+every history segment benefit equally, because model A ignores users.
+
+**Where personalisation does not (yet) help.** Model B is statistically
+indistinguishable from model A, on the real labels and also on the simulated target.
+The simulated preference signal turned out to be very sparse:
+
+- Only 3.9% of us validation queries (292 of 7,489), and about 4–5% in es and jp, have a
+  relevant candidate from the session user's latent brands.
+- 500 users with roughly 1,000 latent brands, out of about 87,000 brands in the pools,
+  rarely overlap with a query's candidates.
+- All user features together carry about 1% of model B's total gain.
+
+The simulation was not re-tuned to make model B win. On real ESCI labels, which are
+query-level and not user-level, personalisation is not expected to help.
+
+Re-ranking adds about 25 ms (model A) or 30 ms (model B) at p50 per query, for 100
+candidates on CPU. Per-segment results, the new-product check and latency are in
+[`reports/ranking/personalization_report.md`](reports/ranking/personalization_report.md),
+and raw numbers in [`reports/ranking/ranking_evaluation.json`](reports/ranking/ranking_evaluation.json).
+
+### Known limitations
+
+- Users, interactions and the preference target are simulated. Real-user
+  personalisation performance is unknown, and the simulated preference signal is too
+  sparse to move the metrics.
+- ESCI labels are not user-specific.
+- Unjudged candidates count as non-relevant, in training and in evaluation, so all
+  values are lower bounds.
+- Categories cover about 2.3% of us products and no es or jp products. Both models
+  use the Amazon-metadata category features (`category_match`, `product_has_category`;
+  model B also `user_category_affinity`). `product_has_category` plays the role of the
+  `has_amazon_metadata` indicator.
+- **Metadata setting (Phase 1 decision A3).** Metadata enrichment stays **off by
+  default** for the project (`experiments.metadata_enrichment.enabled: false`). The
+  Phase 5 ranking experiment opts in explicitly with
+  `ranking.use_metadata_categories: true`, and its models and results were produced
+  that way. `null` means "follow the project default". The `allowed_locales` and
+  `require_title_consistent` rules always apply.
+  - Saved models record the setting they were trained with. Models trained before the
+    setting existed always used the categories.
+  - A model whose setting differs from the current config is never scored.
+    `PersonalizedRanker` drops it with a warning and a `fallback_reason`, and
+    `scripts/evaluate_personalized_ranking.py` stops with an error.
+  - Turning categories off therefore needs retraining and a rebuild of the candidate
+    cache (its manifest pins the number of category products).
+- **Deferred: the Phase 1 decision A3 metadata ablation.** A3 asks for each model to be
+  compared with and without the metadata features. That comparison was not run in this
+  lean phase. It is deferred to the offline-evaluation phase, not dropped. The three
+  category features carry less than 0.03% of either model's total gain, so a large
+  effect is not expected, but this is not measured.
+- One model serves all locales, with locale indicators as features. Training uses a
+  3,000-query sample.
+- The offline A/B simulation and MLflow tracking are deferred.
+
 ## 12. Development roadmap
 
 | Phase | Scope | Status |
@@ -737,9 +934,9 @@ limits as Phase 3: no price, category unused, brand filter off by default.
 | 2 | Query understanding: normalisation, typo correction, brand / category / price / attribute extraction | ✅ Complete |
 | 3 | BM25 keyword retrieval: locale indexes, query variants, validation evaluation | ✅ Complete |
 | 4 | Semantic retrieval (multilingual E5 + FAISS, evaluated per locale) and hybrid RRF fusion with BM25 | ✅ Complete |
-| 5 | Learning-to-rank with XGBoost; ranking metrics | ⏳ Planned |
-| 6 | Personalisation: simulated user behaviour, behavioural features, cold start | ⏳ Planned |
-| 7 | Offline evaluation, A/B simulation, MLflow experiment tracking | ⏳ Planned |
+| 5 | Personalisation and learning-to-rank (lean): simulated users and interactions, user / product / query-product features, XGBRanker A and B, cold start, validation evaluation | ✅ Complete |
+| 6 | Personalisation: simulated user behaviour, behavioural features, cold start | ✅ Folded into Phase 5 |
+| 7 | Offline A/B simulation, MLflow experiment tracking | ⏳ Planned |
 | 8 | FastAPI serving with SQLite / SQLAlchemy persistence | ⏳ Planned |
 | 9 | Streamlit monitoring dashboard | ⏳ Planned |
 | 10 | Docker and Docker Compose deployment | ⏳ Planned |
@@ -785,11 +982,19 @@ limits as Phase 3: no price, category unused, brand filter off by default.
 - `search_semantic()` and `search_hybrid()`: Reciprocal Rank Fusion of BM25 and semantic lists for the original and corrected query variants, with per-source provenance (`src/retrieval/semantic.py`, `fusion.py`, `hybrid.py`).
 - Validation-split comparison of BM25, semantic and hybrid per locale, with bootstrap intervals, ablations and latency (`scripts/evaluate_hybrid_retrieval.py`, `reports/retrieval/semantic_report.md`). Hybrid improves NDCG@10 over BM25 by +0.050 to +0.063 in every locale.
 
+**Implemented (Phase 5 — personalisation and learning-to-rank, lean)**
+
+- SIMULATED users (500) and interactions (15,250), deterministic and stored apart from ESCI under `data/synthetic/` (`src/personalization/simulation.py`, `scripts/generate_interactions.py`).
+- User / brand / category profiles from the observable interaction log (`src/personalization/profiles.py`).
+- Candidate pools from the unchanged Phase 4 hybrid top 100, stratified training subset (3,000 queries), resumable chunk cache (`src/ranking/candidates.py`).
+- Feature builder with explicit missing values (`src/ranking/features.py`); XGBRanker training with query groups, early stopping on training queries and checksummed save / load (`src/ranking/model.py`).
+- `PersonalizedRanker` with cold-start fallback (personalised → non-personalised → RRF) and full retrieval provenance (`src/ranking/ranker.py`).
+- Full-validation comparison of RRF, model A and model B per locale and user segment (`scripts/evaluate_personalized_ranking.py`, `reports/ranking/`). Model A improves NDCG@10 over RRF by +0.013 to +0.027; model B shows no detectable difference from model A.
+
 **Not yet implemented**
 
-Learning-to-rank, personalisation, cold-start handling, A/B simulation, MLflow
-tracking, the API, the dashboard and Docker packaging. No model has been trained (the
-embedding model is used off the shelf).
+A/B simulation, MLflow tracking, the API, the dashboard and Docker packaging. Real-user
+personalisation is untested: all users and interactions are simulated.
 
 ## License
 

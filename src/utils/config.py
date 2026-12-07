@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -437,6 +437,55 @@ class FaissConfig:
     index_path: Path
 
 
+USER_SEGMENTS: tuple[str, ...] = ("cold", "sparse", "established")
+INTERACTION_TYPES: tuple[str, ...] = ("view", "click", "wishlist", "add_to_cart", "purchase")
+
+
+@dataclass(frozen=True)
+class PersonalizationConfig:
+    """Phase 5 simulated users / interactions and cold-start policy."""
+
+    interactions_dir: Path
+    users_per_locale: dict[str, int]
+    user_mix: dict[str, float]
+    sparse_interactions: tuple[int, int]
+    established_interactions: dict[str, float]
+    preferred_brands: tuple[int, int]
+    brand_sampling_exponent: float
+    preference_strength: tuple[float, float]
+    interaction_weights: dict[str, float]
+    funnel_preferred: dict[str, float]
+    funnel_other: dict[str, float]
+    mean_gap_hours: float
+    session_brand_match_share: float
+    session_brand_top_n: int
+    preference_gain_multiplier: float
+    min_history_interactions: int
+
+
+@dataclass(frozen=True)
+class RankingEvaluationConfig:
+    """Phase 5 evaluation settings."""
+
+    bootstrap_resamples: int
+    latency_queries: int
+
+
+@dataclass(frozen=True)
+class RankingConfig:
+    """Phase 5 learning-to-rank settings."""
+
+    dir: Path
+    train_queries_per_locale: dict[str, int]
+    candidate_chunk_queries: int
+    early_stopping_fraction: float
+    xgboost: dict[str, Any]
+    evaluation: RankingEvaluationConfig
+    # Amazon-metadata category features (Phase 1 decision A3) for this stage: True / False
+    # override the project default, None follows experiments.metadata_enrichment.enabled.
+    use_metadata_categories: bool | None = None
+
+
 @dataclass(frozen=True)
 class MLflowConfig:
     """Experiment tracking settings."""
@@ -481,6 +530,8 @@ class AppConfig:
     retrieval: RetrievalConfig
     semantic: SemanticConfig
     hybrid: HybridConfig
+    personalization: PersonalizationConfig
+    ranking: RankingConfig
     embedding: EmbeddingConfig
     faiss: FaissConfig
     mlflow: MLflowConfig
@@ -1015,6 +1066,158 @@ def _build_hybrid(section: Mapping[str, Any]) -> HybridConfig:
     return cfg
 
 
+def _float_map(value: Any, where: str) -> dict[str, float]:
+    if not isinstance(value, Mapping):
+        raise ConfigError(f"'{where}' must be a mapping")
+    try:
+        return {str(k): float(v) for k, v in value.items()}
+    except (TypeError, ValueError) as exc:
+        raise ConfigError(f"'{where}' values must be numbers: {exc}") from exc
+
+
+def _locale_counts(value: Any, where: str, locales: tuple[str, ...]) -> dict[str, int]:
+    counts = {k: int(v) for k, v in _float_map(value, where).items()}
+    if set(counts) != set(locales) or any(v < 1 for v in counts.values()):
+        raise ConfigError(f"'{where}' must give a positive count for each of {list(locales)}")
+    return counts
+
+
+def _int_range(value: Any, where: str, low: int = 0) -> tuple[int, int]:
+    if not isinstance(value, Sequence) or isinstance(value, str) or len(value) != 2:
+        raise ConfigError(f"'{where}' must be a [min, max] pair")
+    lo, hi = int(value[0]), int(value[1])
+    if not low <= lo <= hi:
+        raise ConfigError(f"'{where}' must satisfy {low} <= min <= max")
+    return lo, hi
+
+
+def _distribution(value: Any, where: str, keys: Sequence[str]) -> dict[str, float]:
+    dist = _float_map(value, where)
+    if set(dist) != set(keys) or any(v < 0 for v in dist.values()):
+        raise ConfigError(f"'{where}' must give a non-negative value for each of {list(keys)}")
+    if abs(sum(dist.values()) - 1.0) > 1e-6:
+        raise ConfigError(f"'{where}' must sum to 1")
+    return {k: dist[k] for k in keys}
+
+
+def _build_personalization(
+    section: Mapping[str, Any], synthetic_dir: Path, locales: tuple[str, ...]
+) -> PersonalizationConfig:
+    """Validate the ``personalization`` section (simulated users and interactions)."""
+    w = "personalization"
+    strength = _require(section, "preference_strength", w, list)
+    if len(strength) != 2 or not 0 <= float(strength[0]) <= float(strength[1]) <= 1:
+        raise ConfigError(f"'{w}.preference_strength' must be [low, high] within [0, 1]")
+    established = _float_map(
+        _require(section, "established_interactions", w, dict), f"{w}.established_interactions"
+    )
+    if set(established) != {"median", "sigma", "min", "max"} or not (
+        1 <= established["min"] <= established["median"] <= established["max"]
+        and established["sigma"] >= 0
+    ):
+        raise ConfigError(
+            f"'{w}.established_interactions' needs median, sigma >= 0, min, max with "
+            "1 <= min <= median <= max"
+        )
+    weights = _float_map(
+        _require(section, "interaction_weights", w, dict), f"{w}.interaction_weights"
+    )
+    if set(weights) != set(INTERACTION_TYPES) or any(v <= 0 for v in weights.values()):
+        raise ConfigError(
+            f"'{w}.interaction_weights' must give a positive weight for each of "
+            f"{list(INTERACTION_TYPES)}"
+        )
+    cfg = PersonalizationConfig(
+        interactions_dir=_resolve_path(
+            synthetic_dir, _require(section, "interactions_dir", w, str)
+        ),
+        users_per_locale=_locale_counts(
+            _require(section, "users_per_locale", w, dict), f"{w}.users_per_locale", locales
+        ),
+        user_mix=_distribution(
+            _require(section, "user_mix", w, dict), f"{w}.user_mix", USER_SEGMENTS
+        ),
+        sparse_interactions=_int_range(
+            _require(section, "sparse_interactions", w, list), f"{w}.sparse_interactions", 1
+        ),
+        established_interactions=established,
+        preferred_brands=_int_range(
+            _require(section, "preferred_brands", w, list), f"{w}.preferred_brands", 1
+        ),
+        brand_sampling_exponent=_require(section, "brand_sampling_exponent", w, float),
+        preference_strength=(float(strength[0]), float(strength[1])),
+        interaction_weights={k: weights[k] for k in INTERACTION_TYPES},
+        funnel_preferred=_distribution(
+            _require(section, "funnel_preferred", w, dict),
+            f"{w}.funnel_preferred",
+            INTERACTION_TYPES,
+        ),
+        funnel_other=_distribution(
+            _require(section, "funnel_other", w, dict), f"{w}.funnel_other", INTERACTION_TYPES
+        ),
+        mean_gap_hours=_require(section, "mean_gap_hours", w, float),
+        session_brand_match_share=_require(section, "session_brand_match_share", w, _unit_interval),
+        session_brand_top_n=_require(section, "session_brand_top_n", w, _positive_int),
+        preference_gain_multiplier=_require(section, "preference_gain_multiplier", w, float),
+        min_history_interactions=_require(section, "min_history_interactions", w, _positive_int),
+    )
+    if cfg.sparse_interactions[1] >= established["min"]:
+        raise ConfigError(f"'{w}.sparse_interactions' must stay below established_interactions.min")
+    if cfg.preference_gain_multiplier < 1 or cfg.mean_gap_hours <= 0:
+        raise ConfigError(f"'{w}': preference_gain_multiplier >= 1 and mean_gap_hours > 0")
+    return cfg
+
+
+XGB_REQUIRED = frozenset({"objective", "n_estimators", "learning_rate", "max_depth"})
+
+
+def _build_ranking(
+    section: Mapping[str, Any], models_dir: Path, locales: tuple[str, ...]
+) -> RankingConfig:
+    """Validate the ``ranking`` section (XGBRanker and evaluation)."""
+    w = "ranking"
+    xgb = dict(_require(section, "xgboost", w, dict))
+    missing = sorted(XGB_REQUIRED - set(xgb))
+    if missing:
+        raise ConfigError(f"'{w}.xgboost' is missing {missing}")
+    if not str(xgb["objective"]).startswith("rank:"):
+        raise ConfigError(f"'{w}.xgboost.objective' must be a ranking objective (rank:*)")
+    ev = _section(section, "evaluation")
+    fraction = _require(section, "early_stopping_fraction", w, _unit_interval)
+    if not 0 < fraction < 0.5:
+        raise ConfigError(f"'{w}.early_stopping_fraction' must be in (0, 0.5)")
+    return RankingConfig(
+        dir=_resolve_path(models_dir, _require(section, "dir", w, str)),
+        train_queries_per_locale=_locale_counts(
+            _require(section, "train_queries_per_locale", w, dict),
+            f"{w}.train_queries_per_locale",
+            locales,
+        ),
+        candidate_chunk_queries=_require(section, "candidate_chunk_queries", w, _positive_int),
+        early_stopping_fraction=fraction,
+        xgboost=xgb,
+        evaluation=RankingEvaluationConfig(
+            bootstrap_resamples=_require(
+                ev, "bootstrap_resamples", f"{w}.evaluation", _positive_int
+            ),
+            latency_queries=_require(ev, "latency_queries", f"{w}.evaluation", int),
+        ),
+        use_metadata_categories=_optional_bool(section, "use_metadata_categories", w),
+    )
+
+
+def _optional_bool(section: Mapping[str, Any], key: str, where: str) -> bool | None:
+    """A key that must be present but may be ``null`` (= inherit a default)."""
+    if key not in section:
+        raise ConfigError(f"Missing required configuration key: '{where}.{key}'")
+    if section[key] is None:
+        return None
+    try:
+        return _to_bool(section[key])
+    except ValueError as exc:
+        raise ConfigError(f"Invalid value for '{where}.{key}': {section[key]!r} ({exc})") from exc
+
+
 def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) -> AppConfig:
     """Validate the merged document and build an :class:`AppConfig`."""
     project_s = _section(document, "project")
@@ -1161,6 +1364,10 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
             _section(document, "semantic"), paths.models_dir, retrieval.locales
         ),
         hybrid=_build_hybrid(_section(document, "hybrid")),
+        personalization=_build_personalization(
+            _section(document, "personalization"), data.synthetic_dir, retrieval.locales
+        ),
+        ranking=_build_ranking(_section(document, "ranking"), paths.models_dir, retrieval.locales),
         embedding=embedding,
         faiss=faiss,
         mlflow=mlflow,
