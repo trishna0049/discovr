@@ -65,8 +65,13 @@ def test_dataset_paths_resolve_to_expected_locations(config: AppConfig) -> None:
     assert shards == [f"full-{i:05d}-of-00010.parquet" for i in range(10)]
 
 
-def test_mlflow_uri_defaults_to_local_file_store(config: AppConfig) -> None:
-    assert config.mlflow.tracking_uri.startswith("file:")
+def test_mlflow_uri_defaults_to_local_sqlite_store(config: AppConfig) -> None:
+    # MLflow 3.x refuses the plain-directory store by default; Phase 7 uses a local
+    # SQLite file inside the git-ignored tracking directory (no server).
+    db = config.mlflow.tracking_dir / "mlflow.db"
+    assert config.mlflow.tracking_uri == "sqlite:///" + db.as_posix()
+    assert config.mlflow.artifact_dir == config.mlflow.tracking_dir / "artifacts"
+    assert config.mlflow.enabled is True
 
 
 def test_env_overrides_are_applied(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

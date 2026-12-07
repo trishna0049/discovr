@@ -14,6 +14,7 @@ Typical use::
 
 from __future__ import annotations
 
+import math
 import os
 import re
 from collections.abc import Callable, Mapping, Sequence
@@ -168,14 +169,70 @@ class MetadataEnrichmentConfig:
     availability_indicator: str
 
 
+# Phase 7 offline A/B simulation: the variants are the existing Phase 5 ranking systems
+# (same names as src.ranking.evaluation.SYSTEMS); no new ranking algorithm is defined here.
+AB_VARIANTS: tuple[str, ...] = ("hybrid_rrf", "xgb_base", "xgb_personalized")
+AB_UNITS: tuple[str, ...] = ("user", "session")
+_EXPERIMENT_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+
+
+@dataclass(frozen=True)
+class ABExperimentConfig:
+    """One simulated experiment: arms (existing ranking variants) and their traffic shares.
+
+    ``allocation`` holds ``(variant, share)`` pairs in configuration order; shares are the
+    configured weights normalised to sum to 1.
+    """
+
+    name: str
+    control: str
+    allocation: tuple[tuple[str, float], ...]
+
+    @property
+    def variants(self) -> tuple[str, ...]:
+        """Arm names in configuration order."""
+        return tuple(v for v, _ in self.allocation)
+
+
+@dataclass(frozen=True)
+class ABSimulationConfig:
+    """Deterministic, offline assignment of simulated users / sessions to variants."""
+
+    seed: int
+    unit: str  # "user": all sessions of a simulated user share an arm; "session": per query
+    experiments: tuple[ABExperimentConfig, ...]
+
+
+@dataclass(frozen=True)
+class MetadataAblationConfig:
+    """Decision A3 ablation: extra training seeds for the robustness check.
+
+    The primary comparison uses ``project.random_seed``. Each replicate seed retrains
+    both configurations with another XGBoost random state and early-stopping split (the
+    training data is unchanged), to show how much of an on/off difference is training
+    variance. Empty = no replicates.
+    """
+
+    replicate_seeds: tuple[int, ...]
+
+
 @dataclass(frozen=True)
 class ExperimentsConfig:
-    """Experiment protocol: datasets, reporting breakdowns and optional features."""
+    """Experiment protocol: datasets, reporting breakdowns and optional features.
+
+    Phase 7 adds the offline experiment settings: output directories (reports and the
+    ablation models), bootstrap resamples and the A/B simulation definitions.
+    """
 
     primary_dataset: str
     smoke_test_dataset: str
     report_by: tuple[str, ...]
     metadata_enrichment: MetadataEnrichmentConfig
+    reports_dir: Path
+    models_dir: Path
+    bootstrap_resamples: int
+    ab_simulation: ABSimulationConfig
+    metadata_ablation: MetadataAblationConfig
 
 
 # --------------------------------------------------------------------------- #
@@ -489,11 +546,19 @@ class RankingConfig:
 
 @dataclass(frozen=True)
 class MLflowConfig:
-    """Experiment tracking settings."""
+    """Experiment tracking settings (local store; no tracking server).
+
+    The default ``tracking_uri`` is a SQLite file ``<tracking_dir>/mlflow.db`` (MLflow 3.x
+    refuses the plain-directory store by default); run artefacts go to ``artifact_dir``.
+    ``MLFLOW_TRACKING_URI`` overrides the URI. ``experiment_name`` prefixes the names of
+    the Phase 7 experiments (e.g. ``discovr-ab-simulation``).
+    """
 
     tracking_dir: Path
     tracking_uri: str
     experiment_name: str
+    artifact_dir: Path
+    enabled: bool
 
 
 @dataclass(frozen=True)
@@ -696,7 +761,82 @@ def _str_tuple(value: Any) -> tuple[str, ...]:
     return tuple(value)
 
 
-def _build_experiments(section: Mapping[str, Any]) -> ExperimentsConfig:
+def _build_ab_simulation(section: Mapping[str, Any]) -> ABSimulationConfig:
+    """Validate ``experiments.ab_simulation`` (variants must be existing ranking systems)."""
+    where = "experiments.ab_simulation"
+    unit = _require(section, "unit", where, str)
+    if unit not in AB_UNITS:
+        raise ConfigError(f"'{where}.unit' must be one of {list(AB_UNITS)}, got {unit!r}")
+    raw = section.get("experiments")
+    if not isinstance(raw, list) or not raw:
+        raise ConfigError(f"'{where}.experiments' must be a non-empty list")
+    experiments: list[ABExperimentConfig] = []
+    for i, item in enumerate(raw):
+        ewhere = f"{where}.experiments[{i}]"
+        if not isinstance(item, Mapping):
+            raise ConfigError(f"'{ewhere}' must be a mapping")
+        name = _require(item, "name", ewhere, str)
+        if not _EXPERIMENT_NAME_RE.match(name):
+            raise ConfigError(
+                f"'{ewhere}.name' must be lowercase letters, digits and '-', got {name!r}"
+            )
+        allocation = item.get("allocation")
+        if not isinstance(allocation, Mapping) or len(allocation) < 2:
+            raise ConfigError(f"'{ewhere}.allocation' must map at least two variants to weights")
+        unknown = sorted(set(map(str, allocation)) - set(AB_VARIANTS))
+        if unknown:
+            raise ConfigError(
+                f"'{ewhere}.allocation' has unknown variants {unknown}; "
+                f"use existing ranking systems {list(AB_VARIANTS)}"
+            )
+        weights: dict[str, float] = {}
+        for variant, weight in allocation.items():
+            try:
+                value = float(weight)
+            except (TypeError, ValueError) as exc:
+                raise ConfigError(f"'{ewhere}.allocation.{variant}' must be a number") from exc
+            if not math.isfinite(value) or value <= 0:
+                raise ConfigError(f"'{ewhere}.allocation.{variant}' must be > 0, got {weight!r}")
+            weights[str(variant)] = value
+        total = sum(weights.values())
+        control = _require(item, "control", ewhere, str)
+        if control not in weights:
+            raise ConfigError(f"'{ewhere}.control' must be one of its variants {list(weights)}")
+        experiments.append(
+            ABExperimentConfig(
+                name=name,
+                control=control,
+                allocation=tuple((v, w / total) for v, w in weights.items()),
+            )
+        )
+    names = [e.name for e in experiments]
+    if len(set(names)) != len(names):
+        raise ConfigError(f"'{where}.experiments' names must be unique, got {names}")
+    return ABSimulationConfig(
+        seed=_require(section, "seed", where, int),
+        unit=unit,
+        experiments=tuple(experiments),
+    )
+
+
+def _build_metadata_ablation(section: Mapping[str, Any]) -> MetadataAblationConfig:
+    """Validate ``experiments.metadata_ablation``."""
+    where = "experiments.metadata_ablation"
+    raw = section.get("replicate_seeds")
+    if raw is None:
+        raw = []
+    if not isinstance(raw, list) or not all(
+        isinstance(s, int) and not isinstance(s, bool) for s in raw
+    ):
+        raise ConfigError(f"'{where}.replicate_seeds' must be a list of integers")
+    if len(set(raw)) != len(raw):
+        raise ConfigError(f"'{where}.replicate_seeds' must not repeat seeds, got {raw}")
+    return MetadataAblationConfig(replicate_seeds=tuple(raw))
+
+
+def _build_experiments(
+    section: Mapping[str, Any], reports_dir: Path, models_dir: Path
+) -> ExperimentsConfig:
     """Validate the ``experiments`` section."""
     where = "experiments"
     enrich_s = _section(section, "metadata_enrichment")
@@ -713,6 +853,11 @@ def _build_experiments(section: Mapping[str, Any]) -> ExperimentsConfig:
             ),
             availability_indicator=_require(enrich_s, "availability_indicator", enrich_where, str),
         ),
+        reports_dir=_resolve_path(reports_dir, _require(section, "reports_subdir", where, str)),
+        models_dir=_resolve_path(models_dir, _require(section, "models_subdir", where, str)),
+        bootstrap_resamples=_require(section, "bootstrap_resamples", where, _positive_int),
+        ab_simulation=_build_ab_simulation(_section(section, "ab_simulation")),
+        metadata_ablation=_build_metadata_ablation(_section(section, "metadata_ablation")),
     )
     for key in ("primary_dataset", "smoke_test_dataset"):
         if getattr(cfg, key) not in DATASET_VERSIONS:
@@ -1306,7 +1451,9 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
     )
 
     preprocessing = _build_preprocessing(_section(document, "preprocessing"))
-    experiments = _build_experiments(_section(document, "experiments"))
+    experiments = _build_experiments(
+        _section(document, "experiments"), paths.reports_dir, paths.models_dir
+    )
 
     embedding = EmbeddingConfig(
         model_name=_require(embedding_s, "model_name", "embedding", str),
@@ -1322,10 +1469,15 @@ def _build_config(document: Mapping[str, Any], root: Path, config_path: Path) ->
     )
 
     tracking_dir = _resolve_path(root, _require(mlflow_s, "tracking_dir", "mlflow", str))
+    default_uri = "sqlite:///" + (tracking_dir / "mlflow.db").as_posix()
     mlflow = MLflowConfig(
         tracking_dir=tracking_dir,
-        tracking_uri=os.getenv("MLFLOW_TRACKING_URI") or tracking_dir.as_uri(),
+        tracking_uri=os.getenv("MLFLOW_TRACKING_URI") or default_uri,
         experiment_name=_require(mlflow_s, "experiment_name", "mlflow", str),
+        artifact_dir=_resolve_path(
+            tracking_dir, _require(mlflow_s, "artifact_subdir", "mlflow", str)
+        ),
+        enabled=_require(mlflow_s, "enabled", "mlflow", _to_bool),
     )
 
     level = _require(logging_s, "level", "logging", str).upper()

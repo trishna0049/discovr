@@ -3,16 +3,18 @@
 **AI-Powered Personalized Marketplace Discovery & Ranking Engine**
 
 ![Python](https://img.shields.io/badge/python-3.12-blue)
-![Status](https://img.shields.io/badge/status-Phase%206%3A%20API%20%26%20UI-orange)
+![Status](https://img.shields.io/badge/status-Phase%207%3A%20offline%20experiments-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Current status:** Phases 0–6 are implemented: foundation, data engineering, rule-based
+> **Current status:** Phases 0–7 are implemented: foundation, data engineering, rule-based
 > query understanding, BM25 retrieval, semantic E5 + FAISS retrieval fused with BM25 by
 > Reciprocal Rank Fusion, an XGBoost learning-to-rank stage with personalisation on
-> **simulated** users and cold-start fallback, and (Phase 6) a FastAPI search API, a
-> Streamlit search UI and a Docker Compose setup for **local** use. The application is
-> not publicly deployed. Rows of "Core ML capabilities" without ✅ describe the planned
-> system. See [Phase 6](#11f-phase-6-api-user-interface-and-local-deployment) and
+> **simulated** users and cold-start fallback, a FastAPI search API, a Streamlit search UI
+> and a Docker Compose setup for **local** use (Phase 6), and offline experimentation
+> (Phase 7): an **offline** A/B test simulation, the decision A3 metadata ablation and
+> local MLflow tracking. The application is not publicly deployed and does not run online
+> A/B tests. Rows of "Core ML capabilities" without ✅ are future work. See
+> [Phase 7](#11g-phase-7-offline-experimentation-ab-simulation-and-mlflow-tracking) and
 > [Implementation status](#13-current-implementation-status).
 
 ---
@@ -23,8 +25,9 @@ DISCovr is an end-to-end machine-learning engineering project that builds a
 marketplace search engine of the kind used by e-commerce platforms: it interprets
 a shopper's query, retrieves candidate products with both keyword and semantic
 search, and re-ranks them with a personalised learning-to-rank model. The project
-covers the full lifecycle: data engineering, modelling, offline evaluation,
-experiment tracking, model serving and monitoring.
+covers data engineering, modelling, offline evaluation, offline experimentation with
+local experiment tracking, and local model serving with a search UI. Production
+monitoring, online A/B testing and hosted deployment are not part of it.
 
 ## 2. Problem statement
 
@@ -45,9 +48,9 @@ dataset.
 2. Combine lexical (BM25) and dense (Sentence Transformers + FAISS) retrieval with Reciprocal Rank Fusion.
 3. Train an XGBoost learning-to-rank model with query, product and user-behaviour features.
 4. Personalise rankings, with explicit cold-start strategies for new users and items.
-5. Evaluate offline with standard ranking metrics (NDCG@k, MRR, Recall@k, MAP) and simulate A/B tests.
-6. Track every experiment in MLflow.
-7. Serve the ranking pipeline through a FastAPI service, monitor it with a Streamlit dashboard, and package everything with Docker.
+5. Evaluate offline with standard ranking metrics (NDCG@10, MRR@10, Recall@k, Hit rate@10) and compare systems in an offline A/B simulation.
+6. Track the offline experiments in a local MLflow store.
+7. Serve the ranking pipeline through a FastAPI service with a Streamlit search UI, packaged with Docker for local use. (A monitoring dashboard is future work.)
 
 ## 4. Core ML capabilities
 
@@ -60,20 +63,20 @@ dataset.
 | Ranking ✅ | Learn relevance from labelled data | XGBoost `XGBRanker` (`rank:ndcg`) re-ranking the hybrid top 100 |
 | Personalisation ✅ (simulated users) | Adapt to user behaviour | User / brand / category affinity features from a synthetic interaction log |
 | Cold start ✅ | New users / new products | Non-personalised ranker (then RRF) for users without history; missing (not zero) popularity for new products |
-| Evaluation ✅ (offline; A/B planned) | Offline quality measurement | NDCG@10, MRR@10, Recall@10, Hit rate@10 with paired bootstrap intervals; A/B simulation planned |
-| Experimentation | Reproducible comparisons | MLflow tracking |
+| Evaluation ✅ (offline) | Offline quality measurement | NDCG@10, MRR@10, Recall@10/100, Hit rate@10 with paired bootstrap intervals |
+| Experimentation ✅ (offline, local) | Reproducible comparisons | Offline A/B simulation (deterministic assignment of simulated users, unit-level bootstrap), decision A3 metadata ablation, local MLflow tracking (SQLite store) |
 | Serving ✅ (local) | Online inference | FastAPI + Uvicorn search API; Streamlit search UI; Docker Compose |
-| Monitoring | Operational visibility | Streamlit + Plotly dashboard |
+| Monitoring | Operational visibility | Future work (not implemented) |
 
 ## 5. Technology stack
 
 | Area | Tools |
 |---|---|
 | Core | Python 3.12, Pandas, NumPy, PyArrow |
-| ML / NLP | Scikit-learn, RapidFuzz, rank-bm25, Sentence Transformers, PyTorch (CPU), FAISS (CPU), XGBoost |
-| Experimentation | MLflow, custom ranking metrics |
-| Backend | FastAPI, Uvicorn, Pydantic (SQLite / SQLAlchemy planned) |
-| Frontend / dashboard | Streamlit, httpx (Plotly planned for monitoring) |
+| ML / NLP | RapidFuzz, rank-bm25 (test reference), Sentence Transformers, PyTorch (CPU), FAISS (CPU), XGBoost |
+| Experimentation | Custom ranking metrics, paired and unit-level bootstrap, SciPy, MLflow (local SQLite store) |
+| Backend | FastAPI, Uvicorn, Pydantic |
+| Frontend | Streamlit, httpx |
 | Engineering | Pytest, Ruff, Docker, Docker Compose, Git |
 
 ## 6. Dataset sources and attribution
@@ -124,36 +127,39 @@ flowchart LR
         SEM --> RRF
     end
 
-    HR --> CG[Candidate generation<br/>top-K products]
-    CG --> LTR[Personalised learning-to-rank<br/>XGBoost]
-    UP[(User profiles &<br/>behavioural features)] --> LTR
+    HR --> CG[Candidate generation<br/>hybrid top 100]
+    CG --> LTR[Learning-to-rank<br/>XGBoost models A / B]
+    UP[(SIMULATED user<br/>interaction profiles)] --> LTR
     CS[Cold-start<br/>fallbacks] --> LTR
     LTR --> R([Ranked results])
 
-    subgraph SUP[Supporting components]
+    subgraph APP[Local application]
         direction TB
-        EV[Offline evaluation<br/>NDCG · MRR · Recall · A/B simulation]
-        ML[MLflow<br/>experiment tracking]
-        API[FastAPI<br/>model serving]
-        DASH[Streamlit<br/>monitoring dashboard]
-        DK[Docker / Compose<br/>deployment]
+        API[FastAPI<br/>search API]
+        UI[Streamlit<br/>search UI]
+        DK[Docker Compose]
     end
 
-    LTR -. metrics .-> EV
-    EV -. runs & artefacts .-> ML
-    ML -. registered models .-> API
-    API -. serves .-> R
-    API -. logs & metrics .-> DASH
-    DK -. packages .-> API
-    DK -. packages .-> DASH
+    subgraph OFF[Offline evaluation and experiments]
+        direction TB
+        EV[Validation metrics<br/>NDCG · MRR · Recall · Hit rate]
+        AB[Offline A/B simulation<br/>+ metadata ablation]
+        ML[(MLflow<br/>local store)]
+    end
+
+    UI -- HTTP --> API
+    API --> QU
+    LTR --> API
+    CG -. cached candidates .-> EV
+    EV --> AB
+    AB -. params · metrics · reports .-> ML
 ```
 
-*Implemented: query understanding, hybrid retrieval (BM25, semantic E5 + FAISS, RRF),
-candidate generation, XGBoost learning-to-rank with simulated-user features and
-cold-start fallbacks, a FastAPI search API serving that pipeline, a Streamlit search UI
-and Docker Compose for local use. MLflow, the monitoring dashboard and any hosted
-deployment are planned. The Phase 6 request flow is shown in
-[section 11f](#11f-phase-6-api-user-interface-and-local-deployment).*
+*Everything shown is implemented. The application runs locally only. The A/B
+simulation is offline: it replays validation queries with simulated users, and no
+online test is run. Monitoring, request persistence and hosted deployment are future
+work. Detailed flows: [Phase 6](#11f-phase-6-api-user-interface-and-local-deployment)
+and [Phase 7](#11g-phase-7-offline-experimentation-ab-simulation-and-mlflow-tracking).*
 
 ## 8. Project structure
 
@@ -173,15 +179,15 @@ Discovr/
 │   ├── retrieval/           # BM25 (Phase 3), E5 + FAISS, RRF fusion (Phase 4)
 │   ├── personalization/     # Simulated users, interaction profiles (Phase 5)
 │   ├── ranking/             # Features, XGBRanker, cold start, evaluation (Phase 5)
-│   ├── evaluation/          # A/B simulation                 (planned)
-│   ├── experiments/         # MLflow tracking                (planned)
+│   ├── evaluation/          # Offline A/B simulation, metadata ablation, reports (Phase 7)
+│   ├── experiments/         # Local MLflow tracking (Phase 7)
 │   ├── api/                 # FastAPI app, schemas, service, HTTP client (Phase 6)
-│   └── utils/               # config.py · logger.py · seed.py
+│   └── utils/               # config.py · logger.py · seed.py · memory.py
 ├── dashboard/
 │   └── app.py               # Streamlit search UI (Phase 6)
 ├── models/                  # Trained models & indexes (git-ignored)
 ├── notebooks/               # Exploratory analysis
-├── reports/                 # Evaluation reports & figures
+├── reports/                 # Evaluation reports (data, query, retrieval, ranking, experiments)
 ├── scripts/
 │   ├── verify_setup.py      # Environment + dataset verification
 │   ├── profile_raw_data.py  # Phase 1 raw-data profiling
@@ -194,8 +200,11 @@ Discovr/
 │   ├── evaluate_hybrid_retrieval.py     # Phase 4 BM25 vs semantic vs hybrid
 │   ├── generate_interactions.py         # Phase 5 training candidates + simulated users
 │   ├── train_ranker.py                  # Phase 5 XGBRanker models A and B
-│   └── evaluate_personalized_ranking.py # Phase 5 RRF vs model A vs model B
+│   ├── evaluate_personalized_ranking.py # Phase 5 RRF vs model A vs model B
+│   ├── run_ab_simulation.py             # Phase 7 offline A/B simulation
+│   └── run_metadata_ablation.py         # Phase 7 decision A3 metadata ablation
 ├── tests/                   # Pytest suite
+├── mlruns/                  # Local MLflow store (Phase 7, git-ignored)
 ├── logs/                    # Runtime logs (git-ignored)
 ├── Dockerfile               # api + frontend image targets (Phase 6)
 ├── docker-compose.yml       # local backend + frontend (Phase 6)
@@ -258,7 +267,7 @@ pip install -e ".[query]"       # Phase 2: rapidfuzz, pydantic
 pip install -e ".[retrieval]"   # Phase 3: rank-bm25 (reference implementation in tests)
 pip install -e ".[semantic]"    # Phase 4: torch (CPU), sentence-transformers, faiss-cpu
 pip install -e ".[ml]"          # Phase 5 ranking: xgboost (plus scikit-learn, ...)
-pip install -e ".[tracking]"    # mlflow
+pip install -e ".[tracking]"    # Phase 7: mlflow (local experiment tracking)
 pip install -e ".[serving]"     # Phase 6: fastapi, uvicorn, httpx (+ sqlalchemy, unused yet)
 pip install -e ".[dashboard]"   # Phase 6: streamlit (+ plotly, unused yet)
 
@@ -802,9 +811,9 @@ python scripts/evaluate_personalized_ranking.py  # validation evaluation -> repo
 | Training queries | 3,000: us 1,500, es 750, jp 750 | Fixed-seed sample of the Phase 1 **train** split, stratified by query-length tercile |
 | Candidate depth | 100 per query (300,000 training rows) | Phase 4 hybrid RRF output, unchanged; 250-query chunks, resumable |
 | Validation queries | **All** 9,967: us 7,489, es 1,133, jp 1,345 | Phase 1 validation split; the official test split is never read |
-| Simulated users | 500: us 300, es 100, jp 100 | 20% cold (no history), 20% sparse (1–4 interactions), 60% established |
+| Simulated users | 500: us 300, es 100, jp 100 | Generated as 20% cold (no history), 20% sparse (1–4 interactions), 60% established (5+) |
 | Simulated interactions | 15,250 (view 6,891 / click 4,243 / wishlist 1,380 / cart 1,551 / purchase 1,185) | Generated with seed 42 |
-| Product categories | 28,497 us products (~2.3% of the us catalogue) | Amazon metadata, title-consistent exact-ID matches only (Phase 1 decision A3) |
+| Product categories | 26,437 us products with a category path (~2.2% of the us catalogue), out of 28,497 title-consistent matches | Amazon metadata, title-consistent exact-ID matches only (Phase 1 decision A3) |
 
 **Simulation assumptions** (`personalization` in `configs/config.yaml`):
 
@@ -849,10 +858,17 @@ stopping uses 10% of the **training** queries.
 | Situation | Behaviour |
 |---|---|
 | New user (no history) or anonymous user | Model A (query–product features only); no preference is invented |
-| Sparse history (fewer than 3 interactions) | Model A |
-| Established user (3 or more interactions) | Model B |
+| 1–2 interactions | Model A |
+| 3 or more interactions (`personalization.min_history_interactions`) | Model B |
 | No model available, or scoring fails | Phase 4 RRF order (`strategy = "hybrid_rrf"` with a reason) |
 | New product (no interactions) | Keeps its retrieval and content features; popularity is `NaN`, not 0 |
+
+**Two different "sparse" thresholds.** The policy depends only on the interaction count
+(3 or more → model B). The *segment labels* come from the simulator, which generated
+"sparse" users with 1–4 interactions. So a user with 3 or 4 interactions is labelled
+`sparse` (in the reports, `/users` and the API's `user.segment`) but is ranked by model
+B: 51 of the 100 simulated sparse users (us 31, es 10, jp 10). The per-segment tables use
+the labels; `personalised_policy_queries` counts the sessions that used model B.
 
 ### Results (validation, identical candidate sets, real ESCI labels)
 
@@ -907,7 +923,7 @@ and raw numbers in [`reports/ranking/ranking_evaluation.json`](reports/ranking/r
 - ESCI labels are not user-specific.
 - Unjudged candidates count as non-relevant, in training and in evaluation, so all
   values are lower bounds.
-- Categories cover about 2.3% of us products and no es or jp products. Both models
+- Categories cover about 2.2% of us products (26,437) and no es or jp products. Both models
   use the Amazon-metadata category features (`category_match`, `product_has_category`;
   model B also `user_category_affinity`). `product_has_category` plays the role of the
   `has_amazon_metadata` indicator.
@@ -924,14 +940,16 @@ and raw numbers in [`reports/ranking/ranking_evaluation.json`](reports/ranking/r
     `scripts/evaluate_personalized_ranking.py` stops with an error.
   - Turning categories off therefore needs retraining and a rebuild of the candidate
     cache (its manifest pins the number of category products).
-- **Deferred: the Phase 1 decision A3 metadata ablation.** A3 asks for each model to be
-  compared with and without the metadata features. That comparison was not run in this
-  lean phase. It is deferred to the offline-evaluation phase, not dropped. The three
-  category features carry less than 0.03% of either model's total gain, so a large
-  effect is not expected, but this is not measured.
+- **The Phase 1 decision A3 metadata ablation** was deferred here and has been run in
+  [Phase 7](#11g-phase-7-offline-experimentation-ab-simulation-and-mlflow-tracking): a
+  ranking benefit of the sparse category features is not robustly established
+  (differences are within training-seed variation).
+- **Training variance.** Phase 7 retrained the models with five more seeds (same data
+  and parameters). Model A's NDCG@10 then varies by about 0.008. The model reported above
+  (seed 42) sits near the low end of that range, so its gain over RRF is not an
+  optimistic draw. The paired intervals above cover query sampling, not this variance.
 - One model serves all locales, with locale indicators as features. Training uses a
   3,000-query sample.
-- The offline A/B simulation and MLflow tracking are deferred.
 
 ## 11f. Phase 6 API, user interface and local deployment
 
@@ -1050,7 +1068,7 @@ Each result's fields:
 - **`retrieval_sources`** gives the rank and raw score in each BM25 / semantic list.
 - **No price, image or URL:** the catalogue has none. A price phrase in a query (e.g. `laptop under $500`) is reported in `query.price_filter` with `"applied": false`.
 
-Typical latency on the development laptop (CPU) is about 0.1 to 0.4 s for es / jp and 0.7 to 1.8 s for us. Most of the us time is BM25 over 1.2 million products.
+Typical latency on the development laptop (CPU) is about 0.1 to 0.4 s for es / jp and 0.7 to 1.8 s for us. Most of the us time is the FAISS search over the fp16-quantised us index, which decodes vectors at search time. In a 10-query check, median FAISS search took about 780 ms against about 27 ms for BM25 and 21 ms for query encoding (Phase 4 measured 588 ms against 23 ms).
 
 ### Supported locales
 
@@ -1071,12 +1089,13 @@ The strategy is chosen by the unchanged Phase 5 `PersonalizedRanker`. The API ad
 | Simulated user of the request's locale with ≥ 3 interactions (`personalization.min_history_interactions`) | Model B (personalised) | none |
 | Anonymous request (no user id) | Model A (non-personalised) | `anonymous user (no history)` |
 | Simulated user with no interactions (cold) | Model A | `cold-start user (no history)` |
-| Simulated user with 1–2 interactions (sparse) | Model A | `sparse history (2 < 3 interactions)` |
+| Simulated user with 1–2 interactions | Model A | `sparse history (2 < 3 interactions)` |
 | Id that is not a simulated user | Model A, as anonymous | `user_id 'x' is not a known simulated user, so the search ran anonymously; ...` |
 | Simulated user of another locale | Model A, as anonymous | `sim-us-00299 is a simulated us user; personalisation is only used in the user's own locale, ...` |
 | A model file missing or corrupted | The next fallback (B → A → RRF) | e.g. `...; no ranking model available` |
 | Model scoring fails at request time | Hybrid RRF order | `ranking error: <ExceptionType>` |
 
+- **Segment label vs policy:** `user.segment` is the simulator's label. A user labelled `sparse` with 3 or 4 interactions gets model B (see [cold start](#cold-start)).
 - **Read-only data:** searches never write interactions. The simulated data under `data/synthetic/` is only read.
 - **Simulated users only:** every user id refers to a *simulated* user.
 - **No claim of better relevance:** in the Phase 5 evaluation, model B and model A were broadly comparable overall (no detectable NDCG@10 difference in any locale). The application shows personalisation working mechanically. It does not claim that personalisation improves real-world relevance.
@@ -1145,6 +1164,213 @@ The unit tests use a fake ranker. The integration tests run the real Phase 4/5 c
 - **Typo correction:** inherits the Phase 2 limits, e.g. `wireles mouse` is not corrected, while `wireless keybaord` is.
 - **Not implemented:** no authentication, persistence, request logging dashboard or hosted deployment. These are future possibilities, not features of this phase.
 
+## 11g. Phase 7 offline experimentation, A/B simulation and MLflow tracking
+
+Phase 7 adds offline experimentation around the existing systems. It adds **no new
+ranking algorithm**: the compared systems are the Phase 4 hybrid RRF order, model A and
+the model B policy. They are scored on the **cached** Phase 5 candidate sets (no
+retrieval, no index rebuild), with the saved models. The official test split is never
+read, and no interaction is generated.
+
+> **Offline only.** The A/B simulation replays historical validation queries with
+> SIMULATED users. It is **not** an online A/B test: no user saw any ranking, no
+> behaviour was observed, and the results establish no real-world causal effect. DISCOVR
+> does not support production A/B testing.
+
+Three kinds of result are always kept apart:
+1. **Real ESCI relevance evaluation**: human, query-level judgements.
+2. **SIMULATED preference evaluation**: recovery of a signal DISCOVR generated itself.
+3. **Offline assignment simulation**: how arms would be split and compared in an A/B test.
+
+```mermaid
+flowchart LR
+    C[(Cached Phase 5<br/>validation candidates)] --> S[score_systems<br/>RRF · model A · model B policy]
+    M[(Saved Phase 5 models)] --> S
+    S --> Q[Per-query metrics<br/>real ESCI · SIMULATED target]
+    Q --> AB[A/B simulation<br/>assign users -> arms<br/>between-arm + paired CIs]
+    T[(Cached training<br/>candidates)] --> AL[Metadata ablation<br/>categories on / off<br/>retrain · evaluate · seeds]
+    AB --> R[reports/experiments/]
+    AL --> R
+    AB -. params · metrics · artefacts .-> F[(MLflow<br/>mlruns/mlflow.db)]
+    AL -.-> F
+```
+
+| Module | Role |
+|---|---|
+| `src/evaluation/ab_simulation.py` | Assignment (hash of experiment, seed and unit), allocation check, per-arm metrics, unit-level (cluster) bootstrap, paired reference |
+| `src/evaluation/metadata_ablation.py` | Category masking, coverage, retraining per configuration, paired comparison, seed-replicate summary |
+| `src/evaluation/inputs.py` | Cache-only loading of candidates, labels, sessions and the simulated log |
+| `src/evaluation/report.py` | Markdown reports |
+| `src/experiments/tracking.py` | Local MLflow wrapper (runs, parameters, metrics, artefacts, failures, reproducibility tags) |
+| `src/ranking/evaluation.py`, `datasets.py`, `candidates.py` | Reused Phase 5 code. Scoring, per-query metrics and training data were factored into functions; Phase 5 results are reproduced exactly (below). Adds a cache-only candidate loader. |
+
+### Offline A/B simulation
+
+- **Sessions:** each validation query is a session of the simulated user Phase 5 paired
+  it with (deterministic).
+- **Assignment:** the unit is the simulated user by default (`unit: user`), so all of a
+  user's sessions are in the same arm; `unit: session` assigns each session on its own.
+  A unit's arm is `sha256(experiment | seed | unit id)` mapped onto the traffic shares.
+  The same unit always gets the same arm, independent of order, and adding units never
+  moves existing ones.
+- **Allocation:** configurable weights per experiment (normalised), two or more arms, one
+  control. A chi-square sample-ratio check compares observed and configured unit shares.
+  The assignment is saved to `reports/experiments/ab_assignment.csv`.
+- **Measurement:** each arm is measured only on its own sessions: NDCG@10, Recall@10,
+  MRR@10, Hit rate@10 and Recall@100, per locale and pooled, on both label sets.
+- **Intervals:** arm differences get a 95% bootstrap interval that resamples users within
+  each arm, because sessions of one user are correlated. The **paired reference** scores
+  both systems on every session, which is only possible offline. It reproduces the
+  Phase 5 comparison.
+- **Built-in A/A check:** all arms re-rank the same 100 candidates, so Recall@100 is
+  identical for every arm on a given query. A between-arm Recall@100 difference is
+  therefore pure assignment noise.
+
+Results for `rrf-vs-xgb-base` (50/50, NDCG@10, real ESCI labels, model A − RRF):
+
+| Scope | Users per arm | Simulated A/B [95% CI] | Paired reference [95% CI] | A/A check: Recall@100 difference |
+|---|---|---|---|---|
+| us | 150 / 150 | +0.0106 [−0.0061, +0.0279] | +0.0172 [+0.0152, +0.0192] | −0.0018 [−0.0175, +0.0154] |
+| es | 49 / 51 | +0.0528 [+0.0147, +0.0909] | +0.0274 [+0.0221, +0.0329] | **+0.0388 [+0.0043, +0.0746]** |
+| jp | 48 / 52 | +0.0420 [+0.0041, +0.0803] | +0.0127 [+0.0090, +0.0166] | **+0.0428 [+0.0087, +0.0787]** |
+| pooled | 247 / 253 | +0.0199 [+0.0056, +0.0355] | +0.0177 [+0.0160, +0.0194] | +0.0089 [−0.0046, +0.0243] |
+
+What the simulation shows:
+- **Wider intervals.** With 100–300 simulated users per locale, between-arm intervals are
+  several times wider than the paired ones (about 9× pooled).
+- **us misses the effect.** The us A/B interval includes zero, although the paired
+  comparison detects model A's gain clearly.
+- **es and jp are inflated by imbalance.** Their A/B estimates exclude zero but are
+  inflated, and the A/A check fails there.
+  - **The arms got different queries.** The model A arm received, by chance, sessions
+    whose cached candidate pools already held a larger share of their Exact-labelled
+    products (Recall@100 es 0.670 vs 0.631, jp 0.681 vs 0.638).
+  - **Retrieval did not change.** The candidates are the same for every arm, and the
+    same sessions give the same Recall@100 under the RRF order.
+  - **The assignment itself is fine.** The user counts match the 50/50 allocation
+    (sample-ratio p = 0.84 es, 0.69 jp).
+  - **Some failures are expected.** A 95% A/A interval excludes zero by chance in about
+    1 of 20 checks. Across both experiments, 2 of the 12 A/A checks failed, both in
+    this experiment.
+- **Three-arm experiment.** Pooled, model A − RRF is +0.0095 [−0.0067, +0.0267] and the
+  model B policy − RRF is +0.0214 [+0.0033, +0.0410]. The paired references are +0.0177
+  and +0.0176. In jp, the model A arm's point estimate even has the wrong sign (−0.0339,
+  interval includes zero; paired +0.0127).
+- **Takeaway.** Offline, the paired comparison is the right instrument. The simulation
+  demonstrates the experiment mechanics and how noisy a small traffic-split test is.
+
+### Metadata ablation (Phase 1 decision A3)
+
+- **Configurations:**
+  - `categories_on` is the Phase 5 setting.
+  - `categories_off` uses the same cached candidates with every category path removed in
+    memory. `product_has_category` = 0 for every product: an *availability* indicator,
+    meaning no metadata, not "no category". `category_match` and `user_category_affinity`
+    stay missing (NaN). No product, candidate or query is dropped, and the feature list
+    is unchanged.
+- **Training and evaluation:** both models are retrained per configuration on the same
+  3,000 training queries with the same parameters and seed. They are evaluated on all
+  9,967 validation queries with paired bootstrap intervals.
+- **Fixed across configurations and seeds:** training and validation queries, candidate
+  sets, labels, query → simulated-user sessions, feature definitions and column order,
+  and XGBoost parameters. Every non-category feature value is identical between the two
+  configurations.
+- **What a replicate seed changes:** only XGBoost's `random_state` (row and column
+  subsampling at 0.8) and which 286 of the 2,855 usable training queries are held out
+  for early stopping. Another seed's hold-out overlaps seed 42's in only 25–34 queries.
+- **Reproducibility:** retraining `categories_on` reproduces the Phase 5 models bit for
+  bit (identical checksums).
+- **Coverage:** us only. 26,437 catalogue products have a category path; 2.5% of us
+  validation candidate rows; 1,331 of 7,489 us validation queries have a query category.
+  es and jp have none.
+
+| Pooled, NDCG@10, real ESCI labels | Model A: on − off | Model B policy: on − off |
+|---|---|---|
+| Seed 42 (primary) | −0.0076 [−0.0088, −0.0063] | −0.0038 [−0.0047, −0.0028] |
+| 6 training seeds: range (mean) | −0.0076 to +0.0014 (−0.0026) | −0.0037 to +0.0042 (+0.0009) |
+| Mean over seeds: us vs es / jp | −0.0025 vs −0.0029 / −0.0033 | +0.0012 vs −0.0003 / +0.0003 |
+
+Conclusion: **a ranking benefit of the sparse category features is not robustly
+established.** This does not show that they have zero value.
+- **Seed 42 reflects training sensitivity.** Its significant negative differences
+  appear just as strongly in es and jp, which have no category data.
+  - **Why es and jp move too.** One XGBoost model scores all three locales, so masking
+    the us category values changes the shared trees for every locale. The category
+    columns stay in the feature list but become constant (`product_has_category`) or
+    missing.
+  - **How small changes grow.** Masking alters a few split choices; boosting compounds
+    them, and early stopping on a flat validation curve then picks a very different
+    iteration (base model: 249 off vs 44 on).
+  - **Instability within one configuration.** Best iterations also vary widely across
+    seeds within a configuration (on: 37–238 for the two models).
+- **The sign depends on the seed.** Over six training seeds, the on − off difference
+  changes sign.
+- **No us-specific effect.** The us difference, where categories can act, is no larger
+  than the es/jp difference, where they cannot.
+- **Detection limit.** An effect smaller than the seed-to-seed variation (about 0.008
+  NDCG@10 for model A) cannot be resolved with this design. The category features carry
+  about 0.025% of the models' gain.
+- **Scope of the conclusion.** It concerns this coverage (about 2% of us products) and
+  these three features, not richer category data.
+
+### MLflow tracking (local)
+
+- **Store:** the SQLite file `mlruns/mlflow.db`, with artefacts in `mlruns/artifacts/`
+  (both git-ignored). There is no server. MLflow 3 refuses its old plain-directory
+  store by default, hence SQLite. `MLFLOW_TRACKING_URI` overrides the store, and
+  `mlflow.enabled` / `--no-mlflow` turn tracking off.
+- **Experiments:** `discovr-ab-simulation` and `discovr-metadata-ablation`. Each has one
+  parent run per execution, with child runs per experiment or configuration.
+- **Parameters:** split, locales, seeds, assignment unit and allocation, category
+  setting, query counts, candidate depth, XGBoost parameters and model checksums.
+- **Metrics:** per scope and label set, e.g. `us.esci.arm.xgb_base.ndcg_at_10` and
+  between-arm or paired differences with interval bounds.
+- **Artefacts:** the JSON and Markdown reports, the assignment CSV and the resolved
+  experiment configuration.
+- **Tags:** git commit and local-change flag, config hash, package versions.
+- **Failures:** a failing run ends as `FAILED`, with the error type.
+- **Never logged:** datasets, interaction logs, models and indexes.
+
+### Running, inspecting and reproducing
+
+```powershell
+pip install -e ".[data,query,semantic,ml,tracking]"
+python scripts/run_ab_simulation.py          # ~1 min -> reports/experiments/ab_simulation*.{json,md}, ab_assignment.csv
+python scripts/run_ab_simulation.py --experiment rrf-vs-xgb-base --locale es --no-mlflow
+python scripts/run_metadata_ablation.py      # ~9 min (6 seeds x 2 configurations) -> metadata_ablation*.{json,md}
+mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db   # http://127.0.0.1:5000, local only
+```
+
+- **Prerequisites:** the Phase 5 artefacts (cached candidates in
+  `models/ranking/candidates/`, the saved models, `data/synthetic/interactions/`) and the
+  Phase 1 processed files. The scripts never retrieve or rebuild: a missing or stale
+  cache raises an error naming the Phase 5 script to run.
+- **Determinism:** runs are deterministic. Repeating a run with the same configuration
+  gives identical results apart from timestamps and runtimes.
+- **Ablation models:** saved to `models/experiments/metadata_ablation/`. The Phase 5
+  models and reports are never touched.
+- **Configuration:** `experiments.reports_subdir`, `models_subdir`,
+  `bootstrap_resamples`, `experiments.ab_simulation` (seed, unit, experiments with
+  control and allocation), `experiments.metadata_ablation.replicate_seeds`, and the
+  `mlflow` section. Invalid settings, such as an unknown variant, fewer than two arms, a
+  non-positive weight or a control outside the arms, raise `ConfigError`.
+
+### Known limitations
+
+- **Not an online test:** no exposure, behaviour, novelty or position effects.
+  Historical labels stand in for online outcomes.
+- **Simulated users:** few of them (300 / 100 / 100 per locale), all simulated, so
+  user-level arms are small and real-user effects are unknown.
+- **One assignment seed** is reported. Another seed gives a different split; the
+  between-arm intervals describe that variability.
+- **No advanced test methods:** no sequential testing, power analysis or
+  multiple-comparison correction.
+- **What the intervals cover:** the bootstrap intervals cover query or user sampling, not
+  model-training variance. The ablation's seed replicates (6 seeds) measure the latter
+  only roughly.
+- **Not built in this phase:** online experimentation, an experiment-assignment
+  service, monitoring and request logging remain future work.
+
 ## 12. Development roadmap
 
 | Phase | Scope | Status |
@@ -1156,9 +1382,9 @@ The unit tests use a fake ranker. The integration tests run the real Phase 4/5 c
 | 4 | Semantic retrieval (multilingual E5 + FAISS, evaluated per locale) and hybrid RRF fusion with BM25 | ✅ Complete |
 | 5 | Personalisation and learning-to-rank (lean): simulated users and interactions, user / product / query-product features, XGBRanker A and B, cold start, validation evaluation | ✅ Complete |
 | 6 | Application integration: FastAPI search API, Streamlit search UI, Docker Compose for local use (personalisation itself was folded into Phase 5) | ✅ Complete (local only) |
-| 7 | Offline A/B simulation, MLflow experiment tracking, Phase 1 A3 metadata ablation | ⏳ Planned |
-| 8 | Request persistence (SQLite / SQLAlchemy) and a Streamlit + Plotly monitoring dashboard | ⏳ Planned |
-| — | Hosted / cloud deployment | Possible future work; not planned in detail |
+| 7 | Offline experimentation: offline A/B simulation, Phase 1 A3 metadata ablation, local MLflow tracking | ✅ Complete (offline, local) |
+| 8 | Request persistence and a monitoring dashboard | ⏳ Possible future work |
+| — | Online A/B testing, hosted / cloud deployment | Possible future work; not planned in detail |
 
 ## 13. Current implementation status
 
@@ -1217,10 +1443,17 @@ The unit tests use a fake ranker. The integration tests run the real Phase 4/5 c
 - Streamlit search UI with locale and simulated-user selection, search summary, ranked results, empty and error states (`dashboard/app.py`).
 - `Dockerfile` (api and frontend targets) and `docker-compose.yml` with read-only artefact mounts and a health check, for local use.
 
-**Not yet implemented**
+**Implemented (Phase 7 — offline experimentation)**
 
-A/B simulation, MLflow tracking, request persistence, the monitoring dashboard and any
-hosted deployment. Real-user personalisation is untested: all users and interactions are
+- Offline A/B test simulation over the existing ranking systems: deterministic, order-independent assignment of simulated users (or sessions) to arms with configurable allocation; sample-ratio check; per-arm metrics with user-level bootstrap intervals next to the paired reference; built-in A/A check (`src/evaluation/ab_simulation.py`, `scripts/run_ab_simulation.py`).
+- Phase 1 decision A3 metadata ablation: categories on vs off with identical data, retraining and paired evaluation, coverage analysis and a training-seed robustness check (`src/evaluation/metadata_ablation.py`, `scripts/run_metadata_ablation.py`).
+- Local MLflow tracking with a SQLite store (`src/experiments/tracking.py`); reports in `reports/experiments/`.
+- Cache-only candidate loading and Phase 5 scoring / training code factored into reusable functions, with the Phase 5 results reproduced exactly.
+
+**Not implemented**
+
+Online A/B testing, request persistence, a monitoring dashboard and any hosted
+deployment. Real-user personalisation is untested: all users and interactions are
 simulated.
 
 ## License

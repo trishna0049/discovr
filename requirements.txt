@@ -53,8 +53,9 @@ faiss-cpu>=1.12,<2
 # --- Machine learning (Phases 5-6) ----------------------------------------------
 scikit-learn>=1.7,<2
 xgboost>=3.0,<4
+scipy>=1.14,<2
 
-# --- Experiment tracking (Phase 6) --------------------------------------------
+# --- Experiment tracking (Phase 7: local SQLite store, no server) -------------
 mlflow>=3.0,<4
 
 # --- Serving (Phase 6: FastAPI, Uvicorn, httpx; SQLAlchemy not used yet) -------

@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -92,22 +93,32 @@ def _orders(frame: pd.DataFrame, score_col: str | None) -> dict[int, list[str]]:
     return {int(q): g.tolist() for q, g in ordered.groupby("query_id", sort=False)["product_id"]}
 
 
-def evaluate_locale(
+@dataclass
+class ScoredSystems:
+    """Every system's order of one locale's candidates (shared by Phase 5 and Phase 7).
+
+    ``frame`` holds the candidate rows with the ``base``, ``pers`` and deployed-policy
+    (``policy``) scores; ``orders[system][query_id]`` the ranked product ids; ``history``
+    the session user's interaction count per query.
+    """
+
+    frame: pd.DataFrame
+    personalized_features: pd.DataFrame
+    orders: dict[str, dict[int, list[str]]]
+    history: dict[int, int]
+    timing_s: dict[str, float]
+
+
+def score_systems(
     config: AppConfig,
     cset: CandidateSet,
-    labels: Mapping[int, Mapping[str, str]],
     sessions: Mapping[int, str],
-    latent_brands: Mapping[str, frozenset[str]],
-    product_brands: Mapping[str, str | None],
     profiles: InteractionProfiles,
     base_model: RankerModel,
     personalized_model: RankerModel,
-    *,
-    progress: Callable[[str], None] | None = None,
-) -> dict[str, Any]:
-    """Metrics of every system on both label sets for one locale (validation)."""
+) -> ScoredSystems:
+    """Score the candidate set with both models and order it under every system."""
     pcfg = config.personalization
-    gains_map = config.preprocessing.relevance_gains
     locale = cset.locale
     t0 = time.perf_counter()
     base_x = RankingFeatureBuilder("base").build(
@@ -131,24 +142,84 @@ def evaluate_locale(
         "xgb_base": _orders(frame, "base"),
         "xgb_personalized": _orders(frame, "policy"),
     }
+    return ScoredSystems(
+        frame,
+        pers_x,
+        orders,
+        history,
+        {"features": round(t1 - t0, 2), "prediction": round(t2 - t1, 2)},
+    )
 
+
+MetricFn = Callable[[Sequence[str], Mapping[str, float], set[str]], dict[str, float | None]]
+
+
+def per_query_metrics(
+    config: AppConfig,
+    cset: CandidateSet,
+    labels: Mapping[int, Mapping[str, str]],
+    sessions: Mapping[int, str],
+    latent_brands: Mapping[str, frozenset[str]],
+    product_brands: Mapping[str, str | None],
+    orders: Mapping[str, Mapping[int, list[str]]],
+    *,
+    metric_fn: MetricFn = ranking_metrics,
+) -> tuple[dict[str, dict[str, dict[int, dict]]], list[int]]:
+    """``metrics[label_set][system][query_id]`` and the evaluated (labelled) query ids.
+
+    Both label sets are built per query exactly as in Phase 5: real ESCI gains, and the
+    simulated preference target of the session's SIMULATED user (evaluation only).
+    """
+    pcfg = config.personalization
+    gains_map = config.preprocessing.relevance_gains
+    systems = tuple(orders)
     per_query: dict[str, dict[str, dict[int, dict]]] = {
-        ls: {s: {} for s in SYSTEMS} for ls in LABEL_SETS
+        ls: {s: {} for s in systems} for ls in LABEL_SETS
     }
-    segments: dict[int, str] = {}
     evaluated = [int(q) for q in cset.queries["query_id"] if labels.get(int(q))]
     for qid in evaluated:
         judged = labels[qid]
         user = sessions.get(qid)
-        segments[qid] = history_segment(history.get(qid, 0), pcfg)
         relevant = {p for p, lab in judged.items() if lab == "E"}
         esci = {p: gains_map[lab] for p, lab in judged.items()}
         prefs = latent_brands.get(user, frozenset()) if user else frozenset()
         sim = preference_gain_map(esci, product_brands, prefs, pcfg.preference_gain_multiplier)
-        for system in SYSTEMS:
+        for system in systems:
             ranked = orders[system].get(qid, [])
-            per_query["esci"][system][qid] = ranking_metrics(ranked, esci, relevant)
-            per_query["simulated_preference"][system][qid] = ranking_metrics(ranked, sim, relevant)
+            per_query["esci"][system][qid] = metric_fn(ranked, esci, relevant)
+            per_query["simulated_preference"][system][qid] = metric_fn(ranked, sim, relevant)
+    return per_query, evaluated
+
+
+def evaluate_locale(
+    config: AppConfig,
+    cset: CandidateSet,
+    labels: Mapping[int, Mapping[str, str]],
+    sessions: Mapping[int, str],
+    latent_brands: Mapping[str, frozenset[str]],
+    product_brands: Mapping[str, str | None],
+    profiles: InteractionProfiles,
+    base_model: RankerModel,
+    personalized_model: RankerModel,
+    *,
+    progress: Callable[[str], None] | None = None,
+) -> dict[str, Any]:
+    """Metrics of every system on both label sets for one locale (validation)."""
+    pcfg = config.personalization
+    locale = cset.locale
+    t0 = time.perf_counter()
+    scored = score_systems(config, cset, sessions, profiles, base_model, personalized_model)
+    frame, pers_x, orders, history = (
+        scored.frame,
+        scored.personalized_features,
+        scored.orders,
+        scored.history,
+    )
+    t2 = time.perf_counter()
+    per_query, evaluated = per_query_metrics(
+        config, cset, labels, sessions, latent_brands, product_brands, orders
+    )
+    segments = {q: history_segment(history.get(q, 0), pcfg) for q in evaluated}
     t3 = time.perf_counter()
 
     result: dict[str, Any] = {
@@ -162,11 +233,7 @@ def evaluate_locale(
         "personalised_policy_queries": sum(
             1 for q in evaluated if history.get(q, 0) >= pcfg.min_history_interactions
         ),
-        "timing_s": {
-            "features": round(t1 - t0, 2),
-            "prediction": round(t2 - t1, 2),
-            "metrics": round(t3 - t2, 2),
-        },
+        "timing_s": {**scored.timing_s, "metrics": round(t3 - t2, 2)},
         "label_sets": {},
     }
     resamples = config.ranking.evaluation.bootstrap_resamples

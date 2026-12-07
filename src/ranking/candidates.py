@@ -383,7 +383,21 @@ def expected_manifest(
     engine: Any, split: str, locale: str, query_ids: Sequence[int], n_categories: int = 0
 ) -> dict[str, Any]:
     """Settings a cached candidate chunk must match to be reused."""
-    cfg = engine.config
+    fingerprints = {
+        "bm25": engine.bm25.index(locale).fingerprint,
+        "semantic": engine.semantic.index(locale).fingerprint,
+    }
+    return _expected_manifest(engine.config, fingerprints, split, locale, query_ids, n_categories)
+
+
+def _expected_manifest(
+    cfg: AppConfig,
+    fingerprints: Mapping[str, str],
+    split: str,
+    locale: str,
+    query_ids: Sequence[int],
+    n_categories: int,
+) -> dict[str, Any]:
     return {
         "format": CANDIDATE_FORMAT,
         "split": split,
@@ -394,10 +408,7 @@ def expected_manifest(
             "output_depth": cfg.hybrid.output_depth,
             "source_weights": dict(cfg.hybrid.source_weights),
         },
-        "index_fingerprints": {
-            "bm25": engine.bm25.index(locale).fingerprint,
-            "semantic": engine.semantic.index(locale).fingerprint,
-        },
+        "index_fingerprints": dict(fingerprints),
         "category_products": n_categories,
         "n_queries": len(query_ids),
         "query_ids_sha256": _ids_digest(query_ids),
@@ -492,5 +503,88 @@ def load_or_build_candidates(
         progress(
             f"{split}/{locale}: {len(result.queries):,} queries, {len(result.candidates):,} "
             f"candidates ({reused}/{n_chunks} chunks reused) in {time.perf_counter() - start:.0f} s"
+        )
+    return result
+
+
+# --------------------------------------------------------------------------- #
+# Cache-only access (Phase 7 offline experiments)
+# --------------------------------------------------------------------------- #
+class CandidateCacheError(RuntimeError):
+    """Cached candidates are missing or stale, and building them was not allowed."""
+
+
+def files_fingerprint(manifest: Mapping[str, Any]) -> str:
+    """Index build fingerprint from its manifest (same rule as the loaded indexes use)."""
+    blob = json.dumps(manifest.get("files", {}), sort_keys=True).encode()
+    return hashlib.sha256(blob).hexdigest()[:16]
+
+
+def index_fingerprints(config: AppConfig, locale: str) -> dict[str, str]:
+    """Fingerprints of the published BM25 and semantic indexes of ``locale``.
+
+    Read from the index manifests only: the indexes themselves are not loaded.
+    """
+    from src.retrieval.index import locale_dir
+    from src.retrieval.index import read_manifest as read_bm25_manifest
+    from src.retrieval.semantic_index import read_manifest as read_semantic_manifest
+    from src.retrieval.semantic_index import semantic_dir
+
+    return {
+        "bm25": files_fingerprint(read_bm25_manifest(locale_dir(config, locale))),
+        "semantic": files_fingerprint(read_semantic_manifest(semantic_dir(config, locale))),
+    }
+
+
+def load_cached_candidates(
+    config: AppConfig,
+    split: str,
+    locale: str,
+    queries: pd.DataFrame,
+    *,
+    progress: Callable[[str], None] | None = None,
+) -> CandidateSet:
+    """The cached candidate set of ``queries``; never retrieves or rebuilds anything.
+
+    Every chunk must exist and its manifest must match exactly what
+    :func:`load_or_build_candidates` would require (hybrid settings, index fingerprints,
+    number of category products, query ids). Otherwise :class:`CandidateCacheError` is
+    raised and the caller can decide to rebuild with the Phase 5 scripts.
+    """
+    _allowed(split)
+    start = time.perf_counter()
+    fingerprints = index_fingerprints(config, locale)
+    n_categories = len(load_product_categories(config, locale))
+    directory = candidates_dir(config, split, locale)
+    size = config.ranking.candidate_chunk_queries
+    n_chunks = max(1, -(-len(queries) // size))
+    parts = []
+    for i in range(n_chunks):
+        part = queries.iloc[i * size : (i + 1) * size]
+        cdir = directory / f"chunk-{i:05d}"
+        if not (cdir / "manifest.json").is_file():
+            raise CandidateCacheError(
+                f"no cached candidates in {cdir}; build them with the Phase 5 scripts "
+                "(scripts/train_ranker.py / scripts/evaluate_personalized_ranking.py)"
+            )
+        cached = CandidateSet.load(cdir, split, locale)
+        expected = _expected_manifest(
+            config, fingerprints, split, locale, part["query_id"].tolist(), n_categories
+        )
+        stale = sorted(k for k, v in expected.items() if cached.manifest.get(k) != v)
+        if stale:
+            raise CandidateCacheError(
+                f"cached candidates in {cdir} do not match the current settings ({stale})"
+            )
+        parts.append(cached)
+    manifest = _expected_manifest(
+        config, fingerprints, split, locale, queries["query_id"].tolist(), n_categories
+    )
+    manifest.update(chunks=n_chunks, reused_chunks=n_chunks)
+    result = CandidateSet.concat(parts, manifest)
+    if progress:
+        progress(
+            f"{split}/{locale}: {len(result.queries):,} cached queries, "
+            f"{len(result.candidates):,} candidates in {time.perf_counter() - start:.1f} s"
         )
     return result

@@ -63,7 +63,9 @@ ml = [
     "torch>=2.8,<3",
     "faiss-cpu>=1.12,<2",
     "xgboost>=3.0,<4",
+    "scipy>=1.14,<2",  # Phase 7 allocation (sample-ratio) check; also an xgboost dependency
 ]
+# Phase 7 experiment tracking (local SQLite store under mlruns/; no server).
 tracking = [
     "mlflow>=3.0,<4",
 ]

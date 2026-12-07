@@ -9,7 +9,8 @@
 # Environment variable overrides (see .env.example for the full list):
 #   DISCOVR_CONFIG_PATH, DISCOVR_PROJECT_ROOT, DISCOVR_SEED, DISCOVR_DATA_DIR,
 #   DISCOVR_MODELS_DIR, DISCOVR_EMBEDDING_MODEL, DISCOVR_API_HOST,
-#   DISCOVR_API_PORT, DISCOVR_LOG_LEVEL, DISCOVR_LOG_FORMAT, MLFLOW_TRACKING_URI
+#   DISCOVR_API_PORT, DISCOVR_API_PRELOAD_LOCALES, DISCOVR_LOG_LEVEL,
+#   DISCOVR_LOG_FORMAT, MLFLOW_TRACKING_URI (and DISCOVR_API_URL for the Streamlit UI)
 # =============================================================================
 
 project:
@@ -108,6 +109,34 @@ experiments:
     allowed_locales: [us]       # es/jp ID matches are not title-confirmed and are not used
     require_title_consistent: true
     availability_indicator: has_amazon_metadata
+  # Phase 7 offline experiments (scripts/run_ab_simulation.py, scripts/run_metadata_ablation.py).
+  # They re-score the CACHED Phase 5 validation candidates (no retrieval, no index
+  # rebuild, never the test split) and generate no interactions.
+  reports_subdir: experiments       # relative to paths.reports_dir -> reports/experiments/
+  models_subdir: experiments        # relative to paths.models_dir (ablation models, git-ignored)
+  bootstrap_resamples: 1000
+  ab_simulation:
+    seed: 42                        # assignment seed (deterministic, independent of order)
+    # Assignment unit. user: every session of a SIMULATED user goes to the same arm
+    # (intervals resample users); session: each query session is assigned on its own.
+    unit: user
+    # Arms are existing Phase 5 ranking systems: hybrid_rrf (Phase 4 RRF order),
+    # xgb_base (model A), xgb_personalized (deployed policy: model B for users with
+    # >= personalization.min_history_interactions interactions, model A otherwise).
+    # Allocation values are relative weights, normalised to traffic shares.
+    experiments:
+      - name: three-arm-ranking
+        control: hybrid_rrf
+        allocation: {hybrid_rrf: 1, xgb_base: 1, xgb_personalized: 1}
+      - name: rrf-vs-xgb-base
+        control: hybrid_rrf
+        allocation: {hybrid_rrf: 1, xgb_base: 1}
+  # Decision A3 metadata ablation. The primary comparison trains with project.random_seed.
+  # Replicate seeds retrain both configurations with other XGBoost random states and
+  # early-stopping splits (same data and parameters; nothing is tuned) to measure how
+  # much of an on/off difference is training variance. [] disables the check.
+  metadata_ablation:
+    replicate_seeds: [1, 2, 3, 4, 5]
 
 # Phase 2 query understanding (see README "Query understanding").
 query:
@@ -430,11 +459,16 @@ ranking:
 faiss:
   index_path: faiss/products.index
 
-# Experiment tracking — tracking_dir is relative to the project root.
-# MLFLOW_TRACKING_URI, when set, takes precedence over tracking_dir.
+# Experiment tracking (Phase 7) — local only, no tracking server. tracking_dir is
+# relative to the project root (git-ignored). The default store is the SQLite file
+# <tracking_dir>/mlflow.db (MLflow 3.x refuses the plain-directory store by default);
+# run artefacts go to <tracking_dir>/<artifact_subdir>. MLFLOW_TRACKING_URI, when set,
+# takes precedence. Browse with:  mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
 mlflow:
+  enabled: true                     # scripts also accept --no-mlflow
   tracking_dir: mlruns
-  experiment_name: discovr
+  artifact_subdir: artifacts
+  experiment_name: discovr          # prefix: discovr-ab-simulation, discovr-metadata-ablation
 
 # Phase 6 application: FastAPI backend (src/api) + Streamlit frontend (dashboard/app.py).
 # The API serves the existing Phase 5 PersonalizedRanker; it never builds indexes,
